@@ -1,0 +1,7 @@
+[book]
+title = "Clione Documentation 日本語版"
+authors = ["kazanefu"]
+language = "ja"
+
+[build]
+output-dir = "../docs/ja"
