@@ -4,4 +4,4 @@ authors = ["kazanefu"]
 language = "ja"
 
 [build]
-output-dir = "../docs/ja"
+build-dir = "../docs/ja"
