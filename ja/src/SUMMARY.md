@@ -9,3 +9,4 @@
   - [リソース](./getting_started/resources.md)
   - [プラグイン](./getting_started/plugins.md)
   - [描画](./getting_started/render.md)
+  - [入力](./getting_started/input.md)

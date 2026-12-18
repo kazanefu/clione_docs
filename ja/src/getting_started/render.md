@@ -65,3 +65,4 @@ fn movement(ctx: &mut SystemContext) {
     }
 }
 ```
+これで、`cargo run`で実行すると、ターミナルに"Kazane"と"Fu"の文字列が描画され、座標に応じて移動するようになります。
