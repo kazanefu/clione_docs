@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Chapter 1 - Clione Documentation 日本語版</title>
+        <title>Clioneについて - Clione Documentation 日本語版</title>
 
 
         <!-- Custom HTML head -->
@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fe7efb02.js";
+            window.path_to_searchindex_js = "searchindex-582db97e.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-04c515df.js"></script>
+        <script src="toc-5b5cb11c.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -174,13 +174,79 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="chapter-1"><a class="header" href="#chapter-1">Chapter 1</a></h1>
+                        <h1 id="clione"><a class="header" href="#clione">Clione</a></h1>
+<p>ESC(Entity Component System)アーキテクチャを使ったCLIゲーム用のゲームエンジンです。Rust言語のライブラリとしてcrates.ioに公開しています<a href="https://crates.io/crates/clione">https://crates.io/crates/clione</a>。</p>
+<h2 id="名前の由来"><a class="header" href="#名前の由来">名前の由来</a></h2>
+<p>CLI + oneでClione(クリオネ)です。貝殻を持たない貝ということで、軽量でシンプルなゲームエンジンを目指していることも表しています。</p>
+<h2 id="特徴"><a class="header" href="#特徴">特徴</a></h2>
+<ul>
+<li>データ指向設計</li>
+<li>モジュラー設計</li>
+<li>超軽量</li>
+<li>文字ベースの描画</li>
+<li>クロスプラットフォームサポート</li>
+<li>フリーでオープンソース</li>
+</ul>
+<h3 id="データ指向設計"><a class="header" href="#データ指向設計">データ指向設計</a></h3>
+<p>ECSアーキテクチャを採用しています。</p>
+<ul>
+<li>高速な処理が可能: CPUキャッシュの効率的な利用が可能, 並列処理が容易, オーバーヘッドが少ない</li>
+<li>疎結合: コンポーネントはデータのみを保持し、システムはコンポーネントのデータを処理するだけで、コンポーネントとシステムは疎結合であるため、柔軟な設計が可能</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>struct Player;
+
+fn system(ctx: &amp;mut SystemContext) {
+    let player_query = ctx.query::&lt;&amp;Player&gt;();
+    for (entity, player) in player_query.iter() {
+    }
+}
+<span class="boring">}</span></code></pre>
+<h3 id="モジュラー設計"><a class="header" href="#モジュラー設計">モジュラー設計</a></h3>
+<ul>
+<li>必要な機能だけを選択して使える: 依存関係が少なく、必要な機能だけを選択して使えるため、軽量で柔軟な設計が可能</li>
+<li>拡張性が高い: 新しい機能を追加するのが容易で、既存の機能に影響を与えずに拡張可能</li>
+</ul>
+<pre class="playground"><code class="language-rust">struct MyPlugin;
+
+impl Plugin for MyPlugin {
+    fn build(&amp;self, app: &amp;mut App) {
+        app.add_systems(ScheduleStage::Update,my_system);
+    }
+}
+
+fn main() {
+    let mut app = App::new();
+    app.add_plugins(MyPlugin);
+}</code></pre>
+<h3 id="文字ベースの描画"><a class="header" href="#文字ベースの描画">文字ベースの描画</a></h3>
+<ul>
+<li>Sprite描画: AAのスプライトをTransformに基づいて描画することが可能。異なるレイヤー,優先度を指定して描画することが可能</li>
+<li>Camera: カメラの位置に基づいて描画することが可能。カメラの位置を変更することで、描画される範囲を変更することが可能。複数のカメラを使って、異なる視点から描画することが可能</li>
+<li>カラー描画: 文字色, 背景色を指定して描画することが可能。ANSIエスケープシーケンスを使って描画するため、クロスプラットフォームで動作する</li>
+<li>最適化された描画:
+<ul>
+<li>差分描画で前のフレームとの差分だけを描画することで、描画のオーバーヘッドを減らすことが可能</li>
+<li>ANSIエスケープシーケンスが入る量が最小になるように描画することで、描画のオーバーヘッドを減らすことが可能</li>
+</ul>
+</li>
+<li>カスタマイズ可能: デフォルトの描画を利用せずに、独自の描画を実装することが可能。描画のカスタマイズが可能</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/kazanefu/clione/main/docs/images/rendering_image.png" alt="描画の例"></p>
+<h3 id="クロスプラットフォームサポート"><a class="header" href="#クロスプラットフォームサポート">クロスプラットフォームサポート</a></h3>
+<ul>
+<li>Windows, Linux(Androidを含む)で動作することを確認済み, macOSでも動作するはず(未検証)</li>
+</ul>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
 
+                            <a rel="next prefetch" href="getting_started/getting_started.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
 
                         <div style="clear: both"></div>
                     </nav>
@@ -189,6 +255,9 @@
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
 
+                    <a rel="next prefetch" href="getting_started/getting_started.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
             </nav>
 
         </div>

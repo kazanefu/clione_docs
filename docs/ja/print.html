@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fe7efb02.js";
+            window.path_to_searchindex_js = "searchindex-582db97e.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-04c515df.js"></script>
+        <script src="toc-5b5cb11c.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -175,7 +175,648 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="chapter-1"><a class="header" href="#chapter-1">Chapter 1</a></h1>
+                        <h1 id="clione"><a class="header" href="#clione">Clione</a></h1>
+<p>ESC(Entity Component System)アーキテクチャを使ったCLIゲーム用のゲームエンジンです。Rust言語のライブラリとしてcrates.ioに公開しています<a href="https://crates.io/crates/clione">https://crates.io/crates/clione</a>。</p>
+<h2 id="名前の由来"><a class="header" href="#名前の由来">名前の由来</a></h2>
+<p>CLI + oneでClione(クリオネ)です。貝殻を持たない貝ということで、軽量でシンプルなゲームエンジンを目指していることも表しています。</p>
+<h2 id="特徴"><a class="header" href="#特徴">特徴</a></h2>
+<ul>
+<li>データ指向設計</li>
+<li>モジュラー設計</li>
+<li>超軽量</li>
+<li>文字ベースの描画</li>
+<li>クロスプラットフォームサポート</li>
+<li>フリーでオープンソース</li>
+</ul>
+<h3 id="データ指向設計"><a class="header" href="#データ指向設計">データ指向設計</a></h3>
+<p>ECSアーキテクチャを採用しています。</p>
+<ul>
+<li>高速な処理が可能: CPUキャッシュの効率的な利用が可能, 並列処理が容易, オーバーヘッドが少ない</li>
+<li>疎結合: コンポーネントはデータのみを保持し、システムはコンポーネントのデータを処理するだけで、コンポーネントとシステムは疎結合であるため、柔軟な設計が可能</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>struct Player;
+
+fn system(ctx: &amp;mut SystemContext) {
+    let player_query = ctx.query::&lt;&amp;Player&gt;();
+    for (entity, player) in player_query.iter() {
+    }
+}
+<span class="boring">}</span></code></pre>
+<h3 id="モジュラー設計"><a class="header" href="#モジュラー設計">モジュラー設計</a></h3>
+<ul>
+<li>必要な機能だけを選択して使える: 依存関係が少なく、必要な機能だけを選択して使えるため、軽量で柔軟な設計が可能</li>
+<li>拡張性が高い: 新しい機能を追加するのが容易で、既存の機能に影響を与えずに拡張可能</li>
+</ul>
+<pre class="playground"><code class="language-rust">struct MyPlugin;
+
+impl Plugin for MyPlugin {
+    fn build(&amp;self, app: &amp;mut App) {
+        app.add_systems(ScheduleStage::Update,my_system);
+    }
+}
+
+fn main() {
+    let mut app = App::new();
+    app.add_plugins(MyPlugin);
+}</code></pre>
+<h3 id="文字ベースの描画"><a class="header" href="#文字ベースの描画">文字ベースの描画</a></h3>
+<ul>
+<li>Sprite描画: AAのスプライトをTransformに基づいて描画することが可能。異なるレイヤー,優先度を指定して描画することが可能</li>
+<li>Camera: カメラの位置に基づいて描画することが可能。カメラの位置を変更することで、描画される範囲を変更することが可能。複数のカメラを使って、異なる視点から描画することが可能</li>
+<li>カラー描画: 文字色, 背景色を指定して描画することが可能。ANSIエスケープシーケンスを使って描画するため、クロスプラットフォームで動作する</li>
+<li>最適化された描画:
+<ul>
+<li>差分描画で前のフレームとの差分だけを描画することで、描画のオーバーヘッドを減らすことが可能</li>
+<li>ANSIエスケープシーケンスが入る量が最小になるように描画することで、描画のオーバーヘッドを減らすことが可能</li>
+</ul>
+</li>
+<li>カスタマイズ可能: デフォルトの描画を利用せずに、独自の描画を実装することが可能。描画のカスタマイズが可能</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/kazanefu/clione/main/docs/images/rendering_image.png" alt="描画の例"></p>
+<h3 id="クロスプラットフォームサポート"><a class="header" href="#クロスプラットフォームサポート">クロスプラットフォームサポート</a></h3>
+<ul>
+<li>Windows, Linux(Androidを含む)で動作することを確認済み, macOSでも動作するはず(未検証)</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="始めよう"><a class="header" href="#始めよう">始めよう</a></h1>
+<p>ここではClioneの基本的な使い方について説明します。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="導入"><a class="header" href="#導入">導入</a></h1>
+<h2 id="clioneをインストール"><a class="header" href="#clioneをインストール">Clioneをインストール</a></h2>
+<p>Clioneはcrates.ioのライブラリとして公開されています<a href="https://crates.io/crates/clione">https://crates.io/crates/clione</a>。</p>
+<p><code>cargo init</code>か<code>cargo new my_project</code>で新しいRustプロジェクトを作成した後, プロジェクトに最も簡単なClioneを追加する方法は<code>cargo add</code>を使うことです。</p>
+<pre><code>cargo add clione
+</code></pre>
+<p>他の方法として, 自分で<code>Cargo.toml</code>に依存関係を追加することもできます。</p>
+<pre><code class="language-toml">[dependencies]
+clione = "0.1"
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="セットアップ"><a class="header" href="#セットアップ">セットアップ</a></h1>
+<h2 id="開発環境の準備"><a class="header" href="#開発環境の準備">開発環境の準備</a></h2>
+<p>ClioneはRustのライブラリとして提供されているため、 Rustの開発環境が必要です。</p>
+<h3 id="rustが最新バージョンであることを確認してください"><a class="header" href="#rustが最新バージョンであることを確認してください">Rustが最新バージョンであることを確認してください</a></h3>
+<p>ClioneはRustの最新バージョンで動作することを想定しています。Rustのバージョンが古い場合は、 <code>rustup update</code>コマンドを使って最新バージョンに更新してください。</p>
+<p>もし、まだRustをインストールしていない場合は<a href="https://rust-lang.org/learn/get-started/">Rust公式サイト</a>の手順に従ってインストールしてください。</p>
+<p>これにより<code>rustc</code>コンパイラと<code>cargo</code>ビルドツールがインストールされ、パスが通った状態になります。</p>
+<h3 id="rustを学習するための資料"><a class="header" href="#rustを学習するための資料">Rustを学習するための資料</a></h3>
+<p>本資料はClioneの使い方を説明することを目的としているため、Rustの基本的な使い方については説明しません。Rustの基本的な使い方については、以下の資料を参考にしてください。</p>
+<ul>
+<li><a href="https://doc.rust-lang.org/book/">The Rust Programming Language</a></li>
+<li><a href="https://doc.rust-jp.rs/book-ja/">The Rust Programming Language (日本語版)</a></li>
+</ul>
+<h2 id="新しいclioneプロジェクトを作る"><a class="header" href="#新しいclioneプロジェクトを作る">新しいClioneプロジェクトを作る</a></h2>
+<p>Clioneプロジェクトを作る準備ができました。ClioneはただのRustのライブラリであるため、Clioneを既存のプロジェクトに追加することもできますが、ここでは新しいプロジェクトを作る方法について説明します。</p>
+<h3 id="新しいrustの実行可能プロジェクトを作る"><a class="header" href="#新しいrustの実行可能プロジェクトを作る">新しいRustの実行可能プロジェクトを作る</a></h3>
+<p>まず新しいプロジェクトを作りたいディレクトリに移動して、以下のコマンドを実行してRustの実行可能プロジェクトを作成してください。</p>
+<pre><code class="language-bash">cargo new my_clione_game
+cd my_clione_game
+</code></pre>
+<p>今<code>cargo run</code>コマンドで作ったプロジェクトをビルドして実行すると、<code>Hello, World!</code>がターミナル上に表示されます。<code>my_clione_game</code>ディレクトリをコードエディタで開いて、その中にあるファイルを確認してみてください。</p>
+<p><code>main.rs</code>はプログラムのエントリーポイントです:</p>
+<pre class="playground"><code class="language-rust">fn main() {
+    println!("Hello, World!");
+}</code></pre>
+<p><code>Cargo.toml</code>はプロジェクトの設定ファイルです。プロジェクトの名前や依存関係やビルド設定などのメタデータが書かれています。</p>
+<pre><code class="language-toml">[package]
+name = "my_clione_game"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+</code></pre>
+<h3 id="clioneをプロジェクトに追加する"><a class="header" href="#clioneをプロジェクトに追加する">Clioneをプロジェクトに追加する</a></h3>
+<p>Clioneはcrates.io(Rustの公式パッケージリポジトリ)のライブラリとして公開されています<a href="https://crates.io/crates/clione">https://crates.io/crates/clione</a>。</p>
+<p>最も簡単なClioneをプロジェクトに追加する方法は<code>cargo add</code>を使うことです。</p>
+<pre><code class="language-bash">cargo add clione
+</code></pre>
+<p><code>Cargo.toml</code>に手動で依存関係を追加することもできます。</p>
+<pre><code class="language-toml">[dependencies]
+clione = "0.1"
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="app"><a class="header" href="#app">App</a></h1>
+<p><code>App</code>はClioneの基本的な構造を提供するためのコンテナです。<code>App</code>は、ゲームの状態を管理し、システムを実行するためのエントリーポイントとなります。最も簡単なClioneのプログラムは以下のようになります。</p>
+<pre class="playground"><code class="language-rust">use clione::prelude::*;
+
+fn main() {
+    App::new().run();
+}</code></pre>
+<p><code>use clione::prelude::*</code>という文は、Clioneの基本的な機能の名前空間をインポートするためのものです。<code>App::new()</code>は新しい<code>App</code>を作成し、<code>run()</code>はゲームループを開始します。</p>
+<p>このコードを<code>main.rs</code>ファイルに書き込んで、<code>cargo run</code>コマンドを実行すると、Clioneのゲームループが開始されます。</p>
+<p>まだ何も起こりません。これはまだ何もゲームがすることをAppに伝えていないからです。</p>
+<h2 id="appは何でできている"><a class="header" href="#appは何でできている">Appは何でできている？</a></h2>
+<p><code>App</code>は<code>World</code>と<code>Schedule</code>で構成されています。<code>World</code>はゲームの状態を保持するためのコンテナであり、<code>Schedule</code>はシステムの実行順序を管理するためのコンテナです。<code>run()</code>メソッドは<code>Schedule</code>のシステムに<code>World</code>の状態を渡して、システムを実行します。また、<code>World</code>や<code>Schedule</code>の状態を変更するためのメソッドも提供しています。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ecs"><a class="header" href="#ecs">ECS</a></h1>
+<p>Clioneの全てのロジックはECS（Entity-Component-System）を使って構築されます。ECSは、ゲームの状態を管理するためのパターンであり、エンティティ、コンポーネント、システムの3つの要素から構成されます。</p>
+<p>例えば、あるエンティティは<code>Position</code>と<code>Velocity</code>という2つのコンポーネントを持っていて、<code>movement</code>というシステムが全ての<code>Position</code>と<code>Velocity</code>を持つエンティティに対して処理を行うことで、エンティティの位置を更新することができます。</p>
+<p>ECSはアプリケーションのデータとロジックの分離を強制することで、クリーンで疎結合な設計を可能にします。また、CPUキャッシュの効率的な利用や並列処理が容易になるため、高速な処理が可能になります。</p>
+<h1 id="clione-ecs"><a class="header" href="#clione-ecs">Clione ECS</a></h1>
+<ul>
+<li><strong>コンポーネント</strong>: 実体はただのRustの構造体です。</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>struct Position {
+    x: f32,
+    y: f32,
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li><strong>システム</strong>: ただのRustの関数です。</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn movement(ctx: &amp;mut SystemContext) {
+    let mut query = ctx.query_mut::&lt;(&amp;mut Position, &amp;Velocity)&gt;();
+    let delta_time = ctx
+        .resource::&lt;Time&gt;()
+        .expect("Time resource is not found")
+        .delta()
+        .as_secs_f32();
+    for (_entity, (position, velocity)) in query.iter_mut() {
+        position.x += velocity.x * delta_time;
+        position.y += velocity.y * delta_time;
+    }
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li><strong>エンティティ</strong>: ユニークなIDを持つ簡単な構造体です。</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>struct Entity {
+    index: u32,
+    generation: u32,
+}
+<span class="boring">}</span></code></pre>
+<h1 id="シンプルな例"><a class="header" href="#シンプルな例">シンプルな例</a></h1>
+<p>シンプルなEntity, Component, Systemから成るアプリケーションを作ります。</p>
+<h2 id="コンポーネントの定義"><a class="header" href="#コンポーネントの定義">コンポーネントの定義</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>struct Position {
+    x: f32,
+    y: f32,
+}
+
+struct Velocity {
+    x: f32,
+    y: f32,
+}
+
+struct Name(String);
+<span class="boring">}</span></code></pre>
+<p>見ての通り、コンポーネントは普通にRustの構造体として定義することができます。</p>
+<h2 id="システムの定義"><a class="header" href="#システムの定義">システムの定義</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn spawn_entities(ctx: &amp;mut SystemContext) {
+    let commands = ctx.commands();
+    let entity1 = ctx.spawn();
+    commands.insert(entity1, Position { x: 0.0, y: 0.0 });
+    commands.insert(entity1, Velocity { x: 1.0, y: 0.5 });
+    commands.insert(entity1, Name("Kazane".to_string()));
+
+    let entity2 = ctx.spawn();
+    commands.insert(entity2, Position { x: 5.0, y: 5.0 });
+    commands.insert(entity2, Velocity { x: -0.5, y: -1.0 });
+    commands.insert(entity2, Name("Fu".to_string()));
+}
+<span class="boring">}</span></code></pre>
+<p>引数に<code>SystemContext</code>を受け取る関数を定義することで、システムを定義することができます。<code>SystemContext</code>はシステムの実行に必要な情報を提供します。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let entity1 = ctx.spawn();
+<span class="boring">}</span></code></pre>
+<p>で新しいエンティティを生成し、</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>commands.insert(entity1, Position { x: 0.0, y: 0.0 });
+<span class="boring">}</span></code></pre>
+<p>のようにして、エンティティにコンポーネントを追加することができます。</p>
+<p>システムは、<code>App</code>に追加することで実行されます。システムは、各<code>ScheduleStage</code>に追加することで、実行順序を制御することができます。<code>Startup</code>ステージでは、アプリケーションの起動時に一度だけ実行されます。</p>
+<pre class="playground"><code class="language-rust">fn main() {
+    let mut app = App::new();
+    app.add_systems(ScheduleStage::Startup, spawn_entities).run();
+}</code></pre>
+<h2 id="queryを使ったコンポーネントの取得"><a class="header" href="#queryを使ったコンポーネントの取得">Queryを使ったコンポーネントの取得</a></h2>
+<p><code>Position</code>と<code>Name</code>コンポーネントを持つエンティティを<code>SystemContext</code>(or <code>World</code>からも取得可能)から<code>Query</code>で取得します。<code>Query</code>の<code>iter()</code>メソッドは<code>(Entity, (&amp;Position, &amp;Name))</code>のタプルのイテレータを返します。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn print_positions(ctx: &amp;mut SystemContext) {
+    let query = ctx.query::&lt;(&amp;Position, &amp;Name)&gt;();
+    for (_entity, (position, name)) in query.iter() {
+        println!(
+            "Name: {}, Position: ({}, {})",
+            name.0, position.x, position.y
+        );
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>このシステムでは、<code>Position</code>と<code>Name</code>コンポーネントを持つ全てのエンティティに対して、名前と位置をターミナルに出力します。</p>
+<h2 id="querymutを使ったコンポーネントの変更"><a class="header" href="#querymutを使ったコンポーネントの変更">QueryMutを使ったコンポーネントの変更</a></h2>
+<p><code>Position</code>と<code>Velocity</code>と<code>Name</code>コンポーネントを持つエンティティを<code>SystemContext</code>(or <code>World</code>からも取得可能)から<code>QueryMut</code>で取得します。<code>QueryMut</code>の<code>iter_mut()</code>メソッドは<code>(Entity, (&amp;mut Position, &amp;Velocity, With&lt;Name&gt;))</code>のタプルのイテレータを返します。一つのシステム内で同じコンポーネントに対して<code>QueryMut</code>で一度取得してしまうと、同じコンポーネントに対して<code>Query</code>と<code>QueryMut</code>で再度取得することはできません。これは、同じコンポーネントに対して複数の可変参照を持つことができないRustの所有権ルールに従っています。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn movement(ctx: &amp;mut SystemContext) {
+    let mut query = ctx.query_mut::&lt;(&amp;mut Position, &amp;Velocity, With&lt;Name&gt;)&gt;();
+    let delta_time = ctx
+        .resource::&lt;Time&gt;()
+        .expect("Time resource is not found")
+        .delta()
+        .as_secs_f32();
+    for (_entity, (position, velocity, _)) in query.iter_mut() {
+        position.x += velocity.x * delta_time;
+        position.y += velocity.y * delta_time;
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>このシステムでは、<code>Position</code>と<code>Velocity</code>と<code>Name</code>コンポーネントを持つ全てのエンティティに対して、位置を更新します。<code>delta_time</code>は<code>Time</code>リソースから取得しています。リソースについては、<a href="#resource">リソース</a>を参照してください。</p>
+<h2 id="updateステージにシステムを追加と実行順序の制御"><a class="header" href="#updateステージにシステムを追加と実行順序の制御">Updateステージにシステムを追加と実行順序の制御</a></h2>
+<p><code>Startup</code>と同様に、<code>Update</code>ステージにシステムを追加することができます。<code>Update</code>ステージでは、アプリケーションの実行中に毎フレーム実行されます。実行順序の制御は<code>App</code>から<code>system_id()</code>でシステムのIDを取得して、<code>add_dependency()</code>で依存関係を追加することで制御できます。</p>
+<pre class="playground"><code class="language-rust">fn main() {
+    let mut app = App::new();
+    app.add_systems(ScheduleStage::Startup, spawn_entities)
+        .add_systems(ScheduleStage::Update, movement)
+        .add_systems(ScheduleStage::Update, print_positions);
+
+    let first = app.system_id(movement).expect("movement system not found");
+    let second = app
+        .system_id(print_positions)
+        .expect("print_positions system not found");
+
+    app.add_dependency(first, second)
+        .expect("failed to add system order")
+        .run();
+}</code></pre>
+<p>ここまでのを<code>main.rs</code>に書き込んだものをまとめると以下のようになります。</p>
+<pre class="playground"><code class="language-rust">use clione::prelude::*;
+
+struct Position {
+    x: f32,
+    y: f32,
+}
+
+struct Velocity {
+    x: f32,
+    y: f32,
+}
+
+struct Name(String);
+
+fn main() {
+    let mut app = App::new();
+    app.add_systems(ScheduleStage::Startup, spawn_entities)
+        .add_systems(ScheduleStage::Update, movement)
+        .add_systems(ScheduleStage::Update, print_positions);
+
+    let first = app.system_id(movement).expect("movement system not found");
+    let second = app
+        .system_id(print_positions)
+        .expect("print_positions system not found");
+
+    app.add_dependency(first, second)
+        .expect("failed to add system order")
+        .run();
+}
+
+fn spawn_entities(ctx: &amp;mut SystemContext) {
+    let commands = ctx.commands();
+    let entity1 = ctx.spawn();
+    commands.insert(entity1, Position { x: 0.0, y: 0.0 });
+    commands.insert(entity1, Velocity { x: 1.0, y: 0.5 });
+    commands.insert(entity1, Name("Kazane".to_string()));
+
+    let entity2 = ctx.spawn();
+    commands.insert(entity2, Position { x: 5.0, y: 5.0 });
+    commands.insert(entity2, Velocity { x: -0.5, y: -1.0 });
+    commands.insert(entity2, Name("Fu".to_string()));
+}
+
+fn movement(ctx: &amp;mut SystemContext) {
+    let mut query = ctx.query_mut::&lt;(&amp;mut Position, &amp;Velocity, With&lt;Name&gt;)&gt;();
+    let delta_time = ctx
+        .resource::&lt;Time&gt;()
+        .expect("Time resource is not found")
+        .delta()
+        .as_secs_f32();
+    for (_entity, (position, velocity, _)) in query.iter_mut() {
+        position.x += velocity.x * delta_time;
+        position.y += velocity.y * delta_time;
+    }
+}
+
+fn print_positions(ctx: &amp;mut SystemContext) {
+    let query = ctx.query::&lt;(&amp;Position, &amp;Name)&gt;();
+    for (_entity, (position, name)) in query.iter() {
+        println!(
+            "Name: {}, Position: ({}, {})",
+            name.0, position.x, position.y
+        );
+    }
+}</code></pre>
+<p><code>cargo run</code>コマンドで実行すると、以下のような出力がターミナルに表示されます。</p>
+<pre><code>...
+Name: Kazane, Position: (1.2054067, 0.60270333)
+Name: Fu, Position: (4.3973145, 3.7945848)
+Name: Kazane, Position: (1.2054855, 0.60274273)
+Name: Fu, Position: (4.397275, 3.7945058)
+Name: Kazane, Position: (1.2055671, 0.60278356)
+Name: Fu, Position: (4.397234, 3.794424)
+Name: Kazane, Position: (1.2056488, 0.6028244)
+Name: Fu, Position: (4.397193, 3.7943423)
+...
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="resource"><a class="header" href="#resource">Resource</a></h1>
+<p>Resourceは、システム間で共有されるデータを格納するための仕組みです。Resourceは、アプリケーション全体で1つだけ存在するデータを表します。</p>
+<p>例えば</p>
+<ul>
+<li>経過時間</li>
+<li>キー入力の状態</li>
+<li>Assets(AA画像や音声などのゲームで使用するデータ)</li>
+<li>プレイヤーのスコア</li>
+</ul>
+<h2 id="resourceの取得"><a class="header" href="#resourceの取得">Resourceの取得</a></h2>
+<p><a href="#ecs">ECSの章</a>の<code>movement</code>システムでは<code>App</code>に組み込まれた<code>Time</code>リソースを使用していました。リソースは<code>SystemContext</code>(or <code>World</code>)の<code>resource</code>メソッドで取得することができます。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn movement(ctx: &amp;mut SystemContext) {
+    let mut query = ctx.query_mut::&lt;(&amp;mut Position, &amp;Velocity, With&lt;Name&gt;)&gt;();
+    let delta_time = ctx
+        .resource::&lt;Time&gt;()
+        .expect("Time resource is not found")
+        .delta()
+        .as_secs_f32();
+    for (_entity, (position, velocity, _)) in query.iter_mut() {
+        position.x += velocity.x * delta_time;
+        position.y += velocity.y * delta_time;
+    }
+}
+<span class="boring">}</span></code></pre>
+<h2 id="resourceの定義と登録"><a class="header" href="#resourceの定義と登録">Resourceの定義と登録</a></h2>
+<p>コンポーネントと同様に、リソースも普通のRustの構造体として定義することができます。リソースを定義したら、<code>App</code>の<code>insert_resource</code>メソッドで登録することができます。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use std::time::Duration;
+struct PrintTimer {
+    elapsed: Duration,
+    interval: Duration,
+}
+<span class="boring">}</span></code></pre>
+<pre class="playground"><code class="language-rust">fn main() {
+    let mut app = App::new();
+    app.add_systems(ScheduleStage::Startup, spawn_entities)
+        .add_systems(ScheduleStage::Update, movement)
+        // register PrintTimer resource with initial values
+        .insert_resource(PrintTimer {
+            elapsed: Duration::ZERO,
+            interval: Duration::from_secs_f32(0.5),
+        })
+        .add_systems(ScheduleStage::Update, print_positions);
+
+    let first = app.system_id(movement).expect("movement system not found");
+    let second = app
+        .system_id(print_positions)
+        .expect("print_positions system not found");
+
+    app.add_dependency(first, second)
+        .expect("failed to add system order")
+        .run();
+}</code></pre>
+<h2 id="resourceの変更"><a class="header" href="#resourceの変更">Resourceの変更</a></h2>
+<p>リソースは、システム内で変更することができます。リソースを変更するには、<code>SystemContext</code>(or <code>World</code>)の<code>resource_mut</code>メソッドを使用します。<code>print_position</code>システムを変更して、<code>PrintTimer</code>リソースを使用して、0.5秒ごとに位置を出力するようにします。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>
+fn print_positions(ctx: &amp;mut SystemContext) {
+    let query = ctx.query::&lt;(&amp;Position, &amp;Name)&gt;();
+    let print_timer = ctx
+        .resource_mut::&lt;PrintTimer&gt;()
+        .expect("PrintTimer resource is not found");
+    let time = ctx.resource::&lt;Time&gt;().expect("Time resource is not found");
+
+    print_timer.elapsed += time.delta();
+    if print_timer.elapsed &gt;= print_timer.interval {
+        print_timer.elapsed = Duration::ZERO;
+    } else {
+        return;
+    }
+    for (_entity, (position, name)) in query.iter() {
+        println!(
+            "Time: {:.2}, Name: {}, Position: ({}, {})",
+            time.elapsed().as_secs_f32(),
+            name.0,
+            position.x,
+            position.y
+        );
+    }
+}
+<span class="boring">}</span></code></pre>
+<p><code>cargo run</code>コマンドで実行すると、0.5秒ごとに位置が出力されることが確認できます。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="plugin"><a class="header" href="#plugin">Plugin</a></h1>
+<p>Clioneはモジュラーな設計を採用しており、プラグインを使用することで機能を拡張できます。プラグインは、Clioneのエコシステムに新しい機能やシステムを追加するための手段です。描画をしたければ描画をするためのプラグインを追加し、音声を再生したければ音声を再生するためのプラグインを追加することができます。サードパーティのプラグインも利用可能であり、Clioneの機能をさらに拡張することができます。逆に言えば、Clioneは描画や入力などの基本的な機能でさえサードパーティのプラグインに置き換えたりすることができるため、必要な機能だけを選択して使用することができます。</p>
+<h2 id="clioneのdefaultplugin"><a class="header" href="#clioneのdefaultplugin">ClioneのDefaultPlugin</a></h2>
+<p><code>DefaultPlugin</code>はターミナル描画, 入力, <code>Transform</code>, ヒエラルキー, 衝突判定などのようなほとんどの人が必要とする機能をまとめて提供するプラグインです。<code>DefaultPlugin</code>は描画機能を含むため、<code>DefaultPlugin</code>を使用する場合は、<code>output_frame_size</code>を指定する必要があります。<code>output_frame_size</code>は描画されるフレームのサイズを指定するためのものであり、ターミナルのサイズに合わせて指定する必要があります。</p>
+<pre class="playground"><code class="language-rust">fn main() {
+    let mut app = App::new();
+    // add DefaultPlugin with output frame size of 80x40
+    app.add_plugins(DefaultPlugin {
+        output_frame_size: Size::new(80, 40),
+    })
+    .add_systems(ScheduleStage::Startup, spawn_entities)
+    .add_systems(ScheduleStage::Update, movement)
+    .insert_resource(PrintOutput(String::new()))
+    .insert_resource(PrintTimer {
+        elapsed: Duration::ZERO,
+        interval: Duration::from_secs_f32(0.5),
+    })
+    .add_systems(ScheduleStage::Update, print_positions)
+    // add handle_exit system to handle Ctrl+C input and exit the application
+    .add_systems(ScheduleStage::Update, handle_exit);
+
+    let first = app.system_id(movement).expect("movement system not found");
+    let second = app
+        .system_id(print_positions)
+        .expect("print_positions system not found");
+
+    app.add_dependency(first, second)
+        .expect("failed to add system order")
+        .add_exit_hook(|world| {
+            let output = world
+                .resource::&lt;PrintOutput&gt;()
+                .expect("PrintOutput resource is not found");
+            println!("{}", output.0);
+        })
+        .run();
+}</code></pre>
+<p><code>DefaultPlugin</code>の含む入力機能は<code>Ctrl+C</code>でのアプリケーションの強制終了をデフォルトでは無効化しているため、<code>Ctrl+C</code>で終了したい場合は以下のような<code>handle_exit</code>システムを追加することで、<code>Ctrl+C</code>でアプリケーションを終了できるようにする必要があります。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn handle_exit(ctx: &amp;mut SystemContext) {
+    let input = ctx
+        .resource::&lt;KeyboardInput&gt;()
+        .expect("KeyboardInput resource is not found");
+    let app_exit = ctx
+        .resource_mut::&lt;AppExit&gt;()
+        .expect("AppExit resource is not found");
+    if input.quit_requested() {
+        app_exit.request();
+    }
+}
+<span class="boring">}</span></code></pre>
+<p><code>DefaultPlugin</code>による描画機能は標準出力を他のファイル等に指定せずに実行した場合<code>println!</code>で出力したが描画に影響したり、描画によって上書きされてしまいます。そのため、<code>println!</code>を使用する代わりに<code>PrintOutput</code>リソースを定義して、そこに出力を溜め込み、アプリケーション終了時にまとめて出力するようにしています。<code>print_positions</code>システムを次のように変更し、app.add_exit_hookでアプリケーション終了時にまとめて出力するようにしています。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>struct PrintOutput(String);
+
+use std::fmt::Write;
+fn print_positions(ctx: &amp;mut SystemContext) {
+    let query = ctx.query::&lt;(&amp;Position, &amp;Name)&gt;();
+    let print_timer = ctx
+        .resource_mut::&lt;PrintTimer&gt;()
+        .expect("PrintTimer resource is not found");
+    let time = ctx.resource::&lt;Time&gt;().expect("Time resource is not found");
+
+    let output = ctx
+        .resource_mut::&lt;PrintOutput&gt;()
+        .expect("PrintOutput resource is not found");
+
+    print_timer.elapsed += time.delta();
+    if print_timer.elapsed &gt;= print_timer.interval {
+        print_timer.elapsed = Duration::ZERO;
+    } else {
+        return;
+    }
+    for (_entity, (position, name)) in query.iter() {
+        writeln!(
+            &amp;mut output.0,
+            "Time: {:.2}, Name: {}, Position: ({}, {})",
+            time.elapsed().as_secs_f32(),
+            name.0,
+            position.x,
+            position.y
+        )
+        .unwrap();
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>これで<code>cargo run</code>で実行するとゲーム画面が表示され(真っ暗な画面ですが)、<code>Ctrl+C</code>で終了すると、ターミナルに座標のログが出力されます。</p>
+<h2 id="clioneのプラグインの作り方"><a class="header" href="#clioneのプラグインの作り方">Clioneのプラグインの作り方</a></h2>
+<p>いろいろと追加したことで<code>main</code>関数がごちゃごちゃになってしまいました。そこで、動かして座標を表示する部分を<code>MovementPlugin</code>というプラグインにまとめてみましょう。<code>Plugin</code>は構造体に<code>Plugin</code>トレイトを実装することで作ることができます。<code>Plugin</code>トレイトは<code>build</code>メソッドを持っており、<code>build</code>メソッド内でプラグインが提供するシステムやリソースを追加することができます。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>struct MovementPlugin;
+
+impl Plugin for MovementPlugin {
+    fn build(&amp;self, app: &amp;mut App) {
+        app.add_systems(ScheduleStage::Startup, spawn_entities)
+            .add_systems(ScheduleStage::Update, movement)
+            .insert_resource(PrintOutput(String::new()))
+            .insert_resource(PrintTimer {
+                elapsed: Duration::ZERO,
+                interval: Duration::from_secs_f32(0.5),
+            })
+            .add_systems(ScheduleStage::Update, print_positions);
+
+        let first = app.system_id(movement).expect("movement system not found");
+        let second = app
+            .system_id(print_positions)
+            .expect("print_positions system not found");
+
+        app.add_dependency(first, second)
+            .expect("failed to add system order");
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>このようにすると、<code>main</code>関数は以下のように簡潔になります。</p>
+<pre class="playground"><code class="language-rust">fn main() {
+    let mut app = App::new();
+    app.add_plugins(DefaultPlugin {
+        output_frame_size: Size::new(80, 40),
+    })
+    .add_plugins(MovementPlugin)
+    .add_systems(ScheduleStage::Update, handle_exit)
+    .add_exit_hook(|world| {
+        let output = world
+            .resource::&lt;PrintOutput&gt;()
+            .expect("PrintOutput resource is not found");
+        println!("{}", output.0);
+    })
+    .run();
+}</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="描画"><a class="header" href="#描画">描画</a></h1>
+<p>先ほど<code>DefaultPlugin</code>を追加したことで表示されるようになった真っ暗な画面にPositionの座標にNameの文字列を描画するようにしてみます。</p>
+<p>DefaultPluginを使った描画には以下のものが必要です:</p>
+<ul>
+<li><code>Camera</code>コンポーネントと<code>Transform</code>コンポーネントを持つエンティティ</li>
+<li><code>Sprite</code>コンポーネント(正確には<code>RenderableSprite</code>トレイトを実装したコンポーネント)と<code>Transform</code>コンポーネントを持つエンティティ</li>
+</ul>
+<p><code>spawn_entityes</code>システムを次のように変更して、カメラをスポーンし、<code>entity1</code>と<code>entity2</code>に<code>TextSprite</code>コンポーネント(1行の文字列を描画することに特化したSprite)と<code>Transform</code>コンポーネントを追加します。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn spawn_entities(ctx: &amp;mut SystemContext) {
+    let commands = ctx.commands();
+    let output_frame = ctx
+        .resource::&lt;OutputFrame&gt;()
+        .expect("OutputFrame resource is not found");
+
+    let camera_entity = ctx.spawn();
+    commands.insert(
+        camera_entity,
+        Camera {
+            target_rect: Rect {
+                min: Vec2i { x: 0, y: 0 },
+                size: output_frame.frame.size(),
+            },
+            ..Default::default()
+        },
+    );
+    commands.insert(camera_entity, Transform::IDENTITY);
+
+    let entity1 = ctx.spawn();
+    commands.insert(entity1, Position { x: 0.0, y: 0.0 });
+    commands.insert(entity1, Velocity { x: 1.0, y: 0.5 });
+    commands.insert(entity1, Name("Kazane".to_string()));
+    commands.insert(entity1, Transform::IDENTITY);
+    let mut text_sprite = TextSprite::new("Kazane");
+    text_sprite.update_cells_cache();
+    commands.insert(entity1, text_sprite);
+
+    let entity2 = ctx.spawn();
+    commands.insert(entity2, Position { x: 80.0, y: 40.0 });
+    commands.insert(entity2, Velocity { x: -0.5, y: -1.0 });
+    commands.insert(entity2, Name("Fu".to_string()));
+    commands.insert(entity2, Transform::IDENTITY);
+    let mut text_sprite = TextSprite::new("Fu");
+    text_sprite.update_cells_cache();
+    commands.insert(entity2, text_sprite);
+}
+<span class="boring">}</span></code></pre>
+<p>また、<code>movement</code>システムを次のように変更して、Positionの座標に基づいてTransformの位置を更新するようにします。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn movement(ctx: &amp;mut SystemContext) {
+    let mut query = ctx.query_mut::&lt;(&amp;mut Transform, &amp;mut Position, &amp;Velocity, With&lt;Name&gt;)&gt;();
+    let delta_time = ctx
+        .resource::&lt;Time&gt;()
+        .expect("Time resource is not found")
+        .delta()
+        .as_secs_f32();
+    for (_entity, (transform, position, velocity, _)) in query.iter_mut() {
+        position.x += velocity.x * delta_time;
+        position.y += velocity.y * delta_time;
+        transform.translation.x = position.x;
+        transform.translation.y = position.y;
+    }
+}
+<span class="boring">}</span></code></pre>
 
                     </main>
 
