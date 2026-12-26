@@ -23,7 +23,7 @@ fn quit(ctx: &mut SystemContext) {
 }
 ```
 
-`App::new()`は、`AppExit`、`Time`、`VirtualTime`、`FixedTime`の各リソースを最初から登録します。
+`App::new()`は、`AppExit`、`Time`、`VirtualTime`、`FixedTime`、`FrameRateLimit`の各リソースを最初から登録します。
 
 ### 実行
 
@@ -33,7 +33,7 @@ fn quit(ctx: &mut SystemContext) {
 | `update(&mut self)` | 前回からの実時間を使って1 tickだけ実行します |
 | `update_with_delta(&mut self, delta: Duration)` | 指定した経過時間で1 tickだけ実行します。テストに便利です |
 
-`run`はtickを間を置かずに繰り返します。**フレームレートの制限はありません**。CPU使用率を抑えたい場合は、[フレームレートを制限する](#フレームレートを制限する)を参照してください。
+`run`の速さは[`FrameRateLimit`](./time.md#frameratelimit)リソースで決まります。`App::new`の時点では制限がなく、`DefaultPlugin`を追加すると**最大60 tick/秒**になります。[フレームレートを制限する](#フレームレートを制限する)を参照してください。
 
 ### 登録
 
@@ -84,12 +84,12 @@ fn quit(ctx: &mut SystemContext) {
 | ステージ | 処理 |
 |---|---|
 | `Startup` | ターミナルをrawモードに切り替え、対応機能を調べます |
-| `PreInput` | 前tickの入力状態をリセットし、ターミナルから入力を読み取ります |
-| `Input` | 入力イベントを`KeyboardInput`と`TextInput`に反映します |
+| `PreInput` | 前tickの入力状態をリセットし、入力モードとマウスの設定を反映して、ターミナルから入力を読み取ります |
+| `Input` | 入力イベントを`KeyboardInput`、`MouseInput`、`TextInput`に反映します |
 | `PreUpdate` | `Transform`から`GlobalTransform`を計算します |
 | `PostUpdate` | 衝突を検出します |
 | `RenderPrepare` | `OutputFrame`を消去し、スプライトを描き込みます |
-| `Render` | 前のフレームから変わったセルをターミナルに出力します |
+| `Render` | フレームを出力用のスレッドに渡します。スレッドは、変わったセルだけをターミナルに書き込みます |
 
 このため、`Update`での変更には次のような遅れが生じます。
 
@@ -172,53 +172,56 @@ assert_eq!(app.world().resource::<Score>().unwrap().0, 11);
 
 | プラグイン | 内容 |
 |---|---|
-| `DefaultPlugin` | 下の6つを上から順に追加します |
+| `DefaultPlugin` | 次の6つを上から順に追加し、`FrameRateLimit::fps(60.0)`を登録します |
 | `CorePlugins` | `TransformPlugin`を追加します |
 | `DefaultRenderPlugin` | カメラとスプライトを`OutputFrame`に描画します |
 | `CollisionPlugin` | 衝突を検出します |
-| `InputPlugin` | 入力イベントから`KeyboardInput`と`TextInput`を更新します |
+| `InputPlugin` | 入力イベントから`KeyboardInput`、`MouseInput`、`TextInput`を更新します |
 | `TerminalInputPlugin` | ターミナルから入力を読み取ります |
 | `TerminalRenderPlugin` | `OutputFrame`をターミナルに表示します |
+| `FrameResizePlugin` | フレームを[ターミナルの大きさに追従](./terminal.md#ターミナルの大きさに合わせる)させます。`DefaultPlugin`には含まれません |
 | `AudioPlugin` | 音声を再生します(`clione_audio`)。`DefaultPlugin`には含まれません |
+| `PixelPhysicsPlugin` | [ピクセル物理](./pxphysics.md)を実行します(`clione_pxphysics`)。`DefaultPlugin`には含まれません |
 
 ### DefaultPlugin
 
 | フィールド | 型 | 説明 |
 |---|---|---|
-| `output_frame_size` | `Size` | 描画するフレームの大きさ(セル単位)。ターミナルの大きさには追従しません |
+| `output_frame_size` | `Size` | 描画するフレームの大きさ(セル単位)。`FrameResizePlugin`を追加しない限り、ターミナルの大きさには追従しません |
 
-追加した時点でターミナルが代替画面に切り替わります。ほかのプラグインの追加やリソースの登録に失敗する可能性がある処理は、先に済ませておくとエラーを表示しやすくなります。
+追加した時点でターミナルが代替画面に切り替わります。失敗する可能性がある初期化は、先に済ませておくとエラーを表示しやすくなります。
+
+`DefaultPlugin`が登録するリソースを置き換えるときは、**`DefaultPlugin`より後**に`insert_resource`を呼んでください。先に登録すると、`DefaultPlugin`の値で上書きされます。
+
+### ゲーム向けの設定
+
+次の設定では、マウスを有効にし、キーリピートと大文字小文字の違いを無視し、画面をターミナル全体に広げます。
+
+```rust,noplayground,no_run
+use clione::{prelude::*, terminal_size};
+
+let mut app = App::new();
+app.add_plugins(DefaultPlugin {
+    output_frame_size: terminal_size().unwrap_or(Size::new(80, 24)),
+})
+.add_plugins(FrameResizePlugin::default())
+.insert_resource(InputSettings::game())
+.insert_resource(FrameRateLimit::fps(120.0));
+```
+
+それぞれの詳細は、[ターミナルの大きさに合わせる](./terminal.md#ターミナルの大きさに合わせる)、[`InputSettings`](./input.md#inputsettings)、[`FrameRateLimit`](./time.md#frameratelimit)を参照してください。
 
 ## フレームレートを制限する
 
-`Render`の最後に、残り時間だけ待つシステムを追加します。
+`FrameRateLimit`リソースを登録します。`DefaultPlugin`を使う場合は、その後に登録してください。
 
 ```rust,noplayground
 # use clione::prelude::*;
-use std::time::{Duration, Instant};
-
-struct FrameLimiter {
-    interval: Duration,
-    last: Instant,
-}
-
-fn limit_frame_rate(ctx: &mut SystemContext) {
-    let limiter = ctx.resource_mut::<FrameLimiter>().unwrap();
-    if let Some(rest) = limiter.interval.checked_sub(limiter.last.elapsed()) {
-        std::thread::sleep(rest);
-    }
-    limiter.last = Instant::now();
-}
-
 # let mut app = App::new();
-app.insert_resource(FrameLimiter {
-    interval: Duration::from_secs_f64(1.0 / 60.0),
-    last: Instant::now(),
-});
-// DefaultPluginより後に登録すると、画面への出力の後に実行されます
-app.add_systems(ScheduleStage::Render, limit_frame_rate);
-# app.update();
+app.insert_resource(FrameRateLimit::fps(30.0));
 ```
+
+制限をなくすには`FrameRateLimit::UNLIMITED`を登録します。`update`と`update_with_delta`には影響しません。
 
 ## テスト
 

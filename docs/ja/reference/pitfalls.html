@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -213,11 +213,21 @@
 <h2 id="弾が壁をすり抜ける"><a class="header" href="#弾が壁をすり抜ける">弾が壁をすり抜ける</a></h2>
 <p>衝突判定はtickごとの位置だけを調べます。<a href="./collision.html#検出のタイミング">検出のタイミング</a>を参照してください。</p>
 <h2 id="cpu使用率が高い"><a class="header" href="#cpu使用率が高い">CPU使用率が高い</a></h2>
-<p><code>App::run</code>はフレームレートを制限しません。<a href="./app.html#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<p><code>DefaultPlugin</code>を使わない場合、<code>App::run</code>はフレームレートを制限しません。<a href="./app.html#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<h2 id="insert_resourceした設定が効かない"><a class="header" href="#insert_resourceした設定が効かない"><code>insert_resource</code>した設定が効かない</a></h2>
+<p><code>FrameRateLimit</code>や<code>InputSettings</code>は、<code>DefaultPlugin</code>が初期値を登録します。<code>DefaultPlugin</code>より後に<code>insert_resource</code>を呼んでください。</p>
+<h2 id="ゲームが固まるだんだん遅くなる"><a class="header" href="#ゲームが固まるだんだん遅くなる">ゲームが固まる、だんだん遅くなる</a></h2>
+<p><code>FixedUpdate</code>の処理が間隔より長くかかっています。<a href="./time.html#実行回数の上限"><code>FixedTime::set_max_steps</code></a>で上限を設定してください。</p>
+<h2 id="マウスが反応しない"><a class="header" href="#マウスが反応しない">マウスが反応しない</a></h2>
+<p>マウスは既定で無効です。<a href="./input.html#マウスを有効にする"><code>InputSettings::mouse_capture</code></a>を<code>true</code>にしてください。</p>
+<h2 id="長押しで何度も反応する"><a class="header" href="#長押しで何度も反応する">長押しで何度も反応する</a></h2>
+<p>キーリピートが<code>just_pressed</code>に含まれるためです。<a href="./input.html#inputsettings"><code>ignore_key_repeat</code></a>を<code>true</code>にしてください。キーを離したことを通知しないターミナルでは、無視できません。</p>
 <h2 id="パニックのメッセージが見えない"><a class="header" href="#パニックのメッセージが見えない">パニックのメッセージが見えない</a></h2>
-<p>代替画面に表示され、復元とともに消えています。<code>cargo run 2&gt; debug.log</code>で保存してください。<a href="./terminal.html#デバッグ出力">デバッグ出力</a>を参照してください。</p>
-<h2 id="全角文字で表示がずれる"><a class="header" href="#全角文字で表示がずれる">全角文字で表示がずれる</a></h2>
-<p>すべての文字を1列分の幅として扱うためです。1列で表示される文字を使ってください。</p>
+<p>メッセージは、ターミナルが復元された後に標準エラー出力へ表示されます。<code>std::process::exit</code>で終了すると表示されません。<a href="./terminal.html#パニックのメッセージ">パニックのメッセージ</a>を参照してください。</p>
+<h2 id="全角文字が空白になる"><a class="header" href="#全角文字が空白になる">全角文字が空白になる</a></h2>
+<p>全角文字は2セルを使います。右隣のセルに別の文字がある場合や、画面の右端で右半分がはみ出す場合は、空白で表示されます。<a href="./frame.html#文字の幅">文字の幅</a>を参照してください。</p>
+<h2 id="ピクセルの色が混ざる欠ける"><a class="header" href="#ピクセルの色が混ざる欠ける">ピクセルの色が混ざる、欠ける</a></h2>
+<p>1セルに使える色は2色だけです。重なる絵は、同じ<a href="./render.html#pixelcanvas"><code>PixelCanvas</code></a>に描いてください。</p>
 
                     </main>
 
@@ -227,6 +237,9 @@
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
+                            <a rel="next prefetch" href="../reference/migration.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
 
                         <div style="clear: both"></div>
                     </nav>
@@ -238,6 +251,9 @@
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
+                    <a rel="next prefetch" href="../reference/migration.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
             </nav>
 
         </div>

@@ -39,7 +39,7 @@ RGBカラーに対応していないターミナルでは、`Indexed`を使っ�
 
 | フィールド | 型 | 説明 |
 |---|---|---|
-| `glyph` | `Option<char>` | 文字。`None`なら下の文字が見えます |
+| `glyph` | `Option<char>` | 文字。`None`なら下の文字が見えます。全角文字は[右隣のセルも使います](#文字の幅) |
 | `foreground` | `Color` | 文字色 |
 | `background` | `Color` | 背景色 |
 
@@ -65,6 +65,35 @@ assert_eq!(cell.glyph, Some('@'));
 ```
 
 > `Cell::new`の背景色は`Color::Default`で、下に描かれた背景色を隠します。下の背景を残したい場合は、背景色を`Color::Transparent`にしてください。
+
+### 文字の幅
+
+ひらがな、漢字などの全角文字と多くの絵文字は、ターミナルで2列を占めます。Clioneでは、これらを**2つのセル**で表します。左のセルに文字を、右のセルに`Cell::WIDE_TAIL`を入れてください。
+
+| 項目 | 説明 |
+|---|---|
+| `Cell::WIDE_TAIL` | 全角文字の右半分を表す文字(`'\0'`)。下のレイヤーの文字を隠します |
+| `char_width(character) -> u16` | 文字が占める列数。`1`または`2` |
+| `text_width(text) -> usize` | 1行のテキストが占める列数 |
+
+`char_width`と`text_width`は`prelude`に含まれないため、`clione`からインポートします。
+
+```rust,noplayground
+use clione::{char_width, prelude::*, text_width};
+
+assert_eq!(char_width('a'), 1);
+assert_eq!(char_width('水'), 2);
+assert_eq!(text_width("水 25%"), 6);
+
+let cells = [Cell::new('水'), Cell::new(Cell::WIDE_TAIL)];
+# let _ = cells;
+```
+
+- `TextSprite`と`Image::from_raw_text`は、`WIDE_TAIL`を自動で入れます。自分で入れる必要があるのは、`CellsSprite`や`OutputFrame`にセルを直接書く場合だけです。
+- 右のセルが文字なし(`None`)でも表示されます。ただし、そこに下のレイヤーの文字があると、次の項目のとおり空白になります。
+- 右のセルに別の文字がある場合や、右のセルが画面の外にある場合、全角文字は**空白**で表示されます。
+- 左に全角文字がない`WIDE_TAIL`は、空白で表示されます。
+- 結合文字や、複数の文字を組み合わせた絵文字には対応していません。`…`や`■`のようにターミナルの設定で幅が変わる文字は、1列として扱います。
 
 ## Layer
 
@@ -101,6 +130,7 @@ assert_eq!(cell.glyph, Some('@'));
 | `new(size)` | 透明なフレームを作ります |
 | `set(point, cell, camera_order, object_priority) -> bool` | 優先度を考慮してセルを描きます。範囲外なら`false` |
 | `clear()` | 全体を透明にし、優先度の記録を消します |
+| `resize(size)` | 大きさを変え、全体を透明にします |
 | `refresh_rendered_order()` | 優先度の記録だけを消します |
 
 `set`は、文字、文字色、背景色を**別々に**判定します。透明な部分と、より高い優先度ですでに描かれた部分は変更しません。優先度が同じなら、後から描いたものが残ります。
@@ -135,4 +165,4 @@ assert_eq!(frame.get(Vec2i::new(9, 0)).unwrap().glyph, Some('-'));
 
 ## TerminalSize
 
-`TerminalSize(pub Size)`は、ターミナルの大きさを表す型です。0.2.0では、この型の値をリソースとして登録するプラグインはありません。大きさの変化は[`InputEvent::Resize`](./input.md#inputevent)で受け取れます。
+`TerminalSize(pub Size)`は、ターミナルの大きさを表す型です。0.3.0でも、この型の値をリソースとして登録するプラグインはありません。現在の大きさは[`terminal_size`](./terminal.md#ターミナルの大きさに合わせる)で、大きさの変化は[`InputEvent::Resize`](./input.md#inputevent)で取得できます。

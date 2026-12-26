@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -175,7 +175,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="時間"><a class="header" href="#時間">時間</a></h1>
-<p>Clioneには3種類の時計があり、いずれも<code>App::new</code>がリソースとして登録します。時間は<code>std::time::Duration</code>で表します。</p>
+<p>Clioneには3種類の時計と、tickの速さを制限する設定があり、いずれも<code>App::new</code>がリソースとして登録します。時間は<code>std::time::Duration</code>で表します。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -185,6 +185,7 @@
 <tr><td><code>Time</code></td><td>実時間。UIやアニメーションなど、一時停止の影響を受けたくない処理</td></tr>
 <tr><td><code>VirtualTime</code></td><td>ゲーム内の時間。一時停止やスローモーションに対応したい処理</td></tr>
 <tr><td><code>FixedTime</code></td><td><code>FixedUpdate</code>の時間間隔</td></tr>
+<tr><td><code>FrameRateLimit</code></td><td><code>App::run</code>が1秒間に実行するtickの上限</td></tr>
 </tbody>
 </table>
 </div>
@@ -255,6 +256,7 @@
 <tr><td><code>new(step)</code></td><td>間隔を指定して作ります。<strong>ゼロを渡さないでください</strong>。tickが終わらなくなります</td></tr>
 <tr><td><code>step()</code></td><td>設定されている間隔</td></tr>
 <tr><td><code>set_step(step)</code></td><td>間隔を変更します。ゼロは1ナノ秒になります</td></tr>
+<tr><td><code>set_max_steps(max_steps)</code></td><td>1 tickに実行する回数の上限を<code>Option&lt;u32&gt;</code>で設定します。既定は<code>None</code>(上限なし)で、<code>Some(0)</code>は<code>Some(1)</code>と同じです</td></tr>
 <tr><td><code>delta()</code></td><td><code>FixedUpdate</code>の1回分の時間</td></tr>
 </tbody>
 </table>
@@ -275,9 +277,61 @@ app.update_with_delta(Duration::from_millis(50));
 assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;2)); // 残りの10ミリ秒は繰り越されます</code></pre>
 <p>注意点は次のとおりです。</p>
 <ul>
-<li>1 tickの実行回数に<strong>上限はありません</strong>。<code>FixedUpdate</code>の処理が間隔より長くかかると、遅れが積み重なっていきます。</li>
+<li>既定では、1 tickの実行回数に<strong>上限はありません</strong>。<code>FixedUpdate</code>の処理が間隔より長くかかると遅れが積み重なり、ゲームが止まったようになります。処理が重い場合は<a href="#実行回数の上限">上限を設定</a>してください。</li>
 <li>1 tickに0回のことも、複数回のこともあります。<code>just_pressed</code>のような1 tickだけの入力を<code>FixedUpdate</code>で直接読むと、見落としたり二重に処理したりします。<code>Update</code>で読み取り、リソースなどに保存してから使ってください。</li>
 </ul>
+<h3 id="実行回数の上限"><a class="header" href="#実行回数の上限">実行回数の上限</a></h3>
+<p><code>set_max_steps</code>で上限を設定すると、上限を超えた分の時間は<strong>捨てられます</strong>。処理が追いつかないときは、ゲームが止まる代わりにシミュレーションが遅くなります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use std::time::Duration;
+
+let mut fixed_time = FixedTime::new(Duration::from_millis(10));
+fixed_time.set_max_steps(Some(3));
+
+let mut app = App::new();
+app.insert_resource(fixed_time).insert_resource(0_u32);
+app.add_systems(ScheduleStage::FixedUpdate, |ctx: &amp;mut SystemContext| {
+    *ctx.resource_mut::&lt;u32&gt;().unwrap() += 1;
+});
+
+app.update_with_delta(Duration::from_secs(5));
+assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;3));
+app.update_with_delta(Duration::ZERO);
+assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;3)); // 残りは繰り越されません</code></pre>
+<h2 id="frameratelimit"><a class="header" href="#frameratelimit">FrameRateLimit</a></h2>
+<p><code>App::run</code>が1秒間に実行するtickの数を制限します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>min_interval: Duration</code></td><td>tickの開始から次のtickの開始までの最短時間(公開フィールド)。ゼロなら制限なし</td></tr>
+<tr><td><code>fps(ticks_per_second: f64)</code></td><td>1秒あたりの回数から作ります。有限の正の値でない場合や、小さすぎて表せない場合は<strong>パニック</strong>します</td></tr>
+<tr><td><code>UNLIMITED</code></td><td>制限なし</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>既定値は制限なしです。<code>DefaultPlugin</code>は60 FPSを設定します。</li>
+<li>残り時間はtickの最後に待ちます。間に合わなかったtickの遅れを、後で取り戻すことはありません。</li>
+<li>実行中に変更すると、そのtickの待ち時間から反映されます。</li>
+<li><code>update</code>と<code>update_with_delta</code>には影響しません。</li>
+</ul>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn toggle_power_saving(ctx: &amp;mut SystemContext) {
+    if ctx.resource::&lt;KeyboardInput&gt;().unwrap().just_pressed(Key::Code(KeyCode::F2)) {
+        let limit = ctx.resource_mut::&lt;FrameRateLimit&gt;().unwrap();
+        *limit = if *limit == FrameRateLimit::fps(60.0) {
+            FrameRateLimit::fps(20.0)
+        } else {
+            FrameRateLimit::fps(60.0)
+        };
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, toggle_power_saving);
+</span><span class="boring">app.update();</span></code></pre>
 
                     </main>
 

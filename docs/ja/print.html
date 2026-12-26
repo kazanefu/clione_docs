@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-6d772ee6.js"></script>
+        <script src="toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -875,7 +875,7 @@ enum MoveState {
 <span class="boring">}</span></code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="リファレンス"><a class="header" href="#リファレンス">リファレンス</a></h1>
-<p>Clione <strong>0.2.0</strong> の公開APIと、その正確な挙動をまとめたリファレンスです。初めてClioneに触れる場合は、先に<a href="#始めよう">始めよう</a>を読むことをおすすめします。</p>
+<p>Clione <strong>0.3.0</strong> の公開APIと、その正確な挙動をまとめたリファレンスです。初めてClioneに触れる場合は、先に<a href="#始めよう">始めよう</a>を読むことをおすすめします。0.2から更新する場合は、<a href="#02からの移行">0.2からの移行</a>も参照してください。</p>
 <h2 id="目次"><a class="header" href="#目次">目次</a></h2>
 <div class="table-wrapper">
 <table>
@@ -891,18 +891,20 @@ enum MoveState {
 <tr><td><a href="#リソースとアセット">リソースとアセット</a></td><td>リソース、組み込みリソース一覧、<code>Assets</code>、<code>Handle</code></td></tr>
 <tr><td><a href="#メッセージ">メッセージ</a></td><td><code>Messages</code>、<code>MessageReader</code>、<code>MessageWriter</code>、<code>OnMessage</code></td></tr>
 <tr><td><a href="#ステート">ステート</a></td><td><code>State</code>、<code>OnEnter</code>、<code>OnExit</code></td></tr>
-<tr><td><a href="#時間">時間</a></td><td><code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code></td></tr>
+<tr><td><a href="#時間">時間</a></td><td><code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>、<code>FrameRateLimit</code></td></tr>
 <tr><td><a href="#数学">数学</a></td><td><code>Vec2</code>、<code>Vec2i</code>、<code>Mat2</code>、<code>Affine2</code>、スカラー関数</td></tr>
 <tr><td><a href="#transformと階層">Transformと階層</a></td><td><code>Transform</code>、<code>GlobalTransform</code>、<code>Parent</code>、<code>Children</code></td></tr>
-<tr><td><a href="#セルとフレーム">セルとフレーム</a></td><td><code>Size</code>、<code>Rect</code>、<code>Color</code>、<code>Cell</code>、<code>Frame</code>、<code>OutputFrame</code></td></tr>
-<tr><td><a href="#カメラとスプライト">カメラとスプライト</a></td><td><code>Camera</code>、<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>Image</code></td></tr>
-<tr><td><a href="#入力-1">入力</a></td><td><code>KeyboardInput</code>、<code>TextInput</code>、<code>Key</code>、<code>KeyCode</code></td></tr>
-<tr><td><a href="#ターミナル">ターミナル</a></td><td><code>TerminalRenderer</code>、<code>TerminalInput</code>、終了時の復元</td></tr>
+<tr><td><a href="#セルとフレーム">セルとフレーム</a></td><td><code>Size</code>、<code>Rect</code>、<code>Color</code>、<code>Cell</code>、<code>Frame</code>、<code>OutputFrame</code>、文字の幅</td></tr>
+<tr><td><a href="#カメラとスプライト">カメラとスプライト</a></td><td><code>Camera</code>、<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>PixelCanvas</code>、<code>Image</code></td></tr>
+<tr><td><a href="#入力-1">入力</a></td><td><code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>、<code>Key</code>、<code>KeyCode</code></td></tr>
+<tr><td><a href="#ターミナル">ターミナル</a></td><td><code>TerminalOutput</code>、<code>TerminalRenderer</code>、<code>TerminalInput</code>、画面の大きさ、終了時の復元</td></tr>
 <tr><td><a href="#衝突判定">衝突判定</a></td><td><code>Collider</code>、<code>CollisionEvent</code>、<code>CollisionFilter</code></td></tr>
 <tr><td><a href="#画像ファイル">画像ファイル</a></td><td><code>.climage</code>、<code>.bclimg</code>の読み書きと形式</td></tr>
 <tr><td><a href="#音声">音声</a></td><td><code>clione_audio</code>クレート</td></tr>
+<tr><td><a href="#ピクセル物理">ピクセル物理</a></td><td><code>clione_pxphysics</code>クレート。砂、液体、火、爆発</td></tr>
 <tr><td><a href="#aaエディタ">AAエディタ</a></td><td><code>clione-aa-editor</code>コマンド</td></tr>
 <tr><td><a href="#よくある落とし穴">よくある落とし穴</a></td><td>症状から原因を探すための一覧</td></tr>
+<tr><td><a href="#02からの移行">0.2からの移行</a></td><td>0.3.0の新機能と、書き換えが必要な変更</td></tr>
 </tbody>
 </table>
 </div>
@@ -913,9 +915,11 @@ enum MoveState {
 <li>Linuxで<code>clione_audio</code>をビルドする場合は、ALSAの開発用ファイル(DebianやUbuntuでは<code>libasound2-dev</code>)</li>
 </ul>
 <pre><code class="language-toml">[dependencies]
-clione = "0.2"
+clione = "0.3"
 # 音声を使う場合だけ追加します
-clione_audio = "0.2"
+clione_audio = "0.3"
+# ピクセル物理を使う場合だけ追加します
+clione_pxphysics = "0.3"
 </code></pre>
 <h2 id="クレート構成"><a class="header" href="#クレート構成">クレート構成</a></h2>
 <div class="table-wrapper">
@@ -926,12 +930,13 @@ clione_audio = "0.2"
 <tbody>
 <tr><td><code>clione</code></td><td>エンジン全体をまとめたクレート</td><td>-</td></tr>
 <tr><td><code>clione_core</code></td><td>App、ECS、スケジュール、時間、数学、Transform。外部依存なし</td><td>含まれる</td></tr>
-<tr><td><code>clione_input</code></td><td>キーボードとテキスト入力の状態</td><td>含まれる</td></tr>
+<tr><td><code>clione_input</code></td><td>キーボード、マウス、テキスト入力の状態</td><td>含まれる</td></tr>
 <tr><td><code>clione_render</code></td><td>カメラ、スプライト、画像</td><td>含まれる</td></tr>
 <tr><td><code>clione_terminal</code></td><td>ターミナルの入出力</td><td>含まれる</td></tr>
 <tr><td><code>clione_collision</code></td><td>衝突判定</td><td>含まれる</td></tr>
 <tr><td><code>clione_image</code></td><td>画像の読み書き</td><td>含まれる</td></tr>
 <tr><td><code>clione_audio</code></td><td>音声の再生</td><td><strong>含まれない</strong></td></tr>
+<tr><td><code>clione_pxphysics</code></td><td>砂や液体などのピクセル物理</td><td><strong>含まれない</strong></td></tr>
 <tr><td><code>clione_aa_editor</code></td><td>画像ファイルのエディタ(コマンド)</td><td>含まれない</td></tr>
 </tbody>
 </table>
@@ -962,6 +967,7 @@ clione_audio = "0.2"
 <tr><td>衝突判定のすべての型</td><td><code>clione::clione_collision</code></td></tr>
 <tr><td><code>Parent</code>、<code>Children</code>、<code>CorePlugins</code>、<code>TransformPlugin</code></td><td><code>clione::clione_core</code></td></tr>
 <tr><td><code>PI</code>、<code>TAU</code>、<code>lerp</code>、<code>clamp</code>、<code>remap</code>、<code>sin_cos</code>など</td><td><code>clione::clione_core</code></td></tr>
+<tr><td><code>terminal_size</code>、<code>char_width</code>、<code>text_width</code></td><td><code>clione</code></td></tr>
 <tr><td><code>TerminalInputSetupSet</code></td><td><code>clione::clione_terminal</code></td></tr>
 <tr><td><code>save_binary</code>、<code>load_binary</code>、<code>to_binary</code>、<code>from_binary</code>、<code>ImageSourceBinaryError</code></td><td><code>clione::clione_image</code></td></tr>
 <tr><td><code>save_ron</code>、<code>load_ron</code>、<code>to_ron</code>、<code>from_ron</code></td><td><code>clione</code></td></tr>
@@ -974,7 +980,8 @@ clione_audio = "0.2"
 <li>ワールドの1単位は、ターミナルの1セルです。</li>
 <li>X軸は右向き、<strong>Y軸は下向き</strong>です。</li>
 <li>角度の単位はラジアンです。正の角度はX軸からY軸の方向、つまり画面上で<strong>時計回り</strong>に回転します。</li>
-<li>1文字は常に1列分の幅として扱います。全角文字のように2列を占める文字を使うと、表示がずれます。</li>
+<li>全角文字や多くの絵文字は2セル、それ以外の文字は1セルを占めます。<a href="#文字の幅">文字の幅</a>を参照してください。</li>
+<li><a href="#pixelcanvas"><code>PixelCanvas</code></a>と<a href="#ピクセル物理">ピクセル物理</a>では、ピクセルを単位にします。1セルは縦に並んだ2ピクセルです。</li>
 </ul>
 <h2 id="このリファレンスのサンプルコード"><a class="header" href="#このリファレンスのサンプルコード">このリファレンスのサンプルコード</a></h2>
 <p><code>app</code>を使う短いサンプルでは、<code>use clione::prelude::*;</code>や<code>let mut app = App::new();</code>を省略していることがあります。コードブロックの右上にある目のアイコンを押すと、省略した行を表示できます。</p>
@@ -998,7 +1005,7 @@ fn quit(ctx: &amp;mut SystemContext) {
         ctx.resource_mut::&lt;AppExit&gt;().unwrap().request();
     }
 }</code></pre>
-<p><code>App::new()</code>は、<code>AppExit</code>、<code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>の各リソースを最初から登録します。</p>
+<p><code>App::new()</code>は、<code>AppExit</code>、<code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>、<code>FrameRateLimit</code>の各リソースを最初から登録します。</p>
 <h3 id="実行"><a class="header" href="#実行">実行</a></h3>
 <div class="table-wrapper">
 <table>
@@ -1012,7 +1019,7 @@ fn quit(ctx: &amp;mut SystemContext) {
 </tbody>
 </table>
 </div>
-<p><code>run</code>はtickを間を置かずに繰り返します。<strong>フレームレートの制限はありません</strong>。CPU使用率を抑えたい場合は、<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<p><code>run</code>の速さは<a href="#frameratelimit"><code>FrameRateLimit</code></a>リソースで決まります。<code>App::new</code>の時点では制限がなく、<code>DefaultPlugin</code>を追加すると<strong>最大60 tick/秒</strong>になります。<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
 <h3 id="登録"><a class="header" href="#登録">登録</a></h3>
 <p>メソッドチェーンに使えるものは<code>&amp;mut Self</code>を返します。</p>
 <div class="table-wrapper">
@@ -1071,12 +1078,12 @@ fn quit(ctx: &amp;mut SystemContext) {
 </thead>
 <tbody>
 <tr><td><code>Startup</code></td><td>ターミナルをrawモードに切り替え、対応機能を調べます</td></tr>
-<tr><td><code>PreInput</code></td><td>前tickの入力状態をリセットし、ターミナルから入力を読み取ります</td></tr>
-<tr><td><code>Input</code></td><td>入力イベントを<code>KeyboardInput</code>と<code>TextInput</code>に反映します</td></tr>
+<tr><td><code>PreInput</code></td><td>前tickの入力状態をリセットし、入力モードとマウスの設定を反映して、ターミナルから入力を読み取ります</td></tr>
+<tr><td><code>Input</code></td><td>入力イベントを<code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>に反映します</td></tr>
 <tr><td><code>PreUpdate</code></td><td><code>Transform</code>から<code>GlobalTransform</code>を計算します</td></tr>
 <tr><td><code>PostUpdate</code></td><td>衝突を検出します</td></tr>
 <tr><td><code>RenderPrepare</code></td><td><code>OutputFrame</code>を消去し、スプライトを描き込みます</td></tr>
-<tr><td><code>Render</code></td><td>前のフレームから変わったセルをターミナルに出力します</td></tr>
+<tr><td><code>Render</code></td><td>フレームを出力用のスレッドに渡します。スレッドは、変わったセルだけをターミナルに書き込みます</td></tr>
 </tbody>
 </table>
 </div>
@@ -1159,14 +1166,16 @@ assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 11);</code></pre>
 <tr><th>プラグイン</th><th>内容</th></tr>
 </thead>
 <tbody>
-<tr><td><code>DefaultPlugin</code></td><td>下の6つを上から順に追加します</td></tr>
+<tr><td><code>DefaultPlugin</code></td><td>次の6つを上から順に追加し、<code>FrameRateLimit::fps(60.0)</code>を登録します</td></tr>
 <tr><td><code>CorePlugins</code></td><td><code>TransformPlugin</code>を追加します</td></tr>
 <tr><td><code>DefaultRenderPlugin</code></td><td>カメラとスプライトを<code>OutputFrame</code>に描画します</td></tr>
 <tr><td><code>CollisionPlugin</code></td><td>衝突を検出します</td></tr>
-<tr><td><code>InputPlugin</code></td><td>入力イベントから<code>KeyboardInput</code>と<code>TextInput</code>を更新します</td></tr>
+<tr><td><code>InputPlugin</code></td><td>入力イベントから<code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>を更新します</td></tr>
 <tr><td><code>TerminalInputPlugin</code></td><td>ターミナルから入力を読み取ります</td></tr>
 <tr><td><code>TerminalRenderPlugin</code></td><td><code>OutputFrame</code>をターミナルに表示します</td></tr>
+<tr><td><code>FrameResizePlugin</code></td><td>フレームを<a href="#ターミナルの大きさに合わせる">ターミナルの大きさに追従</a>させます。<code>DefaultPlugin</code>には含まれません</td></tr>
 <tr><td><code>AudioPlugin</code></td><td>音声を再生します(<code>clione_audio</code>)。<code>DefaultPlugin</code>には含まれません</td></tr>
+<tr><td><code>PixelPhysicsPlugin</code></td><td><a href="#ピクセル物理">ピクセル物理</a>を実行します(<code>clione_pxphysics</code>)。<code>DefaultPlugin</code>には含まれません</td></tr>
 </tbody>
 </table>
 </div>
@@ -1177,37 +1186,30 @@ assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 11);</code></pre>
 <tr><th>フィールド</th><th>型</th><th>説明</th></tr>
 </thead>
 <tbody>
-<tr><td><code>output_frame_size</code></td><td><code>Size</code></td><td>描画するフレームの大きさ(セル単位)。ターミナルの大きさには追従しません</td></tr>
+<tr><td><code>output_frame_size</code></td><td><code>Size</code></td><td>描画するフレームの大きさ(セル単位)。<code>FrameResizePlugin</code>を追加しない限り、ターミナルの大きさには追従しません</td></tr>
 </tbody>
 </table>
 </div>
-<p>追加した時点でターミナルが代替画面に切り替わります。ほかのプラグインの追加やリソースの登録に失敗する可能性がある処理は、先に済ませておくとエラーを表示しやすくなります。</p>
+<p>追加した時点でターミナルが代替画面に切り替わります。失敗する可能性がある初期化は、先に済ませておくとエラーを表示しやすくなります。</p>
+<p><code>DefaultPlugin</code>が登録するリソースを置き換えるときは、<strong><code>DefaultPlugin</code>より後</strong>に<code>insert_resource</code>を呼んでください。先に登録すると、<code>DefaultPlugin</code>の値で上書きされます。</p>
+<h3 id="ゲーム向けの設定"><a class="header" href="#ゲーム向けの設定">ゲーム向けの設定</a></h3>
+<p>次の設定では、マウスを有効にし、キーリピートと大文字小文字の違いを無視し、画面をターミナル全体に広げます。</p>
+<pre><code class="language-rust noplayground no_run">use clione::{prelude::*, terminal_size};
+
+let mut app = App::new();
+app.add_plugins(DefaultPlugin {
+    output_frame_size: terminal_size().unwrap_or(Size::new(80, 24)),
+})
+.add_plugins(FrameResizePlugin::default())
+.insert_resource(InputSettings::game())
+.insert_resource(FrameRateLimit::fps(120.0));</code></pre>
+<p>それぞれの詳細は、<a href="#ターミナルの大きさに合わせる">ターミナルの大きさに合わせる</a>、<a href="#inputsettings"><code>InputSettings</code></a>、<a href="#frameratelimit"><code>FrameRateLimit</code></a>を参照してください。</p>
 <h2 id="フレームレートを制限する"><a class="header" href="#フレームレートを制限する">フレームレートを制限する</a></h2>
-<p><code>Render</code>の最後に、残り時間だけ待つシステムを追加します。</p>
+<p><code>FrameRateLimit</code>リソースを登録します。<code>DefaultPlugin</code>を使う場合は、その後に登録してください。</p>
 <pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
-</span>use std::time::{Duration, Instant};
-
-struct FrameLimiter {
-    interval: Duration,
-    last: Instant,
-}
-
-fn limit_frame_rate(ctx: &amp;mut SystemContext) {
-    let limiter = ctx.resource_mut::&lt;FrameLimiter&gt;().unwrap();
-    if let Some(rest) = limiter.interval.checked_sub(limiter.last.elapsed()) {
-        std::thread::sleep(rest);
-    }
-    limiter.last = Instant::now();
-}
-
-<span class="boring">let mut app = App::new();
-</span>app.insert_resource(FrameLimiter {
-    interval: Duration::from_secs_f64(1.0 / 60.0),
-    last: Instant::now(),
-});
-// DefaultPluginより後に登録すると、画面への出力の後に実行されます
-app.add_systems(ScheduleStage::Render, limit_frame_rate);
-<span class="boring">app.update();</span></code></pre>
+</span><span class="boring">let mut app = App::new();
+</span>app.insert_resource(FrameRateLimit::fps(30.0));</code></pre>
+<p>制限をなくすには<code>FrameRateLimit::UNLIMITED</code>を登録します。<code>update</code>と<code>update_with_delta</code>には影響しません。</p>
 <h2 id="テスト"><a class="header" href="#テスト">テスト</a></h2>
 <p><code>DefaultPlugin</code>は実際のターミナルを操作するため、テストには向きません。必要なプラグインだけを追加し、<code>update_with_delta</code>で時間を進めます。</p>
 <pre><code class="language-rust noplayground">use clione::{DefaultRenderPlugin, clione_core::CorePlugins, prelude::*};
@@ -1346,7 +1348,7 @@ assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;2));</code></pre>
 <tr><td><code>Update</code></td><td>毎tick</td><td>ゲームロジック。迷ったらここに登録します</td></tr>
 <tr><td><code>PostUpdate</code></td><td>毎tick</td><td>衝突判定、音声、<code>Update</code>の結果への反応</td></tr>
 <tr><td><code>RenderPrepare</code></td><td>毎tick</td><td><code>OutputFrame</code>への描画</td></tr>
-<tr><td><code>Render</code></td><td>毎tick</td><td>ターミナルへの出力</td></tr>
+<tr><td><code>Render</code></td><td>毎tick</td><td>ターミナルへの出力の開始</td></tr>
 </tbody>
 </table>
 </div>
@@ -1933,13 +1935,15 @@ assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 1);</code></pre>
 <tr><td><a href="#time"><code>Time</code></a></td><td><code>App::new</code></td><td>実時間</td></tr>
 <tr><td><a href="#virtualtime"><code>VirtualTime</code></a></td><td><code>App::new</code></td><td>速度変更や一時停止ができる時間</td></tr>
 <tr><td><a href="#fixedtime"><code>FixedTime</code></a></td><td><code>App::new</code></td><td><code>FixedUpdate</code>の時間間隔</td></tr>
+<tr><td><a href="#frameratelimit"><code>FrameRateLimit</code></a></td><td><code>App::new</code></td><td>tickの速さの上限。<code>DefaultPlugin</code>が60 FPSにします</td></tr>
 <tr><td><a href="#outputframe"><code>OutputFrame</code></a></td><td><code>DefaultRenderPlugin</code></td><td>描画結果</td></tr>
 <tr><td><code>Assets&lt;&amp;'static str, ImageSource&gt;</code></td><td><code>DefaultRenderPlugin</code></td><td>画像アセット</td></tr>
 <tr><td><a href="#keyboardinput"><code>KeyboardInput</code></a></td><td><code>InputPlugin</code></td><td>キーの状態</td></tr>
+<tr><td><a href="#mouseinput"><code>MouseInput</code></a></td><td><code>InputPlugin</code></td><td>マウスの状態</td></tr>
 <tr><td><a href="#textinput"><code>TextInput</code></a></td><td><code>InputPlugin</code></td><td>入力されたテキスト</td></tr>
 <tr><td><a href="#inputsettings"><code>InputSettings</code></a></td><td><code>InputPlugin</code></td><td>入力の設定</td></tr>
 <tr><td><a href="#terminalinput"><code>TerminalInput</code></a></td><td><code>TerminalInputPlugin</code></td><td>ターミナル入力の状態とエラー</td></tr>
-<tr><td><a href="#terminalrenderer"><code>TerminalRenderer&lt;Stdout&gt;</code></a></td><td><code>TerminalRenderPlugin</code></td><td>ターミナルへの出力</td></tr>
+<tr><td><a href="#terminaloutput"><code>TerminalOutput</code></a></td><td><code>TerminalRenderPlugin</code></td><td>ターミナルへの出力</td></tr>
 <tr><td><a href="#collisionstate"><code>CollisionState</code></a></td><td><code>CollisionPlugin</code></td><td>現在の衝突の一覧</td></tr>
 <tr><td><a href="#spatialhashconfig"><code>SpatialHashConfig</code></a></td><td><code>CollisionPlugin</code></td><td>衝突判定の格子の大きさ</td></tr>
 <tr><td><a href="#並列化"><code>ParallelCollisionConfig</code></a></td><td><code>CollisionPlugin</code></td><td>衝突判定の並列化の設定</td></tr>
@@ -2105,7 +2109,7 @@ fn on_explosion(ctx: &amp;mut SystemContext) {
 <tr><th>メッセージ</th><th>送信元</th><th>説明</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="#inputevent"><code>InputEvent</code></a></td><td><code>TerminalInputPlugin</code></td><td>キー、テキスト、リサイズ、終了要求</td></tr>
+<tr><td><a href="#inputevent"><code>InputEvent</code></a></td><td><code>TerminalInputPlugin</code></td><td>キー、テキスト、マウス、リサイズ、フォーカス、終了要求</td></tr>
 <tr><td><a href="#collisionevent"><code>CollisionEvent</code></a></td><td><code>CollisionPlugin</code></td><td>衝突の開始、継続、終了</td></tr>
 <tr><td><a href="#collisionerror"><code>CollisionError</code></a></td><td><code>CollisionPlugin</code></td><td>不正なコライダー</td></tr>
 <tr><td><a href="#playsound"><code>PlaySound</code></a></td><td>ゲーム側が送信</td><td>効果音の再生要求</td></tr>
@@ -2228,7 +2232,7 @@ fn close_menu(ctx: &amp;mut SystemContext) {
 </span><span class="boring">assert!(!app.world().is_alive(e));</span></code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="時間"><a class="header" href="#時間">時間</a></h1>
-<p>Clioneには3種類の時計があり、いずれも<code>App::new</code>がリソースとして登録します。時間は<code>std::time::Duration</code>で表します。</p>
+<p>Clioneには3種類の時計と、tickの速さを制限する設定があり、いずれも<code>App::new</code>がリソースとして登録します。時間は<code>std::time::Duration</code>で表します。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -2238,6 +2242,7 @@ fn close_menu(ctx: &amp;mut SystemContext) {
 <tr><td><code>Time</code></td><td>実時間。UIやアニメーションなど、一時停止の影響を受けたくない処理</td></tr>
 <tr><td><code>VirtualTime</code></td><td>ゲーム内の時間。一時停止やスローモーションに対応したい処理</td></tr>
 <tr><td><code>FixedTime</code></td><td><code>FixedUpdate</code>の時間間隔</td></tr>
+<tr><td><code>FrameRateLimit</code></td><td><code>App::run</code>が1秒間に実行するtickの上限</td></tr>
 </tbody>
 </table>
 </div>
@@ -2308,6 +2313,7 @@ fn close_menu(ctx: &amp;mut SystemContext) {
 <tr><td><code>new(step)</code></td><td>間隔を指定して作ります。<strong>ゼロを渡さないでください</strong>。tickが終わらなくなります</td></tr>
 <tr><td><code>step()</code></td><td>設定されている間隔</td></tr>
 <tr><td><code>set_step(step)</code></td><td>間隔を変更します。ゼロは1ナノ秒になります</td></tr>
+<tr><td><code>set_max_steps(max_steps)</code></td><td>1 tickに実行する回数の上限を<code>Option&lt;u32&gt;</code>で設定します。既定は<code>None</code>(上限なし)で、<code>Some(0)</code>は<code>Some(1)</code>と同じです</td></tr>
 <tr><td><code>delta()</code></td><td><code>FixedUpdate</code>の1回分の時間</td></tr>
 </tbody>
 </table>
@@ -2328,9 +2334,61 @@ app.update_with_delta(Duration::from_millis(50));
 assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;2)); // 残りの10ミリ秒は繰り越されます</code></pre>
 <p>注意点は次のとおりです。</p>
 <ul>
-<li>1 tickの実行回数に<strong>上限はありません</strong>。<code>FixedUpdate</code>の処理が間隔より長くかかると、遅れが積み重なっていきます。</li>
+<li>既定では、1 tickの実行回数に<strong>上限はありません</strong>。<code>FixedUpdate</code>の処理が間隔より長くかかると遅れが積み重なり、ゲームが止まったようになります。処理が重い場合は<a href="#実行回数の上限">上限を設定</a>してください。</li>
 <li>1 tickに0回のことも、複数回のこともあります。<code>just_pressed</code>のような1 tickだけの入力を<code>FixedUpdate</code>で直接読むと、見落としたり二重に処理したりします。<code>Update</code>で読み取り、リソースなどに保存してから使ってください。</li>
 </ul>
+<h3 id="実行回数の上限"><a class="header" href="#実行回数の上限">実行回数の上限</a></h3>
+<p><code>set_max_steps</code>で上限を設定すると、上限を超えた分の時間は<strong>捨てられます</strong>。処理が追いつかないときは、ゲームが止まる代わりにシミュレーションが遅くなります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use std::time::Duration;
+
+let mut fixed_time = FixedTime::new(Duration::from_millis(10));
+fixed_time.set_max_steps(Some(3));
+
+let mut app = App::new();
+app.insert_resource(fixed_time).insert_resource(0_u32);
+app.add_systems(ScheduleStage::FixedUpdate, |ctx: &amp;mut SystemContext| {
+    *ctx.resource_mut::&lt;u32&gt;().unwrap() += 1;
+});
+
+app.update_with_delta(Duration::from_secs(5));
+assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;3));
+app.update_with_delta(Duration::ZERO);
+assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;3)); // 残りは繰り越されません</code></pre>
+<h2 id="frameratelimit"><a class="header" href="#frameratelimit">FrameRateLimit</a></h2>
+<p><code>App::run</code>が1秒間に実行するtickの数を制限します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>min_interval: Duration</code></td><td>tickの開始から次のtickの開始までの最短時間(公開フィールド)。ゼロなら制限なし</td></tr>
+<tr><td><code>fps(ticks_per_second: f64)</code></td><td>1秒あたりの回数から作ります。有限の正の値でない場合や、小さすぎて表せない場合は<strong>パニック</strong>します</td></tr>
+<tr><td><code>UNLIMITED</code></td><td>制限なし</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>既定値は制限なしです。<code>DefaultPlugin</code>は60 FPSを設定します。</li>
+<li>残り時間はtickの最後に待ちます。間に合わなかったtickの遅れを、後で取り戻すことはありません。</li>
+<li>実行中に変更すると、そのtickの待ち時間から反映されます。</li>
+<li><code>update</code>と<code>update_with_delta</code>には影響しません。</li>
+</ul>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn toggle_power_saving(ctx: &amp;mut SystemContext) {
+    if ctx.resource::&lt;KeyboardInput&gt;().unwrap().just_pressed(Key::Code(KeyCode::F2)) {
+        let limit = ctx.resource_mut::&lt;FrameRateLimit&gt;().unwrap();
+        *limit = if *limit == FrameRateLimit::fps(60.0) {
+            FrameRateLimit::fps(20.0)
+        } else {
+            FrameRateLimit::fps(60.0)
+        };
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, toggle_power_saving);
+</span><span class="boring">app.update();</span></code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="数学"><a class="header" href="#数学">数学</a></h1>
 <p>すべて<code>clione_core</code>の型です。<code>Vec2</code>、<code>Vec2i</code>、<code>Mat2</code>、<code>Affine2</code>は<code>prelude</code>に含まれます。定数とスカラー関数は<code>clione::clione_core</code>からインポートします。</p>
@@ -2665,7 +2723,7 @@ fn set_parent(world: &amp;mut World, child: Entity, parent: Entity) {
 <tr><th>フィールド</th><th>型</th><th>説明</th></tr>
 </thead>
 <tbody>
-<tr><td><code>glyph</code></td><td><code>Option&lt;char&gt;</code></td><td>文字。<code>None</code>なら下の文字が見えます</td></tr>
+<tr><td><code>glyph</code></td><td><code>Option&lt;char&gt;</code></td><td>文字。<code>None</code>なら下の文字が見えます。全角文字は<a href="#文字の幅">右隣のセルも使います</a></td></tr>
 <tr><td><code>foreground</code></td><td><code>Color</code></td><td>文字色</td></tr>
 <tr><td><code>background</code></td><td><code>Color</code></td><td>背景色</td></tr>
 </tbody>
@@ -2704,6 +2762,36 @@ assert_eq!(cell.glyph, Some('@'));</code></pre>
 <blockquote>
 <p><code>Cell::new</code>の背景色は<code>Color::Default</code>で、下に描かれた背景色を隠します。下の背景を残したい場合は、背景色を<code>Color::Transparent</code>にしてください。</p>
 </blockquote>
+<h3 id="文字の幅"><a class="header" href="#文字の幅">文字の幅</a></h3>
+<p>ひらがな、漢字などの全角文字と多くの絵文字は、ターミナルで2列を占めます。Clioneでは、これらを<strong>2つのセル</strong>で表します。左のセルに文字を、右のセルに<code>Cell::WIDE_TAIL</code>を入れてください。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Cell::WIDE_TAIL</code></td><td>全角文字の右半分を表す文字(<code>'\0'</code>)。下のレイヤーの文字を隠します</td></tr>
+<tr><td><code>char_width(character) -&gt; u16</code></td><td>文字が占める列数。<code>1</code>または<code>2</code></td></tr>
+<tr><td><code>text_width(text) -&gt; usize</code></td><td>1行のテキストが占める列数</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>char_width</code>と<code>text_width</code>は<code>prelude</code>に含まれないため、<code>clione</code>からインポートします。</p>
+<pre><code class="language-rust noplayground">use clione::{char_width, prelude::*, text_width};
+
+assert_eq!(char_width('a'), 1);
+assert_eq!(char_width('水'), 2);
+assert_eq!(text_width("水 25%"), 6);
+
+let cells = [Cell::new('水'), Cell::new(Cell::WIDE_TAIL)];
+<span class="boring">let _ = cells;</span></code></pre>
+<ul>
+<li><code>TextSprite</code>と<code>Image::from_raw_text</code>は、<code>WIDE_TAIL</code>を自動で入れます。自分で入れる必要があるのは、<code>CellsSprite</code>や<code>OutputFrame</code>にセルを直接書く場合だけです。</li>
+<li>右のセルが文字なし(<code>None</code>)でも表示されます。ただし、そこに下のレイヤーの文字があると、次の項目のとおり空白になります。</li>
+<li>右のセルに別の文字がある場合や、右のセルが画面の外にある場合、全角文字は<strong>空白</strong>で表示されます。</li>
+<li>左に全角文字がない<code>WIDE_TAIL</code>は、空白で表示されます。</li>
+<li>結合文字や、複数の文字を組み合わせた絵文字には対応していません。<code>…</code>や<code>■</code>のようにターミナルの設定で幅が変わる文字は、1列として扱います。</li>
+</ul>
 <h2 id="layer"><a class="header" href="#layer">Layer</a></h2>
 <p><code>Layer(pub i16)</code>は、カメラが描画対象を選ぶためのラベルです。<strong>描画の前後関係は決めません</strong>。前後関係については<a href="#描画順">描画順</a>を参照してください。</p>
 <h2 id="frame"><a class="header" href="#frame">Frame</a></h2>
@@ -2749,6 +2837,7 @@ assert_eq!(cell.glyph, Some('@'));</code></pre>
 <tr><td><code>new(size)</code></td><td>透明なフレームを作ります</td></tr>
 <tr><td><code>set(point, cell, camera_order, object_priority) -&gt; bool</code></td><td>優先度を考慮してセルを描きます。範囲外なら<code>false</code></td></tr>
 <tr><td><code>clear()</code></td><td>全体を透明にし、優先度の記録を消します</td></tr>
+<tr><td><code>resize(size)</code></td><td>大きさを変え、全体を透明にします</td></tr>
 <tr><td><code>refresh_rendered_order()</code></td><td>優先度の記録だけを消します</td></tr>
 </tbody>
 </table>
@@ -2778,7 +2867,7 @@ app.update();
 let frame = &amp;app.world().resource::&lt;OutputFrame&gt;().unwrap().frame;
 assert_eq!(frame.get(Vec2i::new(9, 0)).unwrap().glyph, Some('-'));</code></pre>
 <h2 id="terminalsize"><a class="header" href="#terminalsize">TerminalSize</a></h2>
-<p><code>TerminalSize(pub Size)</code>は、ターミナルの大きさを表す型です。0.2.0では、この型の値をリソースとして登録するプラグインはありません。大きさの変化は<a href="#inputevent"><code>InputEvent::Resize</code></a>で受け取れます。</p>
+<p><code>TerminalSize(pub Size)</code>は、ターミナルの大きさを表す型です。0.3.0でも、この型の値をリソースとして登録するプラグインはありません。現在の大きさは<a href="#ターミナルの大きさに合わせる"><code>terminal_size</code></a>で、大きさの変化は<a href="#inputevent"><code>InputEvent::Resize</code></a>で取得できます。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="カメラとスプライト"><a class="header" href="#カメラとスプライト">カメラとスプライト</a></h1>
 <p><code>DefaultRenderPlugin</code>は、有効なカメラに映るすべてのスプライトを<a href="#outputframe"><code>OutputFrame</code></a>に描画します。描画には次の2つが必要です。</p>
@@ -2845,6 +2934,7 @@ assert_eq!(frame.get(Vec2i::new(10, 5)).unwrap().glyph, Some('H'));</code></pre>
     ..Default::default()
 };</code></pre>
 <p>カメラの回転と拡大率は、映り方に影響しません。</p>
+<p><code>frame_to_world(camera_position, cell) -&gt; Vec2</code>は、<code>OutputFrame</code>のセルの左上に対応するワールドの位置を返します。<code>camera_position</code>には、カメラの<code>GlobalTransform</code>の位置を渡します。<a href="#ワールドの位置に変換する">マウスの位置の変換</a>に使えます。</p>
 <h3 id="複数のカメラ"><a class="header" href="#複数のカメラ">複数のカメラ</a></h3>
 <p>カメラごとに<code>target_rect</code>を分けると、画面を分割できます。同じ範囲に重ねると、スクロールするゲーム画面の上に固定のUIを表示できます。</p>
 <pre><code class="language-rust noplayground"><span class="boring">use clione::{clione_render::Camera, prelude::*};
@@ -2859,7 +2949,7 @@ let ui_camera = Camera {
 };</code></pre>
 <p>UIのスプライトには<code>layer: UI</code>を設定します。UI用のカメラを動かさなければ、UIの位置は固定されます。</p>
 <h2 id="スプライトの共通フィールド"><a class="header" href="#スプライトの共通フィールド">スプライトの共通フィールド</a></h2>
-<p><code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>には、次の公開フィールドがあります。</p>
+<p><code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>PixelCanvas</code>には、次の公開フィールドがあります。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -2873,7 +2963,7 @@ let ui_camera = Camera {
 </tbody>
 </table>
 </div>
-<p><code>Sprite</code>と<code>TextSprite</code>の初期値は、<code>priority: 0</code>、<code>layer: Layer(0)</code>、<code>center: (0, 0)</code>、<code>active: true</code>です。</p>
+<p><code>Sprite</code>、<code>TextSprite</code>、<code>PixelCanvas</code>の初期値は、<code>priority: 0</code>、<code>layer: Layer(0)</code>、<code>center: (0, 0)</code>、<code>active: true</code>です。</p>
 <p><code>center</code>が<code>(0, 0)</code>のとき、エンティティの位置はスプライトの<strong>左上</strong>になります。描画位置の小数部分は切り下げられます。</p>
 <h2 id="sprite"><a class="header" href="#sprite">Sprite</a></h2>
 <p><code>Assets</code>で共有する画像を描きます。</p>
@@ -2903,7 +2993,7 @@ let ui_camera = Camera {
 </div>
 <p><code>atlas_index</code>が範囲外だと、何も描かれません。</p>
 <h2 id="textsprite"><a class="header" href="#textsprite">TextSprite</a></h2>
-<p>1行のテキストを描きます。</p>
+<p>1行のテキストを描きます。全角文字は2セルを使います。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -2962,12 +3052,50 @@ let sprite = CellsSprite {
     layer: Layer(0),
     active: true,
 };</code></pre>
+<h2 id="pixelcanvas"><a class="header" href="#pixelcanvas">PixelCanvas</a></h2>
+<p>1セルに縦2つのピクセルを描くスプライトです。半分のブロック文字(<code>▀</code>と<code>▄</code>)を使うため、縦の解像度が2倍になり、ピクセルはほぼ正方形になります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+// 80×48ピクセルで、80×24セルを覆います
+let mut canvas = PixelCanvas::new(Size::new(80, 48));
+canvas.fill(Color::rgb(10, 12, 20));
+canvas.fill_rect(Vec2i::new(4, 4), Size::new(6, 6), Color::rgb(240, 180, 60));
+canvas.set(Vec2i::new(20, 9), Color::rgb(255, 255, 255));
+
+assert_eq!(canvas.get(Vec2i::new(5, 5)), Some(Color::rgb(240, 180, 60)));
+assert_eq!(canvas.get(Vec2i::new(80, 0)), None);</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(size)</code></td><td>透明なキャンバスを作ります。大きさは<strong>ピクセル単位</strong>です</td></tr>
+<tr><td><code>pixel_size() -&gt; Size</code></td><td>ピクセル単位の大きさ</td></tr>
+<tr><td><code>resize(size)</code></td><td>大きさを変え、全体を透明にします</td></tr>
+<tr><td><code>get(point) -&gt; Option&lt;Color&gt;</code></td><td>ピクセルの色。範囲外なら<code>None</code></td></tr>
+<tr><td><code>set(point, color) -&gt; bool</code></td><td>ピクセルの色を変えます。範囲外なら<code>false</code></td></tr>
+<tr><td><code>fill(color)</code></td><td>全体を塗ります</td></tr>
+<tr><td><code>fill_rect(min, size, color)</code></td><td>長方形を塗ります。はみ出した部分は無視します</td></tr>
+<tr><td><code>clear()</code></td><td>全体を透明にします</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>エンティティの位置と<code>center</code>は、ほかのスプライトと同じく<strong>セル単位</strong>です。</li>
+<li><code>Color::Transparent</code>のピクセルでは、下に描かれたものが見えます。</li>
+<li>1セルには2色しか使えません。片方だけが透明なセルを別のキャンバスに重ねると、下のピクセルの色が正しく表示されないことがあります。重なる絵は、<strong>同じキャンバスに描いてください</strong>。</li>
+<li><code>Color::Default</code>は、上側のピクセルでは文字色、下側では背景色になります。ほかの色を使うことをおすすめします。</li>
+<li>高さが奇数の場合、最後の行の下半分は常に透明です。</li>
+</ul>
+<p>色はRGBで指定することが多いため、RGBカラーに対応したターミナルが必要です。対応していない場合は<code>Color::Indexed</code>を使ってください。</p>
 <h2 id="image"><a class="header" href="#image">Image</a></h2>
 <p>1枚の画像です。公開フィールドは<code>size: Size</code>と、行ごとに並べた<code>cells: Vec&lt;Cell&gt;</code>です。</p>
 <p><code>Image::from_raw_text(text)</code>は、テキストの各行を画像の行に変換します。</p>
 <ul>
 <li>色は文字色、背景色とも<code>Color::Default</code>です。</li>
 <li>空白文字は<strong>不透明</strong>です。透明にするには、変換後にセルを置き換えます。</li>
+<li>全角文字は<a href="#文字の幅">2つのセル</a>になります。</li>
 <li>短い行の右側は、透明なセルで埋められます。</li>
 </ul>
 <pre><code class="language-rust noplayground">use clione::prelude::*;
@@ -3054,7 +3182,7 @@ let source = ImageSource::Atlas(atlas);
 <ol>
 <li><code>Camera::order</code>が大きい方が手前</li>
 <li>スプライトの<code>priority</code>が大きい方が手前</li>
-<li>どちらも同じなら、後から描いた方が手前。種類が違えば<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>の順、同じ種類ならエンティティのスロット番号順に描かれます</li>
+<li>どちらも同じなら、後から描いた方が手前。種類が違えば<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>PixelCanvas</code>の順、同じ種類ならエンティティのスロット番号順に描かれます</li>
 </ol>
 <p><code>Layer</code>の数値は前後関係に影響しません。</p>
 <p>文字、文字色、背景色は別々に合成されます。手前のセルの一部が透明なら、その部分だけ下の内容が見えます。</p>
@@ -3105,7 +3233,7 @@ app.add_systems_in_set(
 <p><code>cells</code>が<code>None</code>を返すと何も描かれません。<code>clear_output_frame</code>は<code>OutputFrame</code>を消去するシステムで、<code>DefaultRenderPlugin</code>が登録します。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="入力-1"><a class="header" href="#入力-1">入力</a></h1>
-<p><code>TerminalInputPlugin</code>がターミナルから読み取った入力を<code>InputEvent</code>として送り、<code>InputPlugin</code>がそれを<code>KeyboardInput</code>と<code>TextInput</code>に反映します。どちらも<code>DefaultPlugin</code>に含まれます。</p>
+<p><code>TerminalInputPlugin</code>がターミナルから読み取った入力を<code>InputEvent</code>として送り、<code>InputPlugin</code>がそれを<code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>に反映します。2つのプラグインは、どちらも<code>DefaultPlugin</code>に含まれます。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -3113,8 +3241,9 @@ app.add_systems_in_set(
 </thead>
 <tbody>
 <tr><td><code>KeyboardInput</code></td><td>移動や決定などの操作</td></tr>
+<tr><td><code>MouseInput</code></td><td>マウスの位置、ボタン、ホイール。<a href="#マウスを有効にする">有効化</a>が必要です</td></tr>
 <tr><td><code>TextInput</code></td><td>名前の入力など、文字列の入力</td></tr>
-<tr><td><code>InputEvent</code>メッセージ</td><td>修飾キーの判定、リサイズ、入力の順序が必要な処理</td></tr>
+<tr><td><code>InputEvent</code>メッセージ</td><td>修飾キーの判定、リサイズ、フォーカス、入力の順序が必要な処理</td></tr>
 </tbody>
 </table>
 </div>
@@ -3147,7 +3276,7 @@ fn move_player(ctx: &amp;mut SystemContext) {
 <tr><th>メソッド</th><th>説明</th></tr>
 </thead>
 <tbody>
-<tr><td><code>just_pressed(key) -&gt; bool</code></td><td>このtickに押されたかどうか。長押しによるキーリピートも含みます</td></tr>
+<tr><td><code>just_pressed(key) -&gt; bool</code></td><td>このtickに押されたかどうか。既定では、長押しによるキーリピートも含みます</td></tr>
 <tr><td><code>pressed(key) -&gt; bool</code></td><td>押されているかどうか。押されたtickも含みます</td></tr>
 <tr><td><code>just_released(key) -&gt; bool</code></td><td>このtickに離されたかどうか</td></tr>
 <tr><td><code>get(key) -&gt; InputState</code></td><td>キーの状態</td></tr>
@@ -3156,17 +3285,119 @@ fn move_player(ctx: &amp;mut SystemContext) {
 </table>
 </div>
 <p><code>key</code>には<code>Key</code>または<code>KeyCode</code>を渡せます(<code>KeyIdentifier</code>トレイト)。</p>
-<p><code>InputState</code>は<code>JustPressed</code>、<code>Pressed</code>、<code>JustReleased</code>、<code>Released</code>のいずれかです。</p>
+<p><code>InputState</code>は<code>JustPressed</code>、<code>Pressed</code>、<code>JustReleased</code>、<code>Released</code>のいずれかです。このtickの変化を優先し、<code>JustPressed</code>、<code>JustReleased</code>、<code>Pressed</code>、<code>Released</code>の順に判定します。</p>
+<h3 id="ゲーム向けの操作"><a class="header" href="#ゲーム向けの操作">ゲーム向けの操作</a></h3>
+<p>既定では、キーリピートのたびに<code>just_pressed</code>が<code>true</code>になり、<code>Key::Char('a')</code>と<code>Key::Char('A')</code>は別のキーになります。ゲームの操作では、<a href="#inputsettings"><code>InputSettings::game()</code></a>を登録すると、どちらも無視できます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let mut app = App::new();
+app.add_plugins(InputPlugin); // DefaultPluginを使う場合は、その後に登録します
+app.insert_resource(InputSettings::game());
+
+fn jump(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    if input.just_pressed(Key::Char('w')) {
+        // 1回押すごとに1回だけ。ShiftやCaps Lockの影響も受けません
+    }
+}
+<span class="boring">app.add_systems(ScheduleStage::Update, jump);
+</span><span class="boring">app.update();</span></code></pre>
 <h3 id="キーを離したことの検出"><a class="header" href="#キーを離したことの検出">キーを離したことの検出</a></h3>
 <p>キーを離したことを通知しないターミナルがあります。その場合、一度押したキーの<code>pressed</code>は**<code>true</code>のまま**になります。</p>
 <ul>
 <li>Windowsでは常に通知されます。</li>
 <li>それ以外では、Kittyキーボードプロトコルに対応したターミナルで通知されます。</li>
-<li>判定の結果は<a href="#inputsettings"><code>TerminalCapabilities::key_release</code></a>で確認できますが、実際より楽観的な値になることがあります。</li>
+<li>対応しているかどうかは<a href="#inputsettings"><code>TerminalCapabilities::key_release</code></a>で確認できます。Windows以外では、**最初にキーが離されるまで<code>Unknown</code>**です。</li>
 </ul>
-<p>すべての環境で動かしたいゲームでは、<code>just_pressed</code>を使ってください。ターミナルがキーリピートを送るため、長押しにも反応します。</p>
+<p>すべての環境で動かしたいゲームでは、<code>just_pressed</code>を使ってください。通知のないターミナルではキーリピートが無視されないため、長押しにも反応します。</p>
+<h3 id="フォーカスを失った場合"><a class="header" href="#フォーカスを失った場合">フォーカスを失った場合</a></h3>
+<p>ターミナルがキーボードのフォーカスを失うと、押されていたキーとマウスのボタンはすべて離されたものとして扱われ、そのtickに<code>just_released</code>が<code>true</code>になります。フォーカスを通知しないターミナルでは行われません。</p>
 <h3 id="1-tickの間に押して離した場合"><a class="header" href="#1-tickの間に押して離した場合">1 tickの間に押して離した場合</a></h3>
-<p>同じtickの中でキーが押されて離されると、<code>just_released</code>だけが<code>true</code>になり、**<code>just_pressed</code>は<code>false</code>**になります。tickの間隔が長いゲームで入力の取りこぼしが問題になる場合は、<code>InputEvent</code>を直接読み取ってください。</p>
+<p>同じtickの中でキーが押されて離されると、<code>just_pressed</code>と<code>just_released</code>の**両方が<code>true</code>**になり、<code>pressed</code>は<code>false</code>になります。<code>get</code>は<code>JustPressed</code>を返します。</p>
+<h2 id="mouseinput"><a class="header" href="#mouseinput">MouseInput</a></h2>
+<p>マウスの状態を持つリソースです。</p>
+<h3 id="マウスを有効にする"><a class="header" href="#マウスを有効にする">マウスを有効にする</a></h3>
+<p>マウスは既定で無効です。有効にすると、ターミナルの文字をマウスで選択できなくなるためです。<a href="#inputsettings"><code>InputSettings</code></a>の<code>mouse_capture</code>を<code>true</code>にすると、次の<code>PreInput</code>から有効になります。<code>InputSettings::game()</code>でも有効になります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+fn enable_mouse(ctx: &amp;mut SystemContext) {
+    ctx.resource_mut::&lt;InputSettings&gt;().unwrap().mouse_capture = true;
+}
+
+fn shoot(ctx: &amp;mut SystemContext) {
+    let mouse = ctx.resource::&lt;MouseInput&gt;().unwrap();
+    if mouse.just_pressed(MouseButton::Left)
+        &amp;&amp; let Some(cell) = mouse.position()
+    {
+        // cellに向けて発射する
+<span class="boring">      let _ = cell;
+</span>    }
+}
+
+let mut app = App::new();
+app.add_plugins(InputPlugin)
+    .add_systems(ScheduleStage::Startup, enable_mouse)
+    .add_systems(ScheduleStage::Update, shoot);
+<span class="boring">app.update();</span></code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>position() -&gt; Option&lt;Vec2i&gt;</code></td><td>ポインターの下にあるセル。左上が<code>(0, 0)</code>です。最初のイベントが届くまでは<code>None</code></td></tr>
+<tr><td><code>just_moved() -&gt; bool</code></td><td>このtickに別のセルへ移動したかどうか</td></tr>
+<tr><td><code>scroll() -&gt; Vec2i</code></td><td>このtickのホイールの回転量。右と<strong>下</strong>が正です</td></tr>
+<tr><td><code>pressed(button) -&gt; bool</code></td><td>ボタンが押されているかどうか</td></tr>
+<tr><td><code>just_pressed(button) -&gt; bool</code></td><td>このtickに押されたかどうか</td></tr>
+<tr><td><code>just_released(button) -&gt; bool</code></td><td>このtickに離されたかどうか</td></tr>
+<tr><td><code>get(button) -&gt; InputState</code></td><td>ボタンの状態。判定の順序は<code>KeyboardInput</code>と同じです</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>button</code>は<code>MouseButton::Left</code>、<code>Right</code>、<code>Middle</code>のいずれかです。</p>
+<ul>
+<li>押したボタンは、同じtickに離しても<code>just_pressed</code>が<code>true</code>になります。</li>
+<li><code>mouse_capture</code>を<code>false</code>にすると、押されていたボタンは離された扱いになります。<code>position</code>は最後の値のままです。</li>
+</ul>
+<h3 id="ワールドの位置に変換する"><a class="header" href="#ワールドの位置に変換する">ワールドの位置に変換する</a></h3>
+<p><code>position</code>は、<code>OutputFrame</code>の中の位置と一致します。ワールドの位置に変換するには、<code>Camera::frame_to_world(camera_position, cell)</code>を使います。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_render::Camera, prelude::*};
+
+struct Cursor;
+
+fn move_cursor(ctx: &amp;mut SystemContext) {
+    let Some(cell) = ctx.resource::&lt;MouseInput&gt;().unwrap().position() else {
+        return;
+    };
+    let cameras = ctx.query::&lt;(&amp;Camera, &amp;GlobalTransform)&gt;();
+    // 画面を分割している場合は、マウスが乗っているカメラを選びます
+    let target = cameras
+        .iter()
+        .find(|(_, (camera, _))| camera.target_rect.contains(cell))
+        .map(|(_, (camera, transform))| camera.frame_to_world(transform.translation(), cell));
+
+    if let Some(target) = target {
+        let mut cursors = ctx.query_mut::&lt;(&amp;mut Transform, With&lt;Cursor&gt;)&gt;();
+        for (_, (transform, _)) in cursors.iter_mut() {
+            transform.translation = target;
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(clione::clione_core::CorePlugins).add_plugins(InputPlugin);
+</span><span class="boring">app.add_systems(ScheduleStage::Update, move_cursor);
+</span><span class="boring">let world = app.world_mut();
+</span><span class="boring">let camera = world.spawn();
+</span><span class="boring">world.insert(camera, Camera { target_rect: Rect::new(Vec2i::new(10, 0), Size::new(40, 20)), ..Default::default() });
+</span><span class="boring">world.insert(camera, Transform::from_translation(Vec2::new(100.0, 50.0)));
+</span><span class="boring">let cursor = world.spawn();
+</span><span class="boring">world.insert(cursor, Cursor);
+</span><span class="boring">world.insert(cursor, Transform::default());
+</span><span class="boring">world.send_message(InputEvent::Mouse(MouseEvent { position: Vec2i::new(12, 3), kind: MouseEventKind::Moved, modifiers: KeyboardModifiers::default() }));
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().get::&lt;Transform&gt;(cursor).unwrap().translation, Vec2::new(102.0, 53.0));</span></code></pre>
+<p>返されるのは、セルの左上の位置です。1セルに2ピクセルを描く<a href="#pixelcanvas"><code>PixelCanvas</code></a>では、キャンバスが画面の左上にあるとき、セル<code>(x, y)</code>の上側のピクセルは<code>(x, y * 2)</code>です。マウスの位置の細かさはセル単位なので、上下どちらのピクセルを指しているかはわかりません。</p>
 <h2 id="textinput"><a class="header" href="#textinput">TextInput</a></h2>
 <p>キーボードの配列や貼り付けを反映したテキストです。</p>
 <div class="table-wrapper">
@@ -3216,7 +3447,7 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 </tbody>
 </table>
 </div>
-<p><code>Key::Char('a')</code>と<code>Key::Char('A')</code>は<strong>別のキー</strong>です。Caps LockやShiftに左右されないようにするには、両方を調べます。</p>
+<p><code>Key::Char('a')</code>と<code>Key::Char('A')</code>は<strong>別のキー</strong>です。Caps LockやShiftに左右されないようにするには、<a href="#inputsettings"><code>InputSettings::ignore_letter_case</code></a>を<code>true</code>にします。</p>
 <h2 id="keycode"><a class="header" href="#keycode">KeyCode</a></h2>
 <p>キーの物理的な位置を、USキーボードの名前で表します。</p>
 <p><strong>ターミナルからの入力では、文字キーの<code>KeyCode</code>は得られません</strong>。<code>KeyCode::KeyA</code>や<code>KeyCode::Space</code>を調べても常に<code>false</code>になるので、<code>Key::Char</code>を使ってください。ターミナル入力で得られる<code>KeyCode</code>は、次のものだけです。</p>
@@ -3258,11 +3489,15 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <tbody>
 <tr><td><code>Keyboard(KeyboardEvent)</code></td><td>キーが押された、または離された</td></tr>
 <tr><td><code>Text(String)</code></td><td>テキストが入力された、または貼り付けられた</td></tr>
+<tr><td><code>Mouse(MouseEvent)</code></td><td>マウスが操作された</td></tr>
 <tr><td><code>Resize(Size)</code></td><td>ターミナルの大きさが変わった</td></tr>
+<tr><td><code>FocusGained</code></td><td>ターミナルがキーボードのフォーカスを得た</td></tr>
+<tr><td><code>FocusLost</code></td><td>ターミナルがキーボードのフォーカスを失った</td></tr>
 <tr><td><code>Quit</code></td><td>終了が要求された</td></tr>
 </tbody>
 </table>
 </div>
+<p>今後バリアントが増える可能性があるため(<code>#[non_exhaustive]</code>)、<code>match</code>には<code>_ =&gt; {}</code>のような分岐が必要です。</p>
 <p>文字を入力すると、<code>Keyboard</code>と<code>Text</code>の両方が送られます。CtrlまたはAltを押している間は、<code>Text</code>は送られません。Ctrl+Cでは<code>Keyboard</code>と<code>Quit</code>が送られます。</p>
 <h3 id="keyboardevent"><a class="header" href="#keyboardevent">KeyboardEvent</a></h3>
 <div class="table-wrapper">
@@ -3275,6 +3510,32 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <tr><td><code>key_code</code></td><td><code>Option&lt;KeyCode&gt;</code></td><td>キーの位置。得られなければ<code>None</code></td></tr>
 <tr><td><code>modifiers</code></td><td><code>KeyboardModifiers</code></td><td>修飾キー</td></tr>
 <tr><td><code>state</code></td><td><code>ButtonState</code></td><td><code>Pressed</code>または<code>Released</code>。キーリピートは<code>Pressed</code>です</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="mouseevent"><a class="header" href="#mouseevent">MouseEvent</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>position</code></td><td><code>Vec2i</code></td><td>ポインターの下にあるセル</td></tr>
+<tr><td><code>kind</code></td><td><code>MouseEventKind</code></td><td>操作の種類</td></tr>
+<tr><td><code>modifiers</code></td><td><code>KeyboardModifiers</code></td><td>押されている修飾キー</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>MouseEventKind</code></th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Pressed(MouseButton)</code></td><td>ボタンが押された</td></tr>
+<tr><td><code>Released(MouseButton)</code></td><td>ボタンが離された</td></tr>
+<tr><td><code>Moved</code></td><td>ポインターが移動した。ドラッグも含みます</td></tr>
+<tr><td><code>Scrolled(Vec2i)</code></td><td>ホイールが回された。右と下が正です</td></tr>
 </tbody>
 </table>
 </div>
@@ -3323,10 +3584,21 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <tbody>
 <tr><td><code>mode: InputMode</code></td><td>入力モード</td></tr>
 <tr><td><code>capabilities: TerminalCapabilities</code></td><td>検出されたターミナルの機能</td></tr>
+<tr><td><code>mouse_capture: bool</code></td><td>マウスのイベントを受け取るかどうか。次の<code>PreInput</code>で反映されます</td></tr>
+<tr><td><code>ignore_key_repeat: bool</code></td><td>キーリピートを<code>just_pressed</code>に含めないかどうか</td></tr>
+<tr><td><code>ignore_letter_case: bool</code></td><td>大文字と小文字を同じキーとして扱うかどうか</td></tr>
 <tr><td><code>set_mode(mode)</code></td><td>入力モードを変更します。次の<code>PreInput</code>で反映されます</td></tr>
+<tr><td><code>game()</code></td><td>上の3つの<code>bool</code>をすべて<code>true</code>にした設定を作ります</td></tr>
 </tbody>
 </table>
 </div>
+<p>3つの<code>bool</code>は、既定ではすべて<code>false</code>です。</p>
+<ul>
+<li><code>ignore_key_repeat</code>は、<code>capabilities.key_release</code>が<code>Supported</code>の間だけ効果があります。それ以外では、キーリピートと新しい入力を区別できないためです。</li>
+<li><code>ignore_letter_case</code>は、<code>KeyboardInput</code>に渡す<code>Key</code>にも適用されます。<code>Key::Char('W')</code>と<code>Key::Char('w')</code>のどちらで調べても同じ結果になります。</li>
+<li>どちらも<code>KeyboardInput</code>にだけ影響し、<code>InputEvent</code>や<code>TextInput</code>は変わりません。</li>
+<li><code>capabilities</code>は<code>Startup</code>で設定されます。設定全体を<code>InputSettings::game()</code>で置き換えるのは、<strong>ゲームを開始する前</strong>にしてください。実行中に変更するときは、<code>resource_mut</code>で個別のフィールドを書き換えます。</li>
+</ul>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -3349,9 +3621,10 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 </tbody>
 </table>
 </div>
-<p>どちらの型も<code>KeyCodeSupport</code>で、<code>Supported</code>、<code>Unsupported</code>、<code>Unknown</code>のいずれかです。<code>Startup</code>で設定されます。ターミナルは要求に応答しないため、<code>Supported</code>でも実際には対応していないことがあります。</p>
+<p>どちらの型も<code>KeyCodeSupport</code>で、<code>Supported</code>、<code>Unsupported</code>、<code>Unknown</code>のいずれかです。<code>key_code</code>は、ターミナルが要求に応答しないため、<code>Supported</code>でも実際には対応していないことがあります。<code>key_release</code>は、Windowsでは最初から、それ以外では最初にキーが離されたときに<code>Supported</code>になります。</p>
 <h2 id="入力を自分で送る"><a class="header" href="#入力を自分で送る">入力を自分で送る</a></h2>
 <p><code>InputEvent</code>を送れば、ターミナル以外の入力元やテストからも操作できます。例は<a href="#テスト">テスト</a>を参照してください。</p>
+<p><code>mouse_capture</code>が<code>false</code>の間は、マウスのボタンがtickごとに離された扱いになります。<code>InputEvent::Mouse</code>を送ってボタンの長押しを試す場合は、<code>true</code>にしてください。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="ターミナル"><a class="header" href="#ターミナル">ターミナル</a></h1>
 <p><code>clione_terminal</code>は、<a href="https://crates.io/crates/crossterm">crossterm</a>を使ってターミナルの入出力を行います。通常は<code>DefaultPlugin</code>に任せれば、直接操作する必要はありません。</p>
@@ -3359,33 +3632,117 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <p><code>Render</code>ステージで、<code>OutputFrame</code>を標準出力に表示します。</p>
 <ul>
 <li>プラグインを追加した時点で、代替画面に切り替え、カーソルを隠し、行の折り返しを無効にします。</li>
-<li>最初のフレームは全体を、それ以降は<strong>変更されたセルだけ</strong>を出力します。</li>
+<li>書き込みは<a href="#terminaloutput">別のスレッド</a>で行います。ターミナルが遅い場合は途中のフレームを飛ばして最新のフレームを表示するため、<strong>ゲームは遅くなりません</strong>。</li>
+<li>最初のフレームは全体を、それ以降は<strong>変更されたセルだけ</strong>を出力します。ターミナルの大きさが変わると、全体を描き直します。</li>
+<li>ターミナルからはみ出す部分は出力しません。</li>
+<li>同期更新(synchronized update)に対応したターミナルでは、描画途中の画面が見えません。</li>
 <li><code>OutputFrame</code>リソースが必要です。<code>DefaultRenderPlugin</code>を使わない場合は、自分で登録してください。</li>
-<li>標準出力に書き込めない場合はパニックします。</li>
+<li>プラグインの追加時に標準出力へ書き込めなければパニックします。実行中の書き込みに失敗した場合は、<code>AppExit</code>を要求し、終了後に標準エラー出力へエラーを表示します。</li>
 </ul>
 <h2 id="terminalinputplugin"><a class="header" href="#terminalinputplugin">TerminalInputPlugin</a></h2>
 <p><code>PreInput</code>ステージで入力を読み取り、<a href="#inputevent"><code>InputEvent</code></a>を送ります。</p>
 <ul>
 <li>入力を待たないため、ゲームループは止まりません。</li>
 <li>1 tickに処理するイベントは最大256個です。残りは次のtickで処理します。</li>
-<li>Kittyキーボードプロトコルとブラケットペーストを有効にします。対応していないターミナルでも、通常のキー入力は使えます。</li>
+<li>Kittyキーボードプロトコル、ブラケットペースト、フォーカスの通知を有効にします。対応していないターミナルでも、通常のキー入力は使えます。</li>
+<li><a href="#inputsettings"><code>InputSettings::mouse_capture</code></a>が<code>true</code>の間は、マウスのイベントも読み取ります。連続した移動は1つにまとめます。</li>
 <li>読み取りに失敗すると、エラーを記録して<code>AppExit</code>を要求します。</li>
 </ul>
 <h3 id="ctrlc"><a class="header" href="#ctrlc">Ctrl+C</a></h3>
 <p>rawモードでは、Ctrl+Cは通常のキー入力です。<code>InputEvent::Quit</code>が送られ、<code>KeyboardInput::quit_requested()</code>が<code>true</code>になりますが、<strong>ゲームは自動では終了しません</strong>。終了処理は<a href="#appexit"><code>AppExit</code></a>で行ってください。</p>
 <p>キーではなくプロセスへのシグナルとして届いた場合は、<code>InputEvent::Quit</code>を送るとともに<code>AppExit</code>も要求します。</p>
 <h2 id="終了時の復元"><a class="header" href="#終了時の復元">終了時の復元</a></h2>
-<p><code>App::run</code>が終わると、ターミナルは元の状態に戻ります。<code>TerminalRenderer</code>と<code>TerminalInput</code>が破棄されたときにも復元されるため、途中でパニックした場合も、通常は元に戻ります。ただし、<code>panic = "abort"</code>を設定した場合や、<code>std::process::exit</code>で終了した場合は復元されません。</p>
+<p><code>App::run</code>が終わると、ターミナルは元の状態に戻ります。<code>TerminalOutput</code>と<code>TerminalInput</code>が破棄されたときにも復元されるため、途中でパニックした場合も元に戻ります。<code>panic = "abort"</code>を設定した場合は、パニックの時点で主なモードを復元します。<code>std::process::exit</code>で終了した場合は復元されません。</p>
 <p>終了後、標準エラー出力に入力の状態が1行表示されます。</p>
 <pre><code class="language-text">clione_terminal: input status: mode=Raw, raw_mode=used and restored, kitty_keyboard=enabled and restored, bracketed_paste=enabled and restored, ctrl_c_handler=installed, last_error=none
 </code></pre>
+<h3 id="パニックのメッセージ"><a class="header" href="#パニックのメッセージ">パニックのメッセージ</a></h3>
+<p>代替画面を使っている間のパニックのメッセージは保留され、<strong>ターミナルが復元された後に</strong>標準エラー出力へ表示されます。<code>RUST_BACKTRACE=1</code>を設定すると、バックトレースも表示されます。</p>
+<p><code>TerminalRenderPlugin</code>より前に設定したパニックフックは、保留されたパニックでは呼ばれません。<code>panic = "abort"</code>の場合は、復元の後に呼ばれます。</p>
 <h2 id="デバッグ出力"><a class="header" href="#デバッグ出力">デバッグ出力</a></h2>
-<p>ゲームの実行中に<code>println!</code>や<code>eprintln!</code>を使うと、画面が乱れます。パニックのメッセージも代替画面に表示されるため、復元とともに消えてしまいます。標準エラー出力をファイルに保存すると、両方を確認できます。</p>
+<p>ゲームの実行中に<code>println!</code>や<code>eprintln!</code>を使うと、画面が乱れます。ログを出力したい場合は、<code>eprintln!</code>を使い、標準エラー出力をファイルに保存してください。</p>
 <pre><code class="language-sh">cargo run 2&gt; debug.log
 </code></pre>
-<p>この場合は、<code>eprintln!</code>をログの出力に使えます。</p>
+<h2 id="ターミナルの大きさに合わせる"><a class="header" href="#ターミナルの大きさに合わせる">ターミナルの大きさに合わせる</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>使うもの</th><th>役割</th></tr>
+</thead>
+<tbody>
+<tr><td><code>clione::terminal_size() -&gt; io::Result&lt;Size&gt;</code></td><td>現在のターミナルの大きさを返します。ターミナルで実行していない場合は失敗します</td></tr>
+<tr><td><code>FrameResizePlugin</code></td><td>ターミナルの大きさが変わったときに、<code>OutputFrame</code>の大きさを合わせます</td></tr>
+</tbody>
+</table>
+</div>
+<p>起動時の大きさには<code>terminal_size</code>を、その後の変化には<code>FrameResizePlugin</code>を使います。</p>
+<pre><code class="language-rust noplayground no_run">use clione::{prelude::*, terminal_size};
+
+let mut app = App::new();
+app.add_plugins(DefaultPlugin {
+    output_frame_size: terminal_size().unwrap_or(Size::new(80, 24)),
+})
+.add_plugins(FrameResizePlugin::default());</code></pre>
+<p><code>FrameResizePlugin</code>は、<code>DefaultPlugin</code>または<code>DefaultRenderPlugin</code>より後に追加してください。</p>
+<ul>
+<li><code>max_size: Size</code>フィールドで、フレームの最大の大きさを制限できます。既定では制限しません。</li>
+<li><code>target_rect</code>が<strong>フレーム全体と一致するカメラ</strong>は、大きさも一緒に変わります。それ以外のカメラと、すべてのカメラの<code>center</code>は変わりません。</li>
+<li>大きさは<code>Input</code>ステージで変わるため、同じtickの<code>Update</code>から新しい大きさを参照できます。</li>
+</ul>
+<p>画面の中央を保つ場合や、<code>PixelCanvas</code>を画面全体に広げる場合は、フレームの大きさに合わせて更新します。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_render::Camera, prelude::*};
+
+fn fit_to_frame(ctx: &amp;mut SystemContext) {
+    let size = ctx.resource::&lt;OutputFrame&gt;().unwrap().frame.size();
+
+    let mut cameras = ctx.query_mut::&lt;&amp;mut Camera&gt;();
+    for (_, camera) in cameras.iter_mut() {
+        camera.center = Vec2::new(f32::from(size.width / 2), f32::from(size.height / 2));
+    }
+
+    let pixels = Size::new(size.width, size.height * 2);
+    let mut canvases = ctx.query_mut::&lt;&amp;mut PixelCanvas&gt;();
+    for (_, canvas) in canvases.iter_mut() {
+        if canvas.pixel_size() != pixels {
+            canvas.resize(pixels); // 内容は消えます
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(4, 4) })
+</span><span class="boring">    .add_plugins(InputPlugin)
+</span><span class="boring">    .add_plugins(FrameResizePlugin::default())
+</span><span class="boring">    .add_systems(ScheduleStage::Update, fit_to_frame);
+</span><span class="boring">let camera = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(camera, Camera { target_rect: Rect::new(Vec2i::new(0, 0), Size::new(4, 4)), ..Default::default() });
+</span><span class="boring">let canvas = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(canvas, PixelCanvas::new(Size::new(4, 8)));
+</span><span class="boring">app.world_mut().send_message(InputEvent::Resize(Size::new(9, 7)));
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().resource::&lt;OutputFrame&gt;().unwrap().frame.size(), Size::new(9, 7));
+</span><span class="boring">assert_eq!(app.world().get::&lt;Camera&gt;(camera).unwrap().target_rect.size, Size::new(9, 7));
+</span><span class="boring">assert_eq!(app.world().get::&lt;Camera&gt;(camera).unwrap().center, Vec2::new(4.0, 3.0));
+</span><span class="boring">assert_eq!(app.world().get::&lt;PixelCanvas&gt;(canvas).unwrap().pixel_size(), Size::new(9, 14));</span></code></pre>
+<h2 id="terminaloutput"><a class="header" href="#terminaloutput">TerminalOutput</a></h2>
+<p>出力用のスレッドを管理するリソースです。<code>TerminalRenderPlugin</code>が登録し、毎tick <code>OutputFrame</code>を渡します。通常は直接操作する必要はありません。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>submit(&amp;frame)</code></td><td>フレームを渡します。まだ書き込まれていないフレームは置き換えられます。書き込みは待ちません</td></tr>
+<tr><td><code>invalidate()</code></td><td>次のフレームで画面を消去し、全体を描き直します。ほかのプログラムが画面に書き込んだときに使います</td></tr>
+<tr><td><code>set_terminal_size(size)</code></td><td>出力する範囲を設定します。次のフレームで全体を描き直します</td></tr>
+<tr><td><code>flush()</code></td><td>最後に渡したフレームが書き込まれるまで待ちます。描画速度の測定用です</td></tr>
+<tr><td><code>is_stopped() -&gt; bool</code></td><td>エラーまたは<code>close</code>でスレッドが終了したかどうか</td></tr>
+<tr><td><code>take_error() -&gt; Option&lt;io::Error&gt;</code></td><td>スレッドを止めたエラーを取り出します</td></tr>
+<tr><td><code>close(&amp;mut self)</code></td><td>スレッドを止め、ターミナルを復元します。その後に渡したフレームは無視されます</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="terminalrenderer"><a class="header" href="#terminalrenderer">TerminalRenderer</a></h2>
-<p><code>TerminalRenderer&lt;W: Write&gt;</code>は、フレームをターミナル用の出力に変換します。<code>TerminalRenderPlugin</code>は、<code>TerminalRenderer&lt;Stdout&gt;</code>をリソースとして登録します。</p>
+<p><code>TerminalRenderer&lt;W: Write&gt;</code>は、フレームをターミナル用の出力に変換します。<code>TerminalRenderPlugin</code>では出力用のスレッドが所有するため、リソースとしては取得できません。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -3394,7 +3751,9 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <tbody>
 <tr><td><code>new(writer)</code></td><td>出力先を指定して作ります</td></tr>
 <tr><td><code>render(&amp;frame) -&gt; io::Result&lt;()&gt;</code></td><td>フレームを表示します</td></tr>
-<tr><td><code>invalidate()</code></td><td>表示内容の記録を消し、次回に全体を描き直します</td></tr>
+<tr><td><code>invalidate()</code></td><td>表示内容の記録を消し、次回に画面を消去して全体を描き直します</td></tr>
+<tr><td><code>set_visible_size(size)</code></td><td>出力する範囲を<code>Option&lt;Size&gt;</code>で制限します。既定の<code>None</code>では全体を出力します</td></tr>
+<tr><td><code>set_synchronized(enabled)</code></td><td>同期更新を使うかどうか。既定は<code>false</code>です</td></tr>
 <tr><td><code>enter_alternate_screen()</code></td><td>代替画面に切り替えます</td></tr>
 <tr><td><code>hide_cursor()</code></td><td>カーソルを隠します</td></tr>
 <tr><td><code>disable_wrap()</code></td><td>行の折り返しを無効にします</td></tr>
@@ -3402,7 +3761,7 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 </tbody>
 </table>
 </div>
-<p>文字のないセルと制御文字は、空白として表示されます。</p>
+<p>文字のないセルと制御文字は、空白として表示されます。全角文字の扱いは<a href="#文字の幅">文字の幅</a>を参照してください。</p>
 <p>任意の<code>Write</code>に出力できるため、単独でも使えます。</p>
 <pre><code class="language-rust noplayground">use clione::prelude::*;
 
@@ -3413,38 +3772,6 @@ frame.set(Vec2i::new(3, 1), Cell::new('@'));
 renderer.render(&amp;frame).unwrap();
 drop(renderer);
 assert!(String::from_utf8(output).unwrap().contains('@'));</code></pre>
-<h3 id="ターミナルの大きさに合わせる"><a class="header" href="#ターミナルの大きさに合わせる">ターミナルの大きさに合わせる</a></h3>
-<p><code>OutputFrame</code>の大きさは自動では変わりません。ターミナルに合わせるには、<code>InputEvent::Resize</code>を受け取って更新します。</p>
-<pre><code class="language-rust noplayground">use clione::{clione_render::Camera, prelude::*};
-use std::io::Stdout;
-
-fn follow_terminal_size(ctx: &amp;mut SystemContext) {
-    let mut events = ctx.message_reader::&lt;InputEvent&gt;().unwrap();
-    let resized = events.read().filter_map(|event| match event {
-        InputEvent::Resize(size) =&gt; Some(*size),
-        _ =&gt; None,
-    });
-    let Some(size) = resized.last() else {
-        return;
-    };
-
-    *ctx.resource_mut::&lt;OutputFrame&gt;().unwrap() = OutputFrame::new(size);
-    if let Some(renderer) = ctx.resource_mut::&lt;TerminalRenderer&lt;Stdout&gt;&gt;() {
-        // ターミナル側の表示が崩れている可能性があるため、全体を描き直します
-        renderer.invalidate();
-    }
-    let mut cameras = ctx.query_mut::&lt;&amp;mut Camera&gt;();
-    for (_, camera) in cameras.iter_mut() {
-        camera.target_rect.size = size;
-    }
-}
-<span class="boring">let mut app = App::new();
-</span><span class="boring">app.add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(4, 4) }).add_plugins(InputPlugin);
-</span><span class="boring">app.add_systems(ScheduleStage::Update, follow_terminal_size);
-</span><span class="boring">app.world_mut().send_message(InputEvent::Resize(Size::new(9, 7)));
-</span><span class="boring">app.update();
-</span><span class="boring">assert_eq!(app.world().resource::&lt;OutputFrame&gt;().unwrap().frame.size(), Size::new(9, 7));</span></code></pre>
-<p><code>Resize</code>は大きさが変わったときにだけ送られます。起動時の大きさはClioneからは取得できないため、crosstermの<code>terminal::size()</code>などを使ってください。</p>
 <h2 id="terminalinput"><a class="header" href="#terminalinput">TerminalInput</a></h2>
 <p>ターミナル入力の状態を持つリソースです。入力モードを変更するときは、このリソースではなく<a href="#inputsettings"><code>InputSettings</code></a>を使ってください。プラグインが毎tick、設定の内容で上書きします。</p>
 <div class="table-wrapper">
@@ -3457,12 +3784,13 @@ fn follow_terminal_size(ctx: &amp;mut SystemContext) {
 <tr><td><code>last_error() -&gt; Option&lt;&amp;io::Error&gt;</code></td><td>最後に起きたエラー</td></tr>
 <tr><td><code>take_error() -&gt; Option&lt;io::Error&gt;</code></td><td>最後に起きたエラーを取り出します</td></tr>
 <tr><td><code>set_mode(mode) -&gt; io::Result&lt;()&gt;</code></td><td>入力モードを切り替えます</td></tr>
+<tr><td><code>set_mouse_capture(enabled) -&gt; io::Result&lt;()&gt;</code></td><td>マウスのイベントを切り替えます。rawモードでだけ有効です</td></tr>
 <tr><td><code>poll_events() -&gt; io::Result&lt;&amp;[InputEvent]&gt;</code></td><td>届いているイベントを読み取ります</td></tr>
 <tr><td><code>shutdown() -&gt; io::Result&lt;()&gt;</code></td><td>通常の入力モードに戻します</td></tr>
 </tbody>
 </table>
 </div>
-<p><code>set_mode</code>、<code>poll_events</code>、<code>shutdown</code>は、プラグインを使わずに<code>TerminalInput::default()</code>を単独で使う場合のためのものです。</p>
+<p><code>set_mode</code>、<code>set_mouse_capture</code>、<code>poll_events</code>、<code>shutdown</code>は、プラグインを使わずに<code>TerminalInput::default()</code>を単独で使う場合のためのものです。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="衝突判定"><a class="header" href="#衝突判定">衝突判定</a></h1>
 <p><code>CollisionPlugin</code>は、<code>Collider</code>を持つエンティティ同士の重なりを検出します。<code>DefaultPlugin</code>に含まれています。型は<code>prelude</code>にないため、<code>clione::clione_collision</code>からインポートします。</p>
@@ -3735,7 +4063,7 @@ app.add_plugins(CollisionPlugin);</code></pre>
 <h3 id="並列化"><a class="header" href="#並列化">並列化</a></h3>
 <p><code>parallel</code>フィーチャを有効にすると、詳細な形状の判定を複数のスレッドで行います。</p>
 <pre><code class="language-toml">[dependencies]
-clione = { version = "0.2", features = ["parallel"] }
+clione = { version = "0.3", features = ["parallel"] }
 </code></pre>
 <p>調べるペアの候補が少ないときは、1スレッドで処理されます。境目は<code>ParallelCollisionConfig</code>リソースで設定でき、既定値は64です。</p>
 <div class="table-wrapper">
@@ -3860,6 +4188,7 @@ let boss = clione::clione_image::from_binary(include_bytes!("../assets/boss.bcli
 ))
 </code></pre>
 <p><code>cells</code>は、左上から行ごとに並べます。色は<code>Default</code>、<code>Indexed(番号)</code>、<code>Rgb(r: 赤, g: 緑, b: 青)</code>、<code>Transparent</code>のいずれかです。</p>
+<p>全角文字は2セル分の幅で表示されます。右隣のセルの<code>glyph</code>は<code>None</code>にしてください。<a href="#文字の幅">文字の幅</a>を参照してください。</p>
 <h2 id="バイナリ形式"><a class="header" href="#バイナリ形式">バイナリ形式</a></h2>
 <p>整数はすべてリトルエンディアンです。ヘッダーの後に、同じセルの連続(ラン)が並びます。</p>
 <div class="table-wrapper">
@@ -3907,8 +4236,8 @@ let boss = clione::clione_image::from_binary(include_bytes!("../assets/boss.bcli
 <h1 id="音声"><a class="header" href="#音声">音声</a></h1>
 <p>音声は<code>clione_audio</code>クレートが担当します。<code>clione</code>には含まれないため、依存関係とプラグインの両方を追加します。</p>
 <pre><code class="language-toml">[dependencies]
-clione = "0.2"
-clione_audio = "0.2"
+clione = "0.3"
+clione_audio = "0.3"
 </code></pre>
 <p>対応形式は、WAV、Ogg Vorbis、FLAC、MP3です。</p>
 <pre><code class="language-rust noplayground no_run">use clione::prelude::*;
@@ -4090,6 +4419,520 @@ for _ in 0..5 {
 }
 assert!(!app.world().is_alive(entity));</code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ピクセル物理"><a class="header" href="#ピクセル物理">ピクセル物理</a></h1>
+<p><code>clione_pxphysics</code>クレートは、砂、液体、気体、火などが動く「落ちる砂」型の物理シミュレーションを提供します。ワールドの1ピクセルごとに物質があり、落下、流動、上昇、燃焼、反応を行います。<code>clione</code>には含まれないため、依存関係とプラグインの両方を追加します。</p>
+<pre><code class="language-toml">[dependencies]
+clione = "0.3"
+clione_pxphysics = "0.3"
+
+# デバッグビルドでも十分な速さで動かすための設定です
+[profile.dev.package.clione_pxphysics]
+opt-level = 3
+</code></pre>
+<h2 id="基本の使い方"><a class="header" href="#基本の使い方">基本の使い方</a></h2>
+<p>次の4つのコンポーネントを、同じエンティティに追加します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コンポーネント</th><th>役割</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PixelWorld</code></td><td>物質が動くワールド</td></tr>
+<tr><td><code>PixelView(Vec2i)</code></td><td>キャンバスの左上に表示するワールドの位置。変更するとスクロールします</td></tr>
+<tr><td><a href="#pixelcanvas"><code>PixelCanvas</code></a></td><td>描画先</td></tr>
+<tr><td><code>Transform</code></td><td>画面上の位置(セル単位)</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground no_run">use clione::{clione_render::Camera, prelude::*};
+use clione_pxphysics::{Materials, PixelPhysicsPlugin, PixelView, PixelWorld, standard::*};
+use std::time::Duration;
+
+const VIEW: Size = Size::new(80, 24);
+
+fn main() {
+    let mut fixed_time = FixedTime::new(Duration::from_micros(16_667));
+    fixed_time.set_max_steps(Some(4));
+
+    let mut app = App::new();
+    app.add_plugins(DefaultPlugin { output_frame_size: VIEW })
+        .add_plugins(PixelPhysicsPlugin)
+        .insert_resource(fixed_time)
+        .add_systems(ScheduleStage::Startup, setup)
+        .add_systems(ScheduleStage::Update, quit);
+    app.run();
+}
+
+fn setup(ctx: &amp;mut SystemContext) {
+    let mut pixels = PixelWorld::new(200, 100, Materials::standard(), 42);
+    pixels.fill_rect(Vec2i::new(0, 40), Vec2i::new(199, 99), STONE);
+    pixels.fill_circle(Vec2i::new(30, 10), 6, SAND);
+    pixels.fill_circle(Vec2i::new(50, 10), 6, WATER);
+
+    let terrain = ctx.spawn();
+    let camera = ctx.spawn();
+    let commands = ctx.commands();
+    commands.insert(terrain, pixels);
+    commands.insert(terrain, PixelView::default());
+    commands.insert(terrain, PixelCanvas::new(Size::new(80, 48))); // 80×24セル
+    commands.insert(terrain, Transform::default());
+
+    commands.insert(
+        camera,
+        Camera {
+            target_rect: Rect::new(Vec2i::new(0, 0), VIEW),
+            ..Default::default()
+        },
+    );
+    commands.insert(camera, Transform::default());
+}
+
+fn quit(ctx: &amp;mut SystemContext) {
+    if ctx.resource::&lt;KeyboardInput&gt;().unwrap().quit_requested() {
+        ctx.resource_mut::&lt;AppExit&gt;().unwrap().request();
+    }
+}</code></pre>
+<h2 id="pixelphysicsplugin"><a class="header" href="#pixelphysicsplugin">PixelPhysicsPlugin</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>処理</th><th>ステージ</th><th>セット</th></tr>
+</thead>
+<tbody>
+<tr><td>一時停止していないすべての<code>PixelWorld</code>を1ステップ進める</td><td><code>FixedUpdate</code></td><td><code>PixelPhysicsSet</code></td></tr>
+<tr><td><code>PixelWorld</code>を<code>PixelCanvas</code>に描く</td><td><code>RenderPrepare</code></td><td><code>PixelDrawSet</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>シミュレーションの速さは<a href="#fixedtime"><code>FixedTime</code></a>で決まります。処理が追いつかないときにゲームが止まらないよう、<a href="#実行回数の上限"><code>set_max_steps</code></a>で上限を設定してください。</li>
+<li><code>PixelView</code>がないワールドはシミュレーションだけが行われ、描画されません。</li>
+<li>キャンバスの<code>active</code>が<code>false</code>の間は描画されません。</li>
+<li><code>PixelWorld</code>はリソースにすることも、プラグインなしで単独で使うこともできます。その場合は、自分で<code>step</code>と<code>draw</code>を呼びます。</li>
+</ul>
+<h2 id="pixelworld"><a class="header" href="#pixelworld">PixelWorld</a></h2>
+<p>ピクセルを単位とする長方形のワールドです。左上が<code>(0, 0)</code>で、Y軸は下向きです。ワールドの外は、壊れない固体として扱われます。</p>
+<h3 id="作成と状態"><a class="header" href="#作成と状態">作成と状態</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(width, height, materials, seed)</code></td><td>空のワールドを作ります。幅と高さが1〜32768でない場合は<strong>パニック</strong>します</td></tr>
+<tr><td><code>width()</code>、<code>height()</code></td><td>大きさ(<code>u32</code>)</td></tr>
+<tr><td><code>materials()</code></td><td>物質の一覧。<strong>作成後は変更できません</strong></td></tr>
+<tr><td><code>step()</code></td><td>1ステップ進めます</td></tr>
+<tr><td><code>is_at_rest() -&gt; bool</code></td><td>次のステップで何も動かず、何も変わらないかどうか</td></tr>
+<tr><td><code>paused: bool</code></td><td><code>true</code>の間は、プラグインが進めません。<code>step</code>は直接呼べば進みます</td></tr>
+<tr><td><code>particle_gravity: f32</code></td><td>粒子にかかる下向きの加速度。初期値は<code>0.08</code>(ピクセル/ステップ²)</td></tr>
+</tbody>
+</table>
+</div>
+<p>同じシードで同じ操作を同じ順に行うと、常に同じ結果になります。</p>
+<h3 id="ピクセルの読み書き"><a class="header" href="#ピクセルの読み書き">ピクセルの読み書き</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>get(point) -&gt; Option&lt;MaterialId&gt;</code></td><td>物質を返します。範囲外なら<code>None</code></td></tr>
+<tr><td><code>set(point, material) -&gt; bool</code></td><td>物質を置き換えます。範囲外なら<code>false</code></td></tr>
+<tr><td><code>fill_rect(min, max, material)</code></td><td>長方形を塗ります。<code>max</code>も<strong>含みます</strong></td></tr>
+<tr><td><code>fill_circle(center, radius, material)</code></td><td>円を塗ります。半径<code>0</code>なら1ピクセル</td></tr>
+<tr><td><code>contains(point) -&gt; bool</code></td><td>ワールドの内側かどうか</td></tr>
+<tr><td><code>is_solid(point) -&gt; bool</code></td><td>固体または粉かどうか。ワールドの外は<code>true</code></td></tr>
+<tr><td><code>count(material) -&gt; usize</code></td><td>ワールド全体にある、その物質のピクセル数</td></tr>
+<tr><td><code>ignite(point) -&gt; bool</code></td><td>火をつけます。燃えない物質なら<code>false</code></td></tr>
+<tr><td><code>color(point) -&gt; Color</code></td><td>表示する色。空のピクセルと範囲外は<code>Transparent</code></td></tr>
+<tr><td><code>draw(&amp;mut canvas, view)</code></td><td>ワールドと粒子をキャンバスに描きます。キャンバスの全ピクセルを上書きします</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>fill_rect</code>の<code>max</code>は右下の<strong>位置</strong>です。大きさを渡す<code>PixelCanvas::fill_rect</code>とは異なります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use clione_pxphysics::{Materials, PixelWorld, standard::SAND};
+
+let mut world = PixelWorld::new(32, 16, Materials::standard(), 1);
+world.set(Vec2i::new(5, 0), SAND);
+for _ in 0..20 {
+    world.step();
+}
+// 砂が底に落ちました
+assert_eq!(world.get(Vec2i::new(5, 15)), Some(SAND));</code></pre>
+<h2 id="標準の物質"><a class="header" href="#標準の物質">標準の物質</a></h2>
+<p><code>Materials::standard()</code>には、<code>clione_pxphysics::standard</code>モジュールの次の物質が含まれます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>定数</th><th>名前</th><th>種類</th><th>密度</th><th>硬さ</th><th>性質</th></tr>
+</thead>
+<tbody>
+<tr><td><code>EMPTY</code></td><td><code>empty</code></td><td>空</td><td>-</td><td>-</td><td>何もない状態。<code>MaterialId::EMPTY</code>と同じ</td></tr>
+<tr><td><code>BEDROCK</code></td><td><code>bedrock</code></td><td>固体</td><td>-</td><td>破壊不可</td><td>爆発でも酸でも壊れない</td></tr>
+<tr><td><code>STONE</code></td><td><code>stone</code></td><td>固体</td><td>-</td><td>20</td><td>壊れると<code>GRAVEL</code>になる</td></tr>
+<tr><td><code>METAL</code></td><td><code>metal</code></td><td>固体</td><td>-</td><td>90</td><td>硬い。壊れると<code>GRAVEL</code>になる</td></tr>
+<tr><td><code>WOOD</code></td><td><code>wood</code></td><td>固体</td><td>-</td><td>12</td><td>燃える</td></tr>
+<tr><td><code>COAL</code></td><td><code>coal</code></td><td>固体</td><td>-</td><td>12</td><td>長く燃える</td></tr>
+<tr><td><code>ICE</code></td><td><code>ice</code></td><td>固体</td><td>-</td><td>14</td><td>火や溶岩で<code>WATER</code>になる</td></tr>
+<tr><td><code>SAND</code></td><td><code>sand</code></td><td>粉</td><td>180</td><td>1</td><td>山を作る</td></tr>
+<tr><td><code>GRAVEL</code></td><td><code>gravel</code></td><td>粉</td><td>190</td><td>1</td><td>石や金属の破片</td></tr>
+<tr><td><code>GUNPOWDER</code></td><td><code>gunpowder</code></td><td>粉</td><td>170</td><td>1</td><td>非常に速く燃える。爆発はしない</td></tr>
+<tr><td><code>WATER</code></td><td><code>water</code></td><td>液体</td><td>100</td><td>1</td><td>火を消し、<code>STEAM</code>にする</td></tr>
+<tr><td><code>OIL</code></td><td><code>oil</code></td><td>液体</td><td>80</td><td>1</td><td>水に浮き、燃える</td></tr>
+<tr><td><code>ACID</code></td><td><code>acid</code></td><td>液体</td><td>110</td><td>1</td><td>多くの物質を溶かして減る。水に触れると薄まる</td></tr>
+<tr><td><code>LAVA</code></td><td><code>lava</code></td><td>液体</td><td>160</td><td>1</td><td>ゆっくり流れ、火をつける。水に触れると<code>STONE</code>になる</td></tr>
+<tr><td><code>STEAM</code></td><td><code>steam</code></td><td>気体</td><td>2</td><td>-</td><td>時間がたつと60%が<code>WATER</code>に戻り、残りは消える</td></tr>
+<tr><td><code>SMOKE</code></td><td><code>smoke</code></td><td>気体</td><td>3</td><td>-</td><td>時間がたつと消える</td></tr>
+<tr><td><code>FLAMMABLE_GAS</code></td><td><code>flammable gas</code></td><td>気体</td><td>1</td><td>-</td><td>速く燃える</td></tr>
+<tr><td><code>FIRE</code></td><td><code>fire</code></td><td>火</td><td>-</td><td>-</td><td>燃える物質に広がり、30%が<code>SMOKE</code>を残す</td></tr>
+</tbody>
+</table>
+</div>
+<p>固体は、<code>set</code>などで支えを取り除いても落ちません。崩すには<a href="#地形を崩す"><code>collapse_fragments</code></a>を使います。爆発の後は自動で崩れます。</p>
+<h2 id="独自の物質"><a class="header" href="#独自の物質">独自の物質</a></h2>
+<p><code>Materials</code>に物質と反応を追加してから、<code>PixelWorld::new</code>に渡します。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use clione_pxphysics::{
+    Material, MaterialId, Materials, PixelWorld, Reaction, standard::WATER,
+};
+
+let mut materials = Materials::standard();
+let salt = materials.add(Material::powder("salt", 170, Color::rgb(235, 235, 240)));
+let honey = materials.add(Material {
+    viscosity: 0.9,
+    flow_distance: 2,
+    ..Material::liquid("honey", 140, Color::rgb(230, 160, 30))
+});
+// 水は塩を溶かします
+materials.add_reaction(
+    WATER,
+    salt,
+    Reaction::new(0.05).neighbor_becomes(MaterialId::EMPTY),
+);
+assert_eq!(materials.find("honey"), Some(honey));
+
+let world = PixelWorld::new(200, 100, materials, 1);
+<span class="boring">let _ = world;</span></code></pre>
+<h3 id="materials"><a class="header" href="#materials">Materials</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new()</code></td><td><code>EMPTY</code>だけを含む一覧を作ります</td></tr>
+<tr><td><code>standard()</code></td><td>標準の物質を含む一覧を作ります</td></tr>
+<tr><td><code>add(material) -&gt; MaterialId</code></td><td>物質を追加します。<code>EMPTY</code>を含めて256種類を超えると<strong>パニック</strong>します</td></tr>
+<tr><td><code>add_reaction(material, neighbor, reaction)</code></td><td>2つの物質が触れたときの反応を設定します</td></tr>
+<tr><td><code>reaction(material, neighbor) -&gt; Option&lt;Reaction&gt;</code></td><td>設定された反応</td></tr>
+<tr><td><code>get(id)</code>、<code>get_mut(id)</code></td><td>物質の参照。未登録なら<code>None</code></td></tr>
+<tr><td><code>find(name) -&gt; Option&lt;MaterialId&gt;</code></td><td>名前が一致する最初の物質</td></tr>
+<tr><td><code>iter()</code></td><td><code>(MaterialId, &amp;Material)</code>のイテレータ。<code>EMPTY</code>も含みます</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>MaterialId</code>は、<code>add</code>の戻り値か<code>standard</code>の定数で取得します。<code>index()</code>は一覧の中での番号を返します。別の一覧で得たIDを使うと、番号が同じ別の物質を指すか、未登録なら<code>EMPTY</code>のように扱われます。</p>
+<p>背景に色を付けるには、<code>EMPTY</code>の色を変えます。この場合、空のピクセルも不透明になります。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span><span class="boring">use clione_pxphysics::{Materials, standard::EMPTY};
+</span>let mut materials = Materials::standard();
+materials.get_mut(EMPTY).unwrap().color = Color::rgb(14, 16, 26);</code></pre>
+<h3 id="material"><a class="header" href="#material">Material</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コンストラクタ</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>solid(name, hardness, color)</code></td><td>動かない固体</td></tr>
+<tr><td><code>powder(name, density, color)</code></td><td>落ちて山を作る粉</td></tr>
+<tr><td><code>liquid(name, density, color)</code></td><td>落ちて横に広がる液体</td></tr>
+<tr><td><code>gas(name, density, color)</code></td><td>上昇する気体</td></tr>
+<tr><td><code>fire(name, min_steps, max_steps, color)</code></td><td>指定した範囲の寿命で消える火</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>初期値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td><code>String</code></td><td>-</td><td>名前</td></tr>
+<tr><td><code>kind</code></td><td><code>MaterialKind</code></td><td>-</td><td>動き方。<code>Empty</code>、<code>Solid</code>、<code>Powder</code>、<code>Liquid</code>、<code>Gas</code>、<code>Fire</code></td></tr>
+<tr><td><code>density</code></td><td><code>u8</code></td><td>固体は255、火は0</td><td>粉と液体は、より軽い液体に沈みます。気体は、より重い気体の中を上昇します</td></tr>
+<tr><td><code>color</code></td><td><code>Color</code></td><td>-</td><td>色</td></tr>
+<tr><td><code>color_variation</code></td><td><code>u8</code></td><td>12(火は60)</td><td>ピクセルごとの色のばらつき。<code>Color::Rgb</code>でだけ有効です</td></tr>
+<tr><td><code>viscosity</code></td><td><code>f32</code></td><td><code>0.0</code></td><td>粉と液体が、1ステップの間に動かずにとどまる確率</td></tr>
+<tr><td><code>flow_distance</code></td><td><code>u8</code></td><td>14</td><td>液体が低い場所を探す距離。大きいほど水面が平らになりますが、処理が重くなります</td></tr>
+<tr><td><code>hardness</code></td><td><code>u8</code></td><td>1</td><td>爆発への強さ。<code>Material::INDESTRUCTIBLE</code>なら壊れません</td></tr>
+<tr><td><code>debris</code></td><td><code>Option&lt;MaterialId&gt;</code></td><td><code>None</code></td><td>壊れたときや崩れたときに変わる物質。<code>None</code>なら、爆発で固体は消え、粉と液体はそのまま飛びます</td></tr>
+<tr><td><code>ignites</code></td><td><code>bool</code></td><td><code>false</code></td><td>隣の燃える物質に火をつけるかどうか。<code>Fire</code>は常に火をつけます</td></tr>
+<tr><td><code>flammability</code></td><td><code>Option&lt;Flammability&gt;</code></td><td><code>None</code></td><td>燃え方</td></tr>
+<tr><td><code>decay</code></td><td><code>Option&lt;Decay&gt;</code></td><td>火以外は<code>None</code></td><td>時間による変化</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="flammability"><a class="header" href="#flammability">Flammability</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>chance: f32</code></td><td>隣の火1つにつき、1ステップの間に燃え始める確率</td></tr>
+<tr><td><code>burn_time: u8</code></td><td>燃え続けるステップ数</td></tr>
+<tr><td><code>fire: MaterialId</code></td><td>燃えている間の物質。通常は<code>FIRE</code>です</td></tr>
+</tbody>
+</table>
+</div>
+<p>燃えたピクセルは<code>fire</code>に置き換わります。燃え尽きた後に何になるかは、<code>fire</code>の<code>decay</code>で決まります。</p>
+<h3 id="decay"><a class="header" href="#decay">Decay</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>min_steps: u8</code>、<code>max_steps: u8</code></td><td>寿命の範囲(ステップ数)</td></tr>
+<tr><td><code>into: MaterialId</code></td><td>寿命が尽きたときに変わる物質</td></tr>
+<tr><td><code>chance: f32</code></td><td><code>into</code>に変わる確率。外れた場合は消えます</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Fire</code>に<code>decay</code>がないと、永久に燃え続けます。</p>
+<h3 id="reaction"><a class="header" href="#reaction">Reaction</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(chance)</code></td><td>1ステップ、隣のピクセル1つにつき反応する確率を指定して作ります</td></tr>
+<tr><td><code>neighbor_becomes(material)</code></td><td>隣のピクセルが変わる物質</td></tr>
+<tr><td><code>self_becomes(material, chance)</code></td><td>反応した側が変わる物質と、反応が起きたときに変わる確率</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>公開フィールドは<code>chance</code>、<code>neighbor</code>、<code>this</code>です。</li>
+<li>隣とは、上下左右の4ピクセルです。</li>
+<li>反応は、<code>add_reaction</code>の第1引数の物質から見て行われます。逆の組み合わせは別の反応なので、片方だけ設定すれば十分です。</li>
+<li>同じ組み合わせに再び設定すると、置き換わります。</li>
+</ul>
+<h2 id="破壊"><a class="header" href="#破壊">破壊</a></h2>
+<h3 id="爆発"><a class="header" href="#爆発">爆発</a></h3>
+<p><code>explode</code>は、円の中の物質を壊し、一部を周囲に飛ばします。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use clione_pxphysics::{Explosion, Materials, PixelWorld, standard::*};
+
+let mut world = PixelWorld::new(64, 64, Materials::standard(), 1);
+world.fill_rect(Vec2i::new(0, 30), Vec2i::new(63, 63), STONE);
+world.explode(Explosion::new(Vec2i::new(32, 30), 8, 60.0).with_fire(FIRE));
+assert_ne!(world.get(Vec2i::new(32, 32)), Some(STONE));</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>Explosion</code>の項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(center, radius, power)</code></td><td>火を伴わない爆発を作ります</td></tr>
+<tr><td><code>with_fire(fire)</code></td><td>燃える物質に火をつけ、穴の一部に火を残すようにします</td></tr>
+<tr><td><code>with_throw_speed(speed)</code></td><td>飛ばす速さ(ピクセル/ステップ)。初期値は<code>1.5</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>公開フィールドは<code>center</code>、<code>radius</code>、<code>power</code>、<code>throw_speed</code>、<code>fire</code>です。</p>
+<p><code>power</code>は、中心で壊せる<code>hardness</code>の上限です。端に近づくほど弱くなり、端ではおよそ4分の1になります。石(20)を半径全体で壊すには、<code>80.0</code>程度が必要です。</p>
+<ul>
+<li>粉と液体は、すべて飛ばされます。</li>
+<li>固体は、<code>debris</code>があれば一部がその物質になって飛び、残りは消えます。</li>
+<li>気体と火は変わりません。</li>
+<li>爆発の後、支えを失った周囲の地形が自動で崩れます。</li>
+</ul>
+<h3 id="地形を崩す"><a class="header" href="#地形を崩す">地形を崩す</a></h3>
+<p><code>collapse_fragments(center, radius)</code>は、円に触れている固体のうち、宙に浮いている小さな塊を<code>debris</code>に変えます。<code>set</code>や<code>fill_circle</code>で地形を削った後に呼びます。</p>
+<p>次の塊は崩れません。</p>
+<ul>
+<li>512ピクセルより大きい</li>
+<li>ワールドの端か、<code>INDESTRUCTIBLE</code>の物質に触れている</li>
+</ul>
+<p>塊の中でも、<code>debris</code>がない物質(標準では木、石炭、氷)はそのまま残ります。</p>
+<h3 id="粒子"><a class="header" href="#粒子">粒子</a></h3>
+<p><code>spawn_particle</code>は、放物線を描いて飛ぶ1ピクセルを放ちます。水しぶきなどに使えます。固体、粉、液体に当たると、その手前で通常の物質に戻ります。近くに空いた場所がなければ真上の空いた場所に移り、それもなければ消えます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>Particle</code>のフィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>position: Vec2</code></td><td>位置(ピクセル)</td></tr>
+<tr><td><code>velocity: Vec2</code></td><td>速度(ピクセル/ステップ)</td></tr>
+<tr><td><code>material: MaterialId</code></td><td>物質</td></tr>
+</tbody>
+</table>
+</div>
+<p>飛んでいる粒子は<code>particles() -&gt; &amp;[Particle]</code>で取得できます。<code>get</code>や<code>count</code>には含まれません。</p>
+<h2 id="キャラクターと弾"><a class="header" href="#キャラクターと弾">キャラクターと弾</a></h2>
+<h3 id="move_box"><a class="header" href="#move_box">move_box</a></h3>
+<p><code>move_box(position, size, delta, step_height) -&gt; BoxMove</code>は、長方形のキャラクターを動かし、固体と粉で止めます。<code>position</code>は左上の位置です。横に動くときは、<code>step_height</code>ピクセルまでの段差を登ります。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>BoxMove</code>のフィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>position: Vec2</code></td><td>移動後の左上の位置</td></tr>
+<tr><td><code>hit_x: bool</code></td><td>壁で止まったかどうか</td></tr>
+<tr><td><code>hit_y: bool</code></td><td>床または天井で止まったかどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>move_box</code>はワールドを変更しません。結果の<code>position</code>を自分で保存してください。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use clione_pxphysics::{PixelPhysicsPlugin, PixelWorld};
+<span class="boring">use clione_pxphysics::{Materials, standard::STONE};
+</span>
+const PLAYER_SIZE: Vec2 = Vec2::new(3.0, 5.0);
+
+struct Player {
+    position: Vec2,
+    velocity: Vec2,
+    on_ground: bool,
+}
+
+// PixelWorldと同じエンティティにPlayerを追加した場合の例です
+fn move_player(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    let mut players = ctx.query_mut::&lt;(&amp;PixelWorld, &amp;mut Player)&gt;();
+    for (_, (world, player)) in players.iter_mut() {
+        let right = f32::from(u8::from(input.pressed(Key::Char('d'))));
+        let left = f32::from(u8::from(input.pressed(Key::Char('a'))));
+        player.velocity.x = (right - left) * 0.9;
+        player.velocity.y = (player.velocity.y + 0.09).min(3.0);
+        if player.on_ground &amp;&amp; input.pressed(Key::Char('w')) {
+            player.velocity.y = -1.9;
+        }
+
+        let result = world.move_box(player.position, PLAYER_SIZE, player.velocity, 2);
+        player.position = result.position;
+        player.on_ground = result.hit_y &amp;&amp; player.velocity.y &gt; 0.0;
+        if result.hit_y {
+            player.velocity.y = 0.0;
+        }
+    }
+}
+
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(clione::clione_core::CorePlugins)
+</span><span class="boring">    .add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(8, 8) })
+</span><span class="boring">    .add_plugins(InputPlugin);
+</span>app.add_plugins(PixelPhysicsPlugin)
+    .add_systems(ScheduleStage::FixedUpdate, move_player);
+<span class="boring">let mut world = PixelWorld::new(32, 32, Materials::standard(), 1);
+</span><span class="boring">world.fill_rect(Vec2i::new(0, 20), Vec2i::new(31, 31), STONE);
+</span><span class="boring">let entity = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(entity, world);
+</span><span class="boring">app.world_mut().insert(entity, Player { position: Vec2::new(4.0, 2.0), velocity: Vec2::ZERO, on_ground: false });
+</span><span class="boring">app.update_with_delta(std::time::Duration::from_secs(2));
+</span><span class="boring">let player = app.world().get::&lt;Player&gt;(entity).unwrap();
+</span><span class="boring">assert!(player.on_ground);
+</span><span class="boring">assert_eq!(player.position, Vec2::new(4.0, 15.0));</span></code></pre>
+<ul>
+<li>新しく入るピクセルだけを調べます。砂に埋まるなどして内側に固体があっても、そこから抜け出せます。</li>
+<li>液体、気体、火では止まりません。水中の動きや溶岩のダメージは、<code>get</code>で調べて自分で処理してください。</li>
+<li><code>is_box_blocked(position, size) -&gt; bool</code>は、長方形が固体か粉に重なっているかどうかを返します。</li>
+</ul>
+<h3 id="raycast"><a class="header" href="#raycast">raycast</a></h3>
+<p><code>raycast(from, to) -&gt; Option&lt;RayHit&gt;</code>は、線分が最初に当たる固体か粉のピクセルを返します。弾や視線の判定に使います。ワールドの外は固体として扱われます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>RayHit</code>のフィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pixel: Vec2i</code></td><td>当たったピクセル</td></tr>
+<tr><td><code>before: Vec2i</code></td><td>その直前のピクセル。始点が固体の中にある場合は<code>pixel</code>と同じ</td></tr>
+<tr><td><code>distance: f32</code></td><td>始点からの距離</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use clione_pxphysics::{Materials, PixelWorld, standard::STONE};
+
+let mut world = PixelWorld::new(40, 40, Materials::standard(), 1);
+world.set(Vec2i::new(20, 10), STONE);
+
+let hit = world
+    .raycast(Vec2::new(5.5, 10.5), Vec2::new(30.5, 10.5))
+    .unwrap();
+assert_eq!(hit.pixel, Vec2i::new(20, 10));
+assert_eq!(hit.before, Vec2i::new(19, 10));</code></pre>
+<h2 id="キャラクターを描く"><a class="header" href="#キャラクターを描く">キャラクターを描く</a></h2>
+<p>1セルには2色しか使えないため、キャラクターやエフェクトは地形と**同じ<code>PixelCanvas</code>**に描きます。<code>PixelDrawSet</code>より後、<code>RenderSpritesSet</code>より前に実行されるセットを作ってください。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use clione_pxphysics::{PixelDrawSet, PixelPhysicsPlugin, PixelView};
+<span class="boring">use clione_pxphysics::{Materials, PixelWorld};
+</span>
+struct Player {
+    position: Vec2,
+}
+
+struct DrawActorsSet;
+impl SystemSet for DrawActorsSet {}
+
+fn draw_player(ctx: &amp;mut SystemContext) {
+    let mut players = ctx.query_mut::&lt;(&amp;Player, &amp;PixelView, &amp;mut PixelCanvas)&gt;();
+    for (_, (player, view, canvas)) in players.iter_mut() {
+        let position = Vec2i::new(
+            player.position.x.round() as i32,
+            player.position.y.round() as i32,
+        );
+        // ワールドの位置からキャンバスの位置に変換します
+        canvas.fill_rect(position - view.0, Size::new(3, 5), Color::rgb(255, 230, 120));
+    }
+}
+
+let mut app = App::new();
+<span class="boring">app.add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(8, 8) });
+</span>app.add_plugins(PixelPhysicsPlugin);
+app.add_set_dependency(PixelDrawSet, DrawActorsSet).unwrap();
+app.add_set_dependency(DrawActorsSet, RenderSpritesSet).unwrap();
+app.add_systems_in_set(ScheduleStage::RenderPrepare, DrawActorsSet, draw_player)
+    .unwrap();
+<span class="boring">let entity = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(entity, PixelWorld::new(20, 20, Materials::standard(), 1));
+</span><span class="boring">app.world_mut().insert(entity, PixelView(Vec2i::new(2, 2)));
+</span><span class="boring">app.world_mut().insert(entity, PixelCanvas::new(Size::new(8, 16)));
+</span><span class="boring">app.world_mut().insert(entity, Player { position: Vec2::new(4.0, 4.0) });
+</span><span class="boring">app.update();
+</span><span class="boring">let canvas = app.world().get::&lt;PixelCanvas&gt;(entity).unwrap();
+</span><span class="boring">assert_eq!(canvas.get(Vec2i::new(2, 2)), Some(Color::rgb(255, 230, 120)));
+</span><span class="boring">assert_eq!(canvas.get(Vec2i::new(1, 2)), Some(Color::Transparent));</span></code></pre>
+<p>文字のUIは、別のエンティティの<code>TextSprite</code>で表示できます。<code>priority</code>をキャンバスより大きくしてください。</p>
+<h3 id="マウスの位置をワールドの位置に変換する"><a class="header" href="#マウスの位置をワールドの位置に変換する">マウスの位置をワールドの位置に変換する</a></h3>
+<p>キャンバスが画面の左上にある場合は、次のように変換します。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span><span class="boring">use clione_pxphysics::PixelView;
+</span>fn pixel_under_mouse(mouse: &amp;MouseInput, view: PixelView) -&gt; Option&lt;Vec2i&gt; {
+    // 1セルは縦に2ピクセルです
+    mouse
+        .position()
+        .map(|cell| view.0 + Vec2i::new(cell.x, cell.y * 2))
+}</code></pre>
+<h2 id="パフォーマンス"><a class="header" href="#パフォーマンス">パフォーマンス</a></h2>
+<ul>
+<li>最近変わったピクセルとその周囲だけを計算します。静止した物質にはほとんどコストがかかりません。</li>
+<li>火と、時間で変化する気体は、消えるまで計算され続けます。</li>
+<li><code>count</code>はワールド全体を、<code>draw</code>はキャンバス全体を調べます。</li>
+<li><code>cargo run --release</code>で実行するか、このページの冒頭の<code>profile</code>設定を使ってください。</li>
+</ul>
+<p>Clioneのリポジトリにある<code>sandbox_pxphysics</code>は、マウスで物質を描いて試せるデモです。</p>
+<pre><code class="language-sh">cargo run --release -p sandbox_pxphysics
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="aaエディタ"><a class="header" href="#aaエディタ">AAエディタ</a></h1>
 <p><code>clione-aa-editor</code>は、<a href="#画像ファイル">画像ファイル</a>をターミナル上で作成、編集するコマンドです。</p>
 <h2 id="インストールと起動"><a class="header" href="#インストールと起動">インストールと起動</a></h2>
@@ -4156,6 +4999,7 @@ clione-aa-editor assets/ship.climage --width 10 --height 5
 </tbody>
 </table>
 </div>
+<p>全角文字を書き込んでも、カーソルは1セルしか進みません。全角文字は右隣のセルに文字があると<a href="#文字の幅">空白で表示される</a>ため、右隣のセルは文字のないままにしてください。</p>
 <h3 id="文字色モード背景色モード"><a class="header" href="#文字色モード背景色モード">文字色モード、背景色モード</a></h3>
 <div class="table-wrapper">
 <table>
@@ -4231,11 +5075,79 @@ clione-aa-editor assets/ship.climage --width 10 --height 5
 <h2 id="弾が壁をすり抜ける"><a class="header" href="#弾が壁をすり抜ける">弾が壁をすり抜ける</a></h2>
 <p>衝突判定はtickごとの位置だけを調べます。<a href="#検出のタイミング">検出のタイミング</a>を参照してください。</p>
 <h2 id="cpu使用率が高い"><a class="header" href="#cpu使用率が高い">CPU使用率が高い</a></h2>
-<p><code>App::run</code>はフレームレートを制限しません。<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<p><code>DefaultPlugin</code>を使わない場合、<code>App::run</code>はフレームレートを制限しません。<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<h2 id="insert_resourceした設定が効かない"><a class="header" href="#insert_resourceした設定が効かない"><code>insert_resource</code>した設定が効かない</a></h2>
+<p><code>FrameRateLimit</code>や<code>InputSettings</code>は、<code>DefaultPlugin</code>が初期値を登録します。<code>DefaultPlugin</code>より後に<code>insert_resource</code>を呼んでください。</p>
+<h2 id="ゲームが固まるだんだん遅くなる"><a class="header" href="#ゲームが固まるだんだん遅くなる">ゲームが固まる、だんだん遅くなる</a></h2>
+<p><code>FixedUpdate</code>の処理が間隔より長くかかっています。<a href="#実行回数の上限"><code>FixedTime::set_max_steps</code></a>で上限を設定してください。</p>
+<h2 id="マウスが反応しない"><a class="header" href="#マウスが反応しない">マウスが反応しない</a></h2>
+<p>マウスは既定で無効です。<a href="#マウスを有効にする"><code>InputSettings::mouse_capture</code></a>を<code>true</code>にしてください。</p>
+<h2 id="長押しで何度も反応する"><a class="header" href="#長押しで何度も反応する">長押しで何度も反応する</a></h2>
+<p>キーリピートが<code>just_pressed</code>に含まれるためです。<a href="#inputsettings"><code>ignore_key_repeat</code></a>を<code>true</code>にしてください。キーを離したことを通知しないターミナルでは、無視できません。</p>
 <h2 id="パニックのメッセージが見えない"><a class="header" href="#パニックのメッセージが見えない">パニックのメッセージが見えない</a></h2>
-<p>代替画面に表示され、復元とともに消えています。<code>cargo run 2&gt; debug.log</code>で保存してください。<a href="#デバッグ出力">デバッグ出力</a>を参照してください。</p>
-<h2 id="全角文字で表示がずれる"><a class="header" href="#全角文字で表示がずれる">全角文字で表示がずれる</a></h2>
-<p>すべての文字を1列分の幅として扱うためです。1列で表示される文字を使ってください。</p>
+<p>メッセージは、ターミナルが復元された後に標準エラー出力へ表示されます。<code>std::process::exit</code>で終了すると表示されません。<a href="#パニックのメッセージ">パニックのメッセージ</a>を参照してください。</p>
+<h2 id="全角文字が空白になる"><a class="header" href="#全角文字が空白になる">全角文字が空白になる</a></h2>
+<p>全角文字は2セルを使います。右隣のセルに別の文字がある場合や、画面の右端で右半分がはみ出す場合は、空白で表示されます。<a href="#文字の幅">文字の幅</a>を参照してください。</p>
+<h2 id="ピクセルの色が混ざる欠ける"><a class="header" href="#ピクセルの色が混ざる欠ける">ピクセルの色が混ざる、欠ける</a></h2>
+<p>1セルに使える色は2色だけです。重なる絵は、同じ<a href="#pixelcanvas"><code>PixelCanvas</code></a>に描いてください。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="02からの移行"><a class="header" href="#02からの移行">0.2からの移行</a></h1>
+<p>0.3.0での変更点のうち、0.2.0から更新するときに確認が必要なものと、新しい機能をまとめます。</p>
+<pre><code class="language-toml">[dependencies]
+clione = "0.3"
+</code></pre>
+<p><code>clione_audio</code>などを使っている場合は、すべて同じ<code>0.3</code>にそろえてください。</p>
+<h2 id="コンパイルエラーになる変更"><a class="header" href="#コンパイルエラーになる変更">コンパイルエラーになる変更</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>変更</th><th>対応</th></tr>
+</thead>
+<tbody>
+<tr><td><code>InputEvent</code>にバリアントが増え、<code>#[non_exhaustive]</code>になりました</td><td><code>match</code>に<code>_ =&gt; {}</code>を追加します</td></tr>
+<tr><td><code>InputSettings</code>にフィールドが増えました</td><td>すべてのフィールドを書いて作っている場合は、<code>..Default::default()</code>を追加します</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="挙動の変更"><a class="header" href="#挙動の変更">挙動の変更</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>変更</th><th>対応</th></tr>
+</thead>
+<tbody>
+<tr><td><code>DefaultPlugin</code>が60 FPSに制限するようになりました</td><td>変更するには、<code>DefaultPlugin</code>の後に<a href="#frameratelimit"><code>FrameRateLimit</code></a>を登録します。自作の待ち時間の処理は削除できます</td></tr>
+<tr><td><code>TerminalRenderer&lt;Stdout&gt;</code>はリソースではなくなりました。<code>resource_mut::&lt;TerminalRenderer&lt;Stdout&gt;&gt;()</code>は、コンパイルできますが<code>None</code>を返します</td><td><a href="#terminaloutput"><code>TerminalOutput</code></a>を使います。<code>invalidate</code>もあります</td></tr>
+<tr><td>同じtickに押して離したキーは、<code>just_pressed</code>も<code>true</code>になります</td><td><code>just_pressed</code>が<code>false</code>になることに依存した処理を見直します</td></tr>
+<tr><td>全角文字と多くの絵文字が<a href="#文字の幅">2セル</a>になりました</td><td><code>CellsSprite</code>などに直接書いている場合は、右のセルに<code>Cell::WIDE_TAIL</code>を入れます。<code>TextSprite</code>と<code>Image::from_raw_text</code>は自動で対応し、その分だけ幅が広がります</td></tr>
+<tr><td><code>key_release</code>は、Windows以外では最初にキーが離されるまで<code>Unknown</code>です</td><td>起動直後の値で操作方法を決めている場合は、見直します</td></tr>
+<tr><td>フォーカスを失うと、すべてのキーが離された扱いになります</td><td>通常は対応不要です</td></tr>
+<tr><td>実行中の書き込みエラーは、パニックではなく<code>AppExit</code>の要求になりました</td><td>通常は対応不要です</td></tr>
+<tr><td>パニックのメッセージは、ターミナルの復元後に表示されます</td><td>自作のパニックフックがある場合は、<a href="#パニックのメッセージ">パニックのメッセージ</a>を確認します</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="新しい機能"><a class="header" href="#新しい機能">新しい機能</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>機能</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#mouseinput"><code>MouseInput</code></a></td><td>マウスの位置、ボタン、ホイール</td></tr>
+<tr><td><a href="#ゲーム向けの操作"><code>InputSettings::game()</code></a></td><td>キーリピートと大文字小文字の違いを無視し、マウスを有効にする設定</td></tr>
+<tr><td><a href="#pixelcanvas"><code>PixelCanvas</code></a></td><td>1セルに2ピクセルを描くスプライト</td></tr>
+<tr><td><a href="#frameratelimit"><code>FrameRateLimit</code></a></td><td>tickの速さの上限</td></tr>
+<tr><td><a href="#実行回数の上限"><code>FixedTime::set_max_steps</code></a></td><td>1 tickあたりの<code>FixedUpdate</code>の回数の上限</td></tr>
+<tr><td><a href="#ターミナルの大きさに合わせる"><code>FrameResizePlugin</code>、<code>terminal_size</code></a></td><td>ターミナルの大きさへの追従。自作のリサイズ処理を置き換えられます</td></tr>
+<tr><td><a href="#ワールドの位置に変換する"><code>Camera::frame_to_world</code></a></td><td>画面のセルからワールドの位置への変換</td></tr>
+<tr><td><a href="#文字の幅"><code>char_width</code>、<code>text_width</code></a></td><td>文字とテキストの表示幅</td></tr>
+<tr><td><a href="#outputframe"><code>OutputFrame::resize</code></a></td><td>描画結果の大きさの変更</td></tr>
+<tr><td><a href="#terminaloutput"><code>TerminalOutput</code></a></td><td>別スレッドでのターミナルへの出力</td></tr>
+<tr><td><a href="#ピクセル物理"><code>clione_pxphysics</code></a></td><td>砂、液体、火、爆発などのピクセル物理</td></tr>
+</tbody>
+</table>
+</div>
 
                     </main>
 

@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -175,7 +175,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="リファレンス"><a class="header" href="#リファレンス">リファレンス</a></h1>
-<p>Clione <strong>0.2.0</strong> の公開APIと、その正確な挙動をまとめたリファレンスです。初めてClioneに触れる場合は、先に<a href="../getting_started/getting_started.html">始めよう</a>を読むことをおすすめします。</p>
+<p>Clione <strong>0.3.0</strong> の公開APIと、その正確な挙動をまとめたリファレンスです。初めてClioneに触れる場合は、先に<a href="../getting_started/getting_started.html">始めよう</a>を読むことをおすすめします。0.2から更新する場合は、<a href="./migration.html">0.2からの移行</a>も参照してください。</p>
 <h2 id="目次"><a class="header" href="#目次">目次</a></h2>
 <div class="table-wrapper">
 <table>
@@ -191,18 +191,20 @@
 <tr><td><a href="./resources.html">リソースとアセット</a></td><td>リソース、組み込みリソース一覧、<code>Assets</code>、<code>Handle</code></td></tr>
 <tr><td><a href="./messages.html">メッセージ</a></td><td><code>Messages</code>、<code>MessageReader</code>、<code>MessageWriter</code>、<code>OnMessage</code></td></tr>
 <tr><td><a href="./state.html">ステート</a></td><td><code>State</code>、<code>OnEnter</code>、<code>OnExit</code></td></tr>
-<tr><td><a href="./time.html">時間</a></td><td><code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code></td></tr>
+<tr><td><a href="./time.html">時間</a></td><td><code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>、<code>FrameRateLimit</code></td></tr>
 <tr><td><a href="./math.html">数学</a></td><td><code>Vec2</code>、<code>Vec2i</code>、<code>Mat2</code>、<code>Affine2</code>、スカラー関数</td></tr>
 <tr><td><a href="./transform.html">Transformと階層</a></td><td><code>Transform</code>、<code>GlobalTransform</code>、<code>Parent</code>、<code>Children</code></td></tr>
-<tr><td><a href="./frame.html">セルとフレーム</a></td><td><code>Size</code>、<code>Rect</code>、<code>Color</code>、<code>Cell</code>、<code>Frame</code>、<code>OutputFrame</code></td></tr>
-<tr><td><a href="./render.html">カメラとスプライト</a></td><td><code>Camera</code>、<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>Image</code></td></tr>
-<tr><td><a href="./input.html">入力</a></td><td><code>KeyboardInput</code>、<code>TextInput</code>、<code>Key</code>、<code>KeyCode</code></td></tr>
-<tr><td><a href="./terminal.html">ターミナル</a></td><td><code>TerminalRenderer</code>、<code>TerminalInput</code>、終了時の復元</td></tr>
+<tr><td><a href="./frame.html">セルとフレーム</a></td><td><code>Size</code>、<code>Rect</code>、<code>Color</code>、<code>Cell</code>、<code>Frame</code>、<code>OutputFrame</code>、文字の幅</td></tr>
+<tr><td><a href="./render.html">カメラとスプライト</a></td><td><code>Camera</code>、<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>PixelCanvas</code>、<code>Image</code></td></tr>
+<tr><td><a href="./input.html">入力</a></td><td><code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>、<code>Key</code>、<code>KeyCode</code></td></tr>
+<tr><td><a href="./terminal.html">ターミナル</a></td><td><code>TerminalOutput</code>、<code>TerminalRenderer</code>、<code>TerminalInput</code>、画面の大きさ、終了時の復元</td></tr>
 <tr><td><a href="./collision.html">衝突判定</a></td><td><code>Collider</code>、<code>CollisionEvent</code>、<code>CollisionFilter</code></td></tr>
 <tr><td><a href="./image_file.html">画像ファイル</a></td><td><code>.climage</code>、<code>.bclimg</code>の読み書きと形式</td></tr>
 <tr><td><a href="./audio.html">音声</a></td><td><code>clione_audio</code>クレート</td></tr>
+<tr><td><a href="./pxphysics.html">ピクセル物理</a></td><td><code>clione_pxphysics</code>クレート。砂、液体、火、爆発</td></tr>
 <tr><td><a href="./aa_editor.html">AAエディタ</a></td><td><code>clione-aa-editor</code>コマンド</td></tr>
 <tr><td><a href="./pitfalls.html">よくある落とし穴</a></td><td>症状から原因を探すための一覧</td></tr>
+<tr><td><a href="./migration.html">0.2からの移行</a></td><td>0.3.0の新機能と、書き換えが必要な変更</td></tr>
 </tbody>
 </table>
 </div>
@@ -213,9 +215,11 @@
 <li>Linuxで<code>clione_audio</code>をビルドする場合は、ALSAの開発用ファイル(DebianやUbuntuでは<code>libasound2-dev</code>)</li>
 </ul>
 <pre><code class="language-toml">[dependencies]
-clione = "0.2"
+clione = "0.3"
 # 音声を使う場合だけ追加します
-clione_audio = "0.2"
+clione_audio = "0.3"
+# ピクセル物理を使う場合だけ追加します
+clione_pxphysics = "0.3"
 </code></pre>
 <h2 id="クレート構成"><a class="header" href="#クレート構成">クレート構成</a></h2>
 <div class="table-wrapper">
@@ -226,12 +230,13 @@ clione_audio = "0.2"
 <tbody>
 <tr><td><code>clione</code></td><td>エンジン全体をまとめたクレート</td><td>-</td></tr>
 <tr><td><code>clione_core</code></td><td>App、ECS、スケジュール、時間、数学、Transform。外部依存なし</td><td>含まれる</td></tr>
-<tr><td><code>clione_input</code></td><td>キーボードとテキスト入力の状態</td><td>含まれる</td></tr>
+<tr><td><code>clione_input</code></td><td>キーボード、マウス、テキスト入力の状態</td><td>含まれる</td></tr>
 <tr><td><code>clione_render</code></td><td>カメラ、スプライト、画像</td><td>含まれる</td></tr>
 <tr><td><code>clione_terminal</code></td><td>ターミナルの入出力</td><td>含まれる</td></tr>
 <tr><td><code>clione_collision</code></td><td>衝突判定</td><td>含まれる</td></tr>
 <tr><td><code>clione_image</code></td><td>画像の読み書き</td><td>含まれる</td></tr>
 <tr><td><code>clione_audio</code></td><td>音声の再生</td><td><strong>含まれない</strong></td></tr>
+<tr><td><code>clione_pxphysics</code></td><td>砂や液体などのピクセル物理</td><td><strong>含まれない</strong></td></tr>
 <tr><td><code>clione_aa_editor</code></td><td>画像ファイルのエディタ(コマンド)</td><td>含まれない</td></tr>
 </tbody>
 </table>
@@ -262,6 +267,7 @@ clione_audio = "0.2"
 <tr><td>衝突判定のすべての型</td><td><code>clione::clione_collision</code></td></tr>
 <tr><td><code>Parent</code>、<code>Children</code>、<code>CorePlugins</code>、<code>TransformPlugin</code></td><td><code>clione::clione_core</code></td></tr>
 <tr><td><code>PI</code>、<code>TAU</code>、<code>lerp</code>、<code>clamp</code>、<code>remap</code>、<code>sin_cos</code>など</td><td><code>clione::clione_core</code></td></tr>
+<tr><td><code>terminal_size</code>、<code>char_width</code>、<code>text_width</code></td><td><code>clione</code></td></tr>
 <tr><td><code>TerminalInputSetupSet</code></td><td><code>clione::clione_terminal</code></td></tr>
 <tr><td><code>save_binary</code>、<code>load_binary</code>、<code>to_binary</code>、<code>from_binary</code>、<code>ImageSourceBinaryError</code></td><td><code>clione::clione_image</code></td></tr>
 <tr><td><code>save_ron</code>、<code>load_ron</code>、<code>to_ron</code>、<code>from_ron</code></td><td><code>clione</code></td></tr>
@@ -274,7 +280,8 @@ clione_audio = "0.2"
 <li>ワールドの1単位は、ターミナルの1セルです。</li>
 <li>X軸は右向き、<strong>Y軸は下向き</strong>です。</li>
 <li>角度の単位はラジアンです。正の角度はX軸からY軸の方向、つまり画面上で<strong>時計回り</strong>に回転します。</li>
-<li>1文字は常に1列分の幅として扱います。全角文字のように2列を占める文字を使うと、表示がずれます。</li>
+<li>全角文字や多くの絵文字は2セル、それ以外の文字は1セルを占めます。<a href="./frame.html#文字の幅">文字の幅</a>を参照してください。</li>
+<li><a href="./render.html#pixelcanvas"><code>PixelCanvas</code></a>と<a href="./pxphysics.html">ピクセル物理</a>では、ピクセルを単位にします。1セルは縦に並んだ2ピクセルです。</li>
 </ul>
 <h2 id="このリファレンスのサンプルコード"><a class="header" href="#このリファレンスのサンプルコード">このリファレンスのサンプルコード</a></h2>
 <p><code>app</code>を使う短いサンプルでは、<code>use clione::prelude::*;</code>や<code>let mut app = App::new();</code>を省略していることがあります。コードブロックの右上にある目のアイコンを押すと、省略した行を表示できます。</p>

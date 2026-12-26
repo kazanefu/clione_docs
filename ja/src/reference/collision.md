@@ -258,7 +258,7 @@ app.add_plugins(CollisionPlugin);
 
 ```toml
 [dependencies]
-clione = { version = "0.2", features = ["parallel"] }
+clione = { version = "0.3", features = ["parallel"] }
 ```
 
 調べるペアの候補が少ないときは、1スレッドで処理されます。境目は`ParallelCollisionConfig`リソースで設定でき、既定値は64です。

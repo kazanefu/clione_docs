@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -193,7 +193,7 @@ fn quit(ctx: &amp;mut SystemContext) {
         ctx.resource_mut::&lt;AppExit&gt;().unwrap().request();
     }
 }</code></pre>
-<p><code>App::new()</code>は、<code>AppExit</code>、<code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>の各リソースを最初から登録します。</p>
+<p><code>App::new()</code>は、<code>AppExit</code>、<code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>、<code>FrameRateLimit</code>の各リソースを最初から登録します。</p>
 <h3 id="実行"><a class="header" href="#実行">実行</a></h3>
 <div class="table-wrapper">
 <table>
@@ -207,7 +207,7 @@ fn quit(ctx: &amp;mut SystemContext) {
 </tbody>
 </table>
 </div>
-<p><code>run</code>はtickを間を置かずに繰り返します。<strong>フレームレートの制限はありません</strong>。CPU使用率を抑えたい場合は、<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<p><code>run</code>の速さは<a href="./time.html#frameratelimit"><code>FrameRateLimit</code></a>リソースで決まります。<code>App::new</code>の時点では制限がなく、<code>DefaultPlugin</code>を追加すると<strong>最大60 tick/秒</strong>になります。<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
 <h3 id="登録"><a class="header" href="#登録">登録</a></h3>
 <p>メソッドチェーンに使えるものは<code>&amp;mut Self</code>を返します。</p>
 <div class="table-wrapper">
@@ -266,12 +266,12 @@ fn quit(ctx: &amp;mut SystemContext) {
 </thead>
 <tbody>
 <tr><td><code>Startup</code></td><td>ターミナルをrawモードに切り替え、対応機能を調べます</td></tr>
-<tr><td><code>PreInput</code></td><td>前tickの入力状態をリセットし、ターミナルから入力を読み取ります</td></tr>
-<tr><td><code>Input</code></td><td>入力イベントを<code>KeyboardInput</code>と<code>TextInput</code>に反映します</td></tr>
+<tr><td><code>PreInput</code></td><td>前tickの入力状態をリセットし、入力モードとマウスの設定を反映して、ターミナルから入力を読み取ります</td></tr>
+<tr><td><code>Input</code></td><td>入力イベントを<code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>に反映します</td></tr>
 <tr><td><code>PreUpdate</code></td><td><code>Transform</code>から<code>GlobalTransform</code>を計算します</td></tr>
 <tr><td><code>PostUpdate</code></td><td>衝突を検出します</td></tr>
 <tr><td><code>RenderPrepare</code></td><td><code>OutputFrame</code>を消去し、スプライトを描き込みます</td></tr>
-<tr><td><code>Render</code></td><td>前のフレームから変わったセルをターミナルに出力します</td></tr>
+<tr><td><code>Render</code></td><td>フレームを出力用のスレッドに渡します。スレッドは、変わったセルだけをターミナルに書き込みます</td></tr>
 </tbody>
 </table>
 </div>
@@ -354,14 +354,16 @@ assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 11);</code></pre>
 <tr><th>プラグイン</th><th>内容</th></tr>
 </thead>
 <tbody>
-<tr><td><code>DefaultPlugin</code></td><td>下の6つを上から順に追加します</td></tr>
+<tr><td><code>DefaultPlugin</code></td><td>次の6つを上から順に追加し、<code>FrameRateLimit::fps(60.0)</code>を登録します</td></tr>
 <tr><td><code>CorePlugins</code></td><td><code>TransformPlugin</code>を追加します</td></tr>
 <tr><td><code>DefaultRenderPlugin</code></td><td>カメラとスプライトを<code>OutputFrame</code>に描画します</td></tr>
 <tr><td><code>CollisionPlugin</code></td><td>衝突を検出します</td></tr>
-<tr><td><code>InputPlugin</code></td><td>入力イベントから<code>KeyboardInput</code>と<code>TextInput</code>を更新します</td></tr>
+<tr><td><code>InputPlugin</code></td><td>入力イベントから<code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>を更新します</td></tr>
 <tr><td><code>TerminalInputPlugin</code></td><td>ターミナルから入力を読み取ります</td></tr>
 <tr><td><code>TerminalRenderPlugin</code></td><td><code>OutputFrame</code>をターミナルに表示します</td></tr>
+<tr><td><code>FrameResizePlugin</code></td><td>フレームを<a href="./terminal.html#ターミナルの大きさに合わせる">ターミナルの大きさに追従</a>させます。<code>DefaultPlugin</code>には含まれません</td></tr>
 <tr><td><code>AudioPlugin</code></td><td>音声を再生します(<code>clione_audio</code>)。<code>DefaultPlugin</code>には含まれません</td></tr>
+<tr><td><code>PixelPhysicsPlugin</code></td><td><a href="./pxphysics.html">ピクセル物理</a>を実行します(<code>clione_pxphysics</code>)。<code>DefaultPlugin</code>には含まれません</td></tr>
 </tbody>
 </table>
 </div>
@@ -372,37 +374,30 @@ assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 11);</code></pre>
 <tr><th>フィールド</th><th>型</th><th>説明</th></tr>
 </thead>
 <tbody>
-<tr><td><code>output_frame_size</code></td><td><code>Size</code></td><td>描画するフレームの大きさ(セル単位)。ターミナルの大きさには追従しません</td></tr>
+<tr><td><code>output_frame_size</code></td><td><code>Size</code></td><td>描画するフレームの大きさ(セル単位)。<code>FrameResizePlugin</code>を追加しない限り、ターミナルの大きさには追従しません</td></tr>
 </tbody>
 </table>
 </div>
-<p>追加した時点でターミナルが代替画面に切り替わります。ほかのプラグインの追加やリソースの登録に失敗する可能性がある処理は、先に済ませておくとエラーを表示しやすくなります。</p>
+<p>追加した時点でターミナルが代替画面に切り替わります。失敗する可能性がある初期化は、先に済ませておくとエラーを表示しやすくなります。</p>
+<p><code>DefaultPlugin</code>が登録するリソースを置き換えるときは、<strong><code>DefaultPlugin</code>より後</strong>に<code>insert_resource</code>を呼んでください。先に登録すると、<code>DefaultPlugin</code>の値で上書きされます。</p>
+<h3 id="ゲーム向けの設定"><a class="header" href="#ゲーム向けの設定">ゲーム向けの設定</a></h3>
+<p>次の設定では、マウスを有効にし、キーリピートと大文字小文字の違いを無視し、画面をターミナル全体に広げます。</p>
+<pre><code class="language-rust noplayground no_run">use clione::{prelude::*, terminal_size};
+
+let mut app = App::new();
+app.add_plugins(DefaultPlugin {
+    output_frame_size: terminal_size().unwrap_or(Size::new(80, 24)),
+})
+.add_plugins(FrameResizePlugin::default())
+.insert_resource(InputSettings::game())
+.insert_resource(FrameRateLimit::fps(120.0));</code></pre>
+<p>それぞれの詳細は、<a href="./terminal.html#ターミナルの大きさに合わせる">ターミナルの大きさに合わせる</a>、<a href="./input.html#inputsettings"><code>InputSettings</code></a>、<a href="./time.html#frameratelimit"><code>FrameRateLimit</code></a>を参照してください。</p>
 <h2 id="フレームレートを制限する"><a class="header" href="#フレームレートを制限する">フレームレートを制限する</a></h2>
-<p><code>Render</code>の最後に、残り時間だけ待つシステムを追加します。</p>
+<p><code>FrameRateLimit</code>リソースを登録します。<code>DefaultPlugin</code>を使う場合は、その後に登録してください。</p>
 <pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
-</span>use std::time::{Duration, Instant};
-
-struct FrameLimiter {
-    interval: Duration,
-    last: Instant,
-}
-
-fn limit_frame_rate(ctx: &amp;mut SystemContext) {
-    let limiter = ctx.resource_mut::&lt;FrameLimiter&gt;().unwrap();
-    if let Some(rest) = limiter.interval.checked_sub(limiter.last.elapsed()) {
-        std::thread::sleep(rest);
-    }
-    limiter.last = Instant::now();
-}
-
-<span class="boring">let mut app = App::new();
-</span>app.insert_resource(FrameLimiter {
-    interval: Duration::from_secs_f64(1.0 / 60.0),
-    last: Instant::now(),
-});
-// DefaultPluginより後に登録すると、画面への出力の後に実行されます
-app.add_systems(ScheduleStage::Render, limit_frame_rate);
-<span class="boring">app.update();</span></code></pre>
+</span><span class="boring">let mut app = App::new();
+</span>app.insert_resource(FrameRateLimit::fps(30.0));</code></pre>
+<p>制限をなくすには<code>FrameRateLimit::UNLIMITED</code>を登録します。<code>update</code>と<code>update_with_delta</code>には影響しません。</p>
 <h2 id="テスト"><a class="header" href="#テスト">テスト</a></h2>
 <p><code>DefaultPlugin</code>は実際のターミナルを操作するため、テストには向きません。必要なプラグインだけを追加し、<code>update_with_delta</code>で時間を進めます。</p>
 <pre><code class="language-rust noplayground">use clione::{DefaultRenderPlugin, clione_core::CorePlugins, prelude::*};

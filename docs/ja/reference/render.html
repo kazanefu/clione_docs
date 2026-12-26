@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -239,6 +239,7 @@ assert_eq!(frame.get(Vec2i::new(10, 5)).unwrap().glyph, Some('H'));</code></pre>
     ..Default::default()
 };</code></pre>
 <p>カメラの回転と拡大率は、映り方に影響しません。</p>
+<p><code>frame_to_world(camera_position, cell) -&gt; Vec2</code>は、<code>OutputFrame</code>のセルの左上に対応するワールドの位置を返します。<code>camera_position</code>には、カメラの<code>GlobalTransform</code>の位置を渡します。<a href="./input.html#ワールドの位置に変換する">マウスの位置の変換</a>に使えます。</p>
 <h3 id="複数のカメラ"><a class="header" href="#複数のカメラ">複数のカメラ</a></h3>
 <p>カメラごとに<code>target_rect</code>を分けると、画面を分割できます。同じ範囲に重ねると、スクロールするゲーム画面の上に固定のUIを表示できます。</p>
 <pre><code class="language-rust noplayground"><span class="boring">use clione::{clione_render::Camera, prelude::*};
@@ -253,7 +254,7 @@ let ui_camera = Camera {
 };</code></pre>
 <p>UIのスプライトには<code>layer: UI</code>を設定します。UI用のカメラを動かさなければ、UIの位置は固定されます。</p>
 <h2 id="スプライトの共通フィールド"><a class="header" href="#スプライトの共通フィールド">スプライトの共通フィールド</a></h2>
-<p><code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>には、次の公開フィールドがあります。</p>
+<p><code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>PixelCanvas</code>には、次の公開フィールドがあります。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -267,7 +268,7 @@ let ui_camera = Camera {
 </tbody>
 </table>
 </div>
-<p><code>Sprite</code>と<code>TextSprite</code>の初期値は、<code>priority: 0</code>、<code>layer: Layer(0)</code>、<code>center: (0, 0)</code>、<code>active: true</code>です。</p>
+<p><code>Sprite</code>、<code>TextSprite</code>、<code>PixelCanvas</code>の初期値は、<code>priority: 0</code>、<code>layer: Layer(0)</code>、<code>center: (0, 0)</code>、<code>active: true</code>です。</p>
 <p><code>center</code>が<code>(0, 0)</code>のとき、エンティティの位置はスプライトの<strong>左上</strong>になります。描画位置の小数部分は切り下げられます。</p>
 <h2 id="sprite"><a class="header" href="#sprite">Sprite</a></h2>
 <p><code>Assets</code>で共有する画像を描きます。</p>
@@ -297,7 +298,7 @@ let ui_camera = Camera {
 </div>
 <p><code>atlas_index</code>が範囲外だと、何も描かれません。</p>
 <h2 id="textsprite"><a class="header" href="#textsprite">TextSprite</a></h2>
-<p>1行のテキストを描きます。</p>
+<p>1行のテキストを描きます。全角文字は2セルを使います。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -356,12 +357,50 @@ let sprite = CellsSprite {
     layer: Layer(0),
     active: true,
 };</code></pre>
+<h2 id="pixelcanvas"><a class="header" href="#pixelcanvas">PixelCanvas</a></h2>
+<p>1セルに縦2つのピクセルを描くスプライトです。半分のブロック文字(<code>▀</code>と<code>▄</code>)を使うため、縦の解像度が2倍になり、ピクセルはほぼ正方形になります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+// 80×48ピクセルで、80×24セルを覆います
+let mut canvas = PixelCanvas::new(Size::new(80, 48));
+canvas.fill(Color::rgb(10, 12, 20));
+canvas.fill_rect(Vec2i::new(4, 4), Size::new(6, 6), Color::rgb(240, 180, 60));
+canvas.set(Vec2i::new(20, 9), Color::rgb(255, 255, 255));
+
+assert_eq!(canvas.get(Vec2i::new(5, 5)), Some(Color::rgb(240, 180, 60)));
+assert_eq!(canvas.get(Vec2i::new(80, 0)), None);</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(size)</code></td><td>透明なキャンバスを作ります。大きさは<strong>ピクセル単位</strong>です</td></tr>
+<tr><td><code>pixel_size() -&gt; Size</code></td><td>ピクセル単位の大きさ</td></tr>
+<tr><td><code>resize(size)</code></td><td>大きさを変え、全体を透明にします</td></tr>
+<tr><td><code>get(point) -&gt; Option&lt;Color&gt;</code></td><td>ピクセルの色。範囲外なら<code>None</code></td></tr>
+<tr><td><code>set(point, color) -&gt; bool</code></td><td>ピクセルの色を変えます。範囲外なら<code>false</code></td></tr>
+<tr><td><code>fill(color)</code></td><td>全体を塗ります</td></tr>
+<tr><td><code>fill_rect(min, size, color)</code></td><td>長方形を塗ります。はみ出した部分は無視します</td></tr>
+<tr><td><code>clear()</code></td><td>全体を透明にします</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>エンティティの位置と<code>center</code>は、ほかのスプライトと同じく<strong>セル単位</strong>です。</li>
+<li><code>Color::Transparent</code>のピクセルでは、下に描かれたものが見えます。</li>
+<li>1セルには2色しか使えません。片方だけが透明なセルを別のキャンバスに重ねると、下のピクセルの色が正しく表示されないことがあります。重なる絵は、<strong>同じキャンバスに描いてください</strong>。</li>
+<li><code>Color::Default</code>は、上側のピクセルでは文字色、下側では背景色になります。ほかの色を使うことをおすすめします。</li>
+<li>高さが奇数の場合、最後の行の下半分は常に透明です。</li>
+</ul>
+<p>色はRGBで指定することが多いため、RGBカラーに対応したターミナルが必要です。対応していない場合は<code>Color::Indexed</code>を使ってください。</p>
 <h2 id="image"><a class="header" href="#image">Image</a></h2>
 <p>1枚の画像です。公開フィールドは<code>size: Size</code>と、行ごとに並べた<code>cells: Vec&lt;Cell&gt;</code>です。</p>
 <p><code>Image::from_raw_text(text)</code>は、テキストの各行を画像の行に変換します。</p>
 <ul>
 <li>色は文字色、背景色とも<code>Color::Default</code>です。</li>
 <li>空白文字は<strong>不透明</strong>です。透明にするには、変換後にセルを置き換えます。</li>
+<li>全角文字は<a href="./frame.html#文字の幅">2つのセル</a>になります。</li>
 <li>短い行の右側は、透明なセルで埋められます。</li>
 </ul>
 <pre><code class="language-rust noplayground">use clione::prelude::*;
@@ -448,7 +487,7 @@ let source = ImageSource::Atlas(atlas);
 <ol>
 <li><code>Camera::order</code>が大きい方が手前</li>
 <li>スプライトの<code>priority</code>が大きい方が手前</li>
-<li>どちらも同じなら、後から描いた方が手前。種類が違えば<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>の順、同じ種類ならエンティティのスロット番号順に描かれます</li>
+<li>どちらも同じなら、後から描いた方が手前。種類が違えば<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>PixelCanvas</code>の順、同じ種類ならエンティティのスロット番号順に描かれます</li>
 </ol>
 <p><code>Layer</code>の数値は前後関係に影響しません。</p>
 <p>文字、文字色、背景色は別々に合成されます。手前のセルの一部が透明なら、その部分だけ下の内容が見えます。</p>

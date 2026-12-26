@@ -109,7 +109,7 @@ app.add_systems(OnMessage::<Explosion>::new(), on_explosion);
 
 | メッセージ | 送信元 | 説明 |
 |---|---|---|
-| [`InputEvent`](./input.md#inputevent) | `TerminalInputPlugin` | キー、テキスト、リサイズ、終了要求 |
+| [`InputEvent`](./input.md#inputevent) | `TerminalInputPlugin` | キー、テキスト、マウス、リサイズ、フォーカス、終了要求 |
 | [`CollisionEvent`](./collision.md#collisionevent) | `CollisionPlugin` | 衝突の開始、継続、終了 |
 | [`CollisionError`](./collision.md#collisionerror) | `CollisionPlugin` | 不正なコライダー |
 | [`PlaySound`](./audio.md#playsound) | ゲーム側が送信 | 効果音の再生要求 |

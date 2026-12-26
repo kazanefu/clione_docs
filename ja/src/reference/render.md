@@ -70,6 +70,8 @@ let camera = Camera {
 
 カメラの回転と拡大率は、映り方に影響しません。
 
+`frame_to_world(camera_position, cell) -> Vec2`は、`OutputFrame`のセルの左上に対応するワールドの位置を返します。`camera_position`には、カメラの`GlobalTransform`の位置を渡します。[マウスの位置の変換](./input.md#ワールドの位置に変換する)に使えます。
+
 ### 複数のカメラ
 
 カメラごとに`target_rect`を分けると、画面を分割できます。同じ範囲に重ねると、スクロールするゲーム画面の上に固定のUIを表示できます。
@@ -91,7 +93,7 @@ UIのスプライトには`layer: UI`を設定します。UI用のカメラを�
 
 ## スプライトの共通フィールド
 
-`Sprite`、`TextSprite`、`CellsSprite`には、次の公開フィールドがあります。
+`Sprite`、`TextSprite`、`CellsSprite`、`PixelCanvas`には、次の公開フィールドがあります。
 
 | フィールド | 型 | 説明 |
 |---|---|---|
@@ -100,7 +102,7 @@ UIのスプライトには`layer: UI`を設定します。UI用のカメラを�
 | `center` | `Vec2` | スプライトの左上から、エンティティの位置までの距離 |
 | `active` | `bool` | `false`なら描かれません |
 
-`Sprite`と`TextSprite`の初期値は、`priority: 0`、`layer: Layer(0)`、`center: (0, 0)`、`active: true`です。
+`Sprite`、`TextSprite`、`PixelCanvas`の初期値は、`priority: 0`、`layer: Layer(0)`、`center: (0, 0)`、`active: true`です。
 
 `center`が`(0, 0)`のとき、エンティティの位置はスプライトの**左上**になります。描画位置の小数部分は切り下げられます。
 
@@ -124,7 +126,7 @@ UIのスプライトには`layer: UI`を設定します。UI用のカメラを�
 
 ## TextSprite
 
-1行のテキストを描きます。
+1行のテキストを描きます。全角文字は2セルを使います。
 
 | 固有のフィールド | 型 | 初期値 | 説明 |
 |---|---|---|---|
@@ -183,6 +185,42 @@ let sprite = CellsSprite {
 };
 ```
 
+## PixelCanvas
+
+1セルに縦2つのピクセルを描くスプライトです。半分のブロック文字(`▀`と`▄`)を使うため、縦の解像度が2倍になり、ピクセルはほぼ正方形になります。
+
+```rust,noplayground
+use clione::prelude::*;
+
+// 80×48ピクセルで、80×24セルを覆います
+let mut canvas = PixelCanvas::new(Size::new(80, 48));
+canvas.fill(Color::rgb(10, 12, 20));
+canvas.fill_rect(Vec2i::new(4, 4), Size::new(6, 6), Color::rgb(240, 180, 60));
+canvas.set(Vec2i::new(20, 9), Color::rgb(255, 255, 255));
+
+assert_eq!(canvas.get(Vec2i::new(5, 5)), Some(Color::rgb(240, 180, 60)));
+assert_eq!(canvas.get(Vec2i::new(80, 0)), None);
+```
+
+| メソッド | 説明 |
+|---|---|
+| `new(size)` | 透明なキャンバスを作ります。大きさは**ピクセル単位**です |
+| `pixel_size() -> Size` | ピクセル単位の大きさ |
+| `resize(size)` | 大きさを変え、全体を透明にします |
+| `get(point) -> Option<Color>` | ピクセルの色。範囲外なら`None` |
+| `set(point, color) -> bool` | ピクセルの色を変えます。範囲外なら`false` |
+| `fill(color)` | 全体を塗ります |
+| `fill_rect(min, size, color)` | 長方形を塗ります。はみ出した部分は無視します |
+| `clear()` | 全体を透明にします |
+
+- エンティティの位置と`center`は、ほかのスプライトと同じく**セル単位**です。
+- `Color::Transparent`のピクセルでは、下に描かれたものが見えます。
+- 1セルには2色しか使えません。片方だけが透明なセルを別のキャンバスに重ねると、下のピクセルの色が正しく表示されないことがあります。重なる絵は、**同じキャンバスに描いてください**。
+- `Color::Default`は、上側のピクセルでは文字色、下側では背景色になります。ほかの色を使うことをおすすめします。
+- 高さが奇数の場合、最後の行の下半分は常に透明です。
+
+色はRGBで指定することが多いため、RGBカラーに対応したターミナルが必要です。対応していない場合は`Color::Indexed`を使ってください。
+
 ## Image
 
 1枚の画像です。公開フィールドは`size: Size`と、行ごとに並べた`cells: Vec<Cell>`です。
@@ -191,6 +229,7 @@ let sprite = CellsSprite {
 
 - 色は文字色、背景色とも`Color::Default`です。
 - 空白文字は**不透明**です。透明にするには、変換後にセルを置き換えます。
+- 全角文字は[2つのセル](./frame.md#文字の幅)になります。
 - 短い行の右側は、透明なセルで埋められます。
 
 ```rust,noplayground
@@ -278,7 +317,7 @@ let source = ImageSource::Atlas(atlas);
 
 1. `Camera::order`が大きい方が手前
 2. スプライトの`priority`が大きい方が手前
-3. どちらも同じなら、後から描いた方が手前。種類が違えば`Sprite`、`TextSprite`、`CellsSprite`の順、同じ種類ならエンティティのスロット番号順に描かれます
+3. どちらも同じなら、後から描いた方が手前。種類が違えば`Sprite`、`TextSprite`、`CellsSprite`、`PixelCanvas`の順、同じ種類ならエンティティのスロット番号順に描かれます
 
 `Layer`の数値は前後関係に影響しません。
 

@@ -4,8 +4,8 @@
 
 ```toml
 [dependencies]
-clione = "0.2"
-clione_audio = "0.2"
+clione = "0.3"
+clione_audio = "0.3"
 ```
 
 対応形式は、WAV、Ogg Vorbis、FLAC、MP3です。

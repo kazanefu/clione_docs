@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -218,13 +218,15 @@ assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 1);</code></pre>
 <tr><td><a href="./time.html#time"><code>Time</code></a></td><td><code>App::new</code></td><td>実時間</td></tr>
 <tr><td><a href="./time.html#virtualtime"><code>VirtualTime</code></a></td><td><code>App::new</code></td><td>速度変更や一時停止ができる時間</td></tr>
 <tr><td><a href="./time.html#fixedtime"><code>FixedTime</code></a></td><td><code>App::new</code></td><td><code>FixedUpdate</code>の時間間隔</td></tr>
+<tr><td><a href="./time.html#frameratelimit"><code>FrameRateLimit</code></a></td><td><code>App::new</code></td><td>tickの速さの上限。<code>DefaultPlugin</code>が60 FPSにします</td></tr>
 <tr><td><a href="./frame.html#outputframe"><code>OutputFrame</code></a></td><td><code>DefaultRenderPlugin</code></td><td>描画結果</td></tr>
 <tr><td><code>Assets&lt;&amp;'static str, ImageSource&gt;</code></td><td><code>DefaultRenderPlugin</code></td><td>画像アセット</td></tr>
 <tr><td><a href="./input.html#keyboardinput"><code>KeyboardInput</code></a></td><td><code>InputPlugin</code></td><td>キーの状態</td></tr>
+<tr><td><a href="./input.html#mouseinput"><code>MouseInput</code></a></td><td><code>InputPlugin</code></td><td>マウスの状態</td></tr>
 <tr><td><a href="./input.html#textinput"><code>TextInput</code></a></td><td><code>InputPlugin</code></td><td>入力されたテキスト</td></tr>
 <tr><td><a href="./input.html#inputsettings"><code>InputSettings</code></a></td><td><code>InputPlugin</code></td><td>入力の設定</td></tr>
 <tr><td><a href="./terminal.html#terminalinput"><code>TerminalInput</code></a></td><td><code>TerminalInputPlugin</code></td><td>ターミナル入力の状態とエラー</td></tr>
-<tr><td><a href="./terminal.html#terminalrenderer"><code>TerminalRenderer&lt;Stdout&gt;</code></a></td><td><code>TerminalRenderPlugin</code></td><td>ターミナルへの出力</td></tr>
+<tr><td><a href="./terminal.html#terminaloutput"><code>TerminalOutput</code></a></td><td><code>TerminalRenderPlugin</code></td><td>ターミナルへの出力</td></tr>
 <tr><td><a href="./collision.html#collisionstate"><code>CollisionState</code></a></td><td><code>CollisionPlugin</code></td><td>現在の衝突の一覧</td></tr>
 <tr><td><a href="./collision.html#spatialhashconfig"><code>SpatialHashConfig</code></a></td><td><code>CollisionPlugin</code></td><td>衝突判定の格子の大きさ</td></tr>
 <tr><td><a href="./collision.html#並列化"><code>ParallelCollisionConfig</code></a></td><td><code>CollisionPlugin</code></td><td>衝突判定の並列化の設定</td></tr>

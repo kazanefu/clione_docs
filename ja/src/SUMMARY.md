@@ -29,5 +29,7 @@
   - [衝突判定](./reference/collision.md)
   - [画像ファイル](./reference/image_file.md)
   - [音声](./reference/audio.md)
+  - [ピクセル物理](./reference/pxphysics.md)
   - [AAエディタ](./reference/aa_editor.md)
   - [よくある落とし穴](./reference/pitfalls.md)
+  - [0.2からの移行](./reference/migration.md)

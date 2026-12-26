@@ -108,7 +108,7 @@ assert_eq!(app.world().resource::<u32>(), Some(&2));
 | `Update` | 毎tick | ゲームロジック。迷ったらここに登録します |
 | `PostUpdate` | 毎tick | 衝突判定、音声、`Update`の結果への反応 |
 | `RenderPrepare` | 毎tick | `OutputFrame`への描画 |
-| `Render` | 毎tick | ターミナルへの出力 |
+| `Render` | 毎tick | ターミナルへの出力の開始 |
 
 `FixedUpdate`は`PreInput`より前に実行されるため、**1つ前のtickの入力**を参照します。
 

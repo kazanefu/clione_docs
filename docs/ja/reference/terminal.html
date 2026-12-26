@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -180,33 +180,117 @@
 <p><code>Render</code>ステージで、<code>OutputFrame</code>を標準出力に表示します。</p>
 <ul>
 <li>プラグインを追加した時点で、代替画面に切り替え、カーソルを隠し、行の折り返しを無効にします。</li>
-<li>最初のフレームは全体を、それ以降は<strong>変更されたセルだけ</strong>を出力します。</li>
+<li>書き込みは<a href="#terminaloutput">別のスレッド</a>で行います。ターミナルが遅い場合は途中のフレームを飛ばして最新のフレームを表示するため、<strong>ゲームは遅くなりません</strong>。</li>
+<li>最初のフレームは全体を、それ以降は<strong>変更されたセルだけ</strong>を出力します。ターミナルの大きさが変わると、全体を描き直します。</li>
+<li>ターミナルからはみ出す部分は出力しません。</li>
+<li>同期更新(synchronized update)に対応したターミナルでは、描画途中の画面が見えません。</li>
 <li><code>OutputFrame</code>リソースが必要です。<code>DefaultRenderPlugin</code>を使わない場合は、自分で登録してください。</li>
-<li>標準出力に書き込めない場合はパニックします。</li>
+<li>プラグインの追加時に標準出力へ書き込めなければパニックします。実行中の書き込みに失敗した場合は、<code>AppExit</code>を要求し、終了後に標準エラー出力へエラーを表示します。</li>
 </ul>
 <h2 id="terminalinputplugin"><a class="header" href="#terminalinputplugin">TerminalInputPlugin</a></h2>
 <p><code>PreInput</code>ステージで入力を読み取り、<a href="./input.html#inputevent"><code>InputEvent</code></a>を送ります。</p>
 <ul>
 <li>入力を待たないため、ゲームループは止まりません。</li>
 <li>1 tickに処理するイベントは最大256個です。残りは次のtickで処理します。</li>
-<li>Kittyキーボードプロトコルとブラケットペーストを有効にします。対応していないターミナルでも、通常のキー入力は使えます。</li>
+<li>Kittyキーボードプロトコル、ブラケットペースト、フォーカスの通知を有効にします。対応していないターミナルでも、通常のキー入力は使えます。</li>
+<li><a href="./input.html#inputsettings"><code>InputSettings::mouse_capture</code></a>が<code>true</code>の間は、マウスのイベントも読み取ります。連続した移動は1つにまとめます。</li>
 <li>読み取りに失敗すると、エラーを記録して<code>AppExit</code>を要求します。</li>
 </ul>
 <h3 id="ctrlc"><a class="header" href="#ctrlc">Ctrl+C</a></h3>
 <p>rawモードでは、Ctrl+Cは通常のキー入力です。<code>InputEvent::Quit</code>が送られ、<code>KeyboardInput::quit_requested()</code>が<code>true</code>になりますが、<strong>ゲームは自動では終了しません</strong>。終了処理は<a href="./app.html#appexit"><code>AppExit</code></a>で行ってください。</p>
 <p>キーではなくプロセスへのシグナルとして届いた場合は、<code>InputEvent::Quit</code>を送るとともに<code>AppExit</code>も要求します。</p>
 <h2 id="終了時の復元"><a class="header" href="#終了時の復元">終了時の復元</a></h2>
-<p><code>App::run</code>が終わると、ターミナルは元の状態に戻ります。<code>TerminalRenderer</code>と<code>TerminalInput</code>が破棄されたときにも復元されるため、途中でパニックした場合も、通常は元に戻ります。ただし、<code>panic = "abort"</code>を設定した場合や、<code>std::process::exit</code>で終了した場合は復元されません。</p>
+<p><code>App::run</code>が終わると、ターミナルは元の状態に戻ります。<code>TerminalOutput</code>と<code>TerminalInput</code>が破棄されたときにも復元されるため、途中でパニックした場合も元に戻ります。<code>panic = "abort"</code>を設定した場合は、パニックの時点で主なモードを復元します。<code>std::process::exit</code>で終了した場合は復元されません。</p>
 <p>終了後、標準エラー出力に入力の状態が1行表示されます。</p>
 <pre><code class="language-text">clione_terminal: input status: mode=Raw, raw_mode=used and restored, kitty_keyboard=enabled and restored, bracketed_paste=enabled and restored, ctrl_c_handler=installed, last_error=none
 </code></pre>
+<h3 id="パニックのメッセージ"><a class="header" href="#パニックのメッセージ">パニックのメッセージ</a></h3>
+<p>代替画面を使っている間のパニックのメッセージは保留され、<strong>ターミナルが復元された後に</strong>標準エラー出力へ表示されます。<code>RUST_BACKTRACE=1</code>を設定すると、バックトレースも表示されます。</p>
+<p><code>TerminalRenderPlugin</code>より前に設定したパニックフックは、保留されたパニックでは呼ばれません。<code>panic = "abort"</code>の場合は、復元の後に呼ばれます。</p>
 <h2 id="デバッグ出力"><a class="header" href="#デバッグ出力">デバッグ出力</a></h2>
-<p>ゲームの実行中に<code>println!</code>や<code>eprintln!</code>を使うと、画面が乱れます。パニックのメッセージも代替画面に表示されるため、復元とともに消えてしまいます。標準エラー出力をファイルに保存すると、両方を確認できます。</p>
+<p>ゲームの実行中に<code>println!</code>や<code>eprintln!</code>を使うと、画面が乱れます。ログを出力したい場合は、<code>eprintln!</code>を使い、標準エラー出力をファイルに保存してください。</p>
 <pre><code class="language-sh">cargo run 2&gt; debug.log
 </code></pre>
-<p>この場合は、<code>eprintln!</code>をログの出力に使えます。</p>
+<h2 id="ターミナルの大きさに合わせる"><a class="header" href="#ターミナルの大きさに合わせる">ターミナルの大きさに合わせる</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>使うもの</th><th>役割</th></tr>
+</thead>
+<tbody>
+<tr><td><code>clione::terminal_size() -&gt; io::Result&lt;Size&gt;</code></td><td>現在のターミナルの大きさを返します。ターミナルで実行していない場合は失敗します</td></tr>
+<tr><td><code>FrameResizePlugin</code></td><td>ターミナルの大きさが変わったときに、<code>OutputFrame</code>の大きさを合わせます</td></tr>
+</tbody>
+</table>
+</div>
+<p>起動時の大きさには<code>terminal_size</code>を、その後の変化には<code>FrameResizePlugin</code>を使います。</p>
+<pre><code class="language-rust noplayground no_run">use clione::{prelude::*, terminal_size};
+
+let mut app = App::new();
+app.add_plugins(DefaultPlugin {
+    output_frame_size: terminal_size().unwrap_or(Size::new(80, 24)),
+})
+.add_plugins(FrameResizePlugin::default());</code></pre>
+<p><code>FrameResizePlugin</code>は、<code>DefaultPlugin</code>または<code>DefaultRenderPlugin</code>より後に追加してください。</p>
+<ul>
+<li><code>max_size: Size</code>フィールドで、フレームの最大の大きさを制限できます。既定では制限しません。</li>
+<li><code>target_rect</code>が<strong>フレーム全体と一致するカメラ</strong>は、大きさも一緒に変わります。それ以外のカメラと、すべてのカメラの<code>center</code>は変わりません。</li>
+<li>大きさは<code>Input</code>ステージで変わるため、同じtickの<code>Update</code>から新しい大きさを参照できます。</li>
+</ul>
+<p>画面の中央を保つ場合や、<code>PixelCanvas</code>を画面全体に広げる場合は、フレームの大きさに合わせて更新します。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_render::Camera, prelude::*};
+
+fn fit_to_frame(ctx: &amp;mut SystemContext) {
+    let size = ctx.resource::&lt;OutputFrame&gt;().unwrap().frame.size();
+
+    let mut cameras = ctx.query_mut::&lt;&amp;mut Camera&gt;();
+    for (_, camera) in cameras.iter_mut() {
+        camera.center = Vec2::new(f32::from(size.width / 2), f32::from(size.height / 2));
+    }
+
+    let pixels = Size::new(size.width, size.height * 2);
+    let mut canvases = ctx.query_mut::&lt;&amp;mut PixelCanvas&gt;();
+    for (_, canvas) in canvases.iter_mut() {
+        if canvas.pixel_size() != pixels {
+            canvas.resize(pixels); // 内容は消えます
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(4, 4) })
+</span><span class="boring">    .add_plugins(InputPlugin)
+</span><span class="boring">    .add_plugins(FrameResizePlugin::default())
+</span><span class="boring">    .add_systems(ScheduleStage::Update, fit_to_frame);
+</span><span class="boring">let camera = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(camera, Camera { target_rect: Rect::new(Vec2i::new(0, 0), Size::new(4, 4)), ..Default::default() });
+</span><span class="boring">let canvas = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(canvas, PixelCanvas::new(Size::new(4, 8)));
+</span><span class="boring">app.world_mut().send_message(InputEvent::Resize(Size::new(9, 7)));
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().resource::&lt;OutputFrame&gt;().unwrap().frame.size(), Size::new(9, 7));
+</span><span class="boring">assert_eq!(app.world().get::&lt;Camera&gt;(camera).unwrap().target_rect.size, Size::new(9, 7));
+</span><span class="boring">assert_eq!(app.world().get::&lt;Camera&gt;(camera).unwrap().center, Vec2::new(4.0, 3.0));
+</span><span class="boring">assert_eq!(app.world().get::&lt;PixelCanvas&gt;(canvas).unwrap().pixel_size(), Size::new(9, 14));</span></code></pre>
+<h2 id="terminaloutput"><a class="header" href="#terminaloutput">TerminalOutput</a></h2>
+<p>出力用のスレッドを管理するリソースです。<code>TerminalRenderPlugin</code>が登録し、毎tick <code>OutputFrame</code>を渡します。通常は直接操作する必要はありません。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>submit(&amp;frame)</code></td><td>フレームを渡します。まだ書き込まれていないフレームは置き換えられます。書き込みは待ちません</td></tr>
+<tr><td><code>invalidate()</code></td><td>次のフレームで画面を消去し、全体を描き直します。ほかのプログラムが画面に書き込んだときに使います</td></tr>
+<tr><td><code>set_terminal_size(size)</code></td><td>出力する範囲を設定します。次のフレームで全体を描き直します</td></tr>
+<tr><td><code>flush()</code></td><td>最後に渡したフレームが書き込まれるまで待ちます。描画速度の測定用です</td></tr>
+<tr><td><code>is_stopped() -&gt; bool</code></td><td>エラーまたは<code>close</code>でスレッドが終了したかどうか</td></tr>
+<tr><td><code>take_error() -&gt; Option&lt;io::Error&gt;</code></td><td>スレッドを止めたエラーを取り出します</td></tr>
+<tr><td><code>close(&amp;mut self)</code></td><td>スレッドを止め、ターミナルを復元します。その後に渡したフレームは無視されます</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="terminalrenderer"><a class="header" href="#terminalrenderer">TerminalRenderer</a></h2>
-<p><code>TerminalRenderer&lt;W: Write&gt;</code>は、フレームをターミナル用の出力に変換します。<code>TerminalRenderPlugin</code>は、<code>TerminalRenderer&lt;Stdout&gt;</code>をリソースとして登録します。</p>
+<p><code>TerminalRenderer&lt;W: Write&gt;</code>は、フレームをターミナル用の出力に変換します。<code>TerminalRenderPlugin</code>では出力用のスレッドが所有するため、リソースとしては取得できません。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -215,7 +299,9 @@
 <tbody>
 <tr><td><code>new(writer)</code></td><td>出力先を指定して作ります</td></tr>
 <tr><td><code>render(&amp;frame) -&gt; io::Result&lt;()&gt;</code></td><td>フレームを表示します</td></tr>
-<tr><td><code>invalidate()</code></td><td>表示内容の記録を消し、次回に全体を描き直します</td></tr>
+<tr><td><code>invalidate()</code></td><td>表示内容の記録を消し、次回に画面を消去して全体を描き直します</td></tr>
+<tr><td><code>set_visible_size(size)</code></td><td>出力する範囲を<code>Option&lt;Size&gt;</code>で制限します。既定の<code>None</code>では全体を出力します</td></tr>
+<tr><td><code>set_synchronized(enabled)</code></td><td>同期更新を使うかどうか。既定は<code>false</code>です</td></tr>
 <tr><td><code>enter_alternate_screen()</code></td><td>代替画面に切り替えます</td></tr>
 <tr><td><code>hide_cursor()</code></td><td>カーソルを隠します</td></tr>
 <tr><td><code>disable_wrap()</code></td><td>行の折り返しを無効にします</td></tr>
@@ -223,7 +309,7 @@
 </tbody>
 </table>
 </div>
-<p>文字のないセルと制御文字は、空白として表示されます。</p>
+<p>文字のないセルと制御文字は、空白として表示されます。全角文字の扱いは<a href="./frame.html#文字の幅">文字の幅</a>を参照してください。</p>
 <p>任意の<code>Write</code>に出力できるため、単独でも使えます。</p>
 <pre><code class="language-rust noplayground">use clione::prelude::*;
 
@@ -234,38 +320,6 @@ frame.set(Vec2i::new(3, 1), Cell::new('@'));
 renderer.render(&amp;frame).unwrap();
 drop(renderer);
 assert!(String::from_utf8(output).unwrap().contains('@'));</code></pre>
-<h3 id="ターミナルの大きさに合わせる"><a class="header" href="#ターミナルの大きさに合わせる">ターミナルの大きさに合わせる</a></h3>
-<p><code>OutputFrame</code>の大きさは自動では変わりません。ターミナルに合わせるには、<code>InputEvent::Resize</code>を受け取って更新します。</p>
-<pre><code class="language-rust noplayground">use clione::{clione_render::Camera, prelude::*};
-use std::io::Stdout;
-
-fn follow_terminal_size(ctx: &amp;mut SystemContext) {
-    let mut events = ctx.message_reader::&lt;InputEvent&gt;().unwrap();
-    let resized = events.read().filter_map(|event| match event {
-        InputEvent::Resize(size) =&gt; Some(*size),
-        _ =&gt; None,
-    });
-    let Some(size) = resized.last() else {
-        return;
-    };
-
-    *ctx.resource_mut::&lt;OutputFrame&gt;().unwrap() = OutputFrame::new(size);
-    if let Some(renderer) = ctx.resource_mut::&lt;TerminalRenderer&lt;Stdout&gt;&gt;() {
-        // ターミナル側の表示が崩れている可能性があるため、全体を描き直します
-        renderer.invalidate();
-    }
-    let mut cameras = ctx.query_mut::&lt;&amp;mut Camera&gt;();
-    for (_, camera) in cameras.iter_mut() {
-        camera.target_rect.size = size;
-    }
-}
-<span class="boring">let mut app = App::new();
-</span><span class="boring">app.add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(4, 4) }).add_plugins(InputPlugin);
-</span><span class="boring">app.add_systems(ScheduleStage::Update, follow_terminal_size);
-</span><span class="boring">app.world_mut().send_message(InputEvent::Resize(Size::new(9, 7)));
-</span><span class="boring">app.update();
-</span><span class="boring">assert_eq!(app.world().resource::&lt;OutputFrame&gt;().unwrap().frame.size(), Size::new(9, 7));</span></code></pre>
-<p><code>Resize</code>は大きさが変わったときにだけ送られます。起動時の大きさはClioneからは取得できないため、crosstermの<code>terminal::size()</code>などを使ってください。</p>
 <h2 id="terminalinput"><a class="header" href="#terminalinput">TerminalInput</a></h2>
 <p>ターミナル入力の状態を持つリソースです。入力モードを変更するときは、このリソースではなく<a href="./input.html#inputsettings"><code>InputSettings</code></a>を使ってください。プラグインが毎tick、設定の内容で上書きします。</p>
 <div class="table-wrapper">
@@ -278,12 +332,13 @@ fn follow_terminal_size(ctx: &amp;mut SystemContext) {
 <tr><td><code>last_error() -&gt; Option&lt;&amp;io::Error&gt;</code></td><td>最後に起きたエラー</td></tr>
 <tr><td><code>take_error() -&gt; Option&lt;io::Error&gt;</code></td><td>最後に起きたエラーを取り出します</td></tr>
 <tr><td><code>set_mode(mode) -&gt; io::Result&lt;()&gt;</code></td><td>入力モードを切り替えます</td></tr>
+<tr><td><code>set_mouse_capture(enabled) -&gt; io::Result&lt;()&gt;</code></td><td>マウスのイベントを切り替えます。rawモードでだけ有効です</td></tr>
 <tr><td><code>poll_events() -&gt; io::Result&lt;&amp;[InputEvent]&gt;</code></td><td>届いているイベントを読み取ります</td></tr>
 <tr><td><code>shutdown() -&gt; io::Result&lt;()&gt;</code></td><td>通常の入力モードに戻します</td></tr>
 </tbody>
 </table>
 </div>
-<p><code>set_mode</code>、<code>poll_events</code>、<code>shutdown</code>は、プラグインを使わずに<code>TerminalInput::default()</code>を単独で使う場合のためのものです。</p>
+<p><code>set_mode</code>、<code>set_mouse_capture</code>、<code>poll_events</code>、<code>shutdown</code>は、プラグインを使わずに<code>TerminalInput::default()</code>を単独で使う場合のためのものです。</p>
 
                     </main>
 

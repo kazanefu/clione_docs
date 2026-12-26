@@ -1,12 +1,13 @@
 # 時間
 
-Clioneには3種類の時計があり、いずれも`App::new`がリソースとして登録します。時間は`std::time::Duration`で表します。
+Clioneには3種類の時計と、tickの速さを制限する設定があり、いずれも`App::new`がリソースとして登録します。時間は`std::time::Duration`で表します。
 
 | リソース | 用途 |
 |---|---|
 | `Time` | 実時間。UIやアニメーションなど、一時停止の影響を受けたくない処理 |
 | `VirtualTime` | ゲーム内の時間。一時停止やスローモーションに対応したい処理 |
 | `FixedTime` | `FixedUpdate`の時間間隔 |
+| `FrameRateLimit` | `App::run`が1秒間に実行するtickの上限 |
 
 ## Time
 
@@ -73,6 +74,7 @@ fn toggle_pause(ctx: &mut SystemContext) {
 | `new(step)` | 間隔を指定して作ります。**ゼロを渡さないでください**。tickが終わらなくなります |
 | `step()` | 設定されている間隔 |
 | `set_step(step)` | 間隔を変更します。ゼロは1ナノ秒になります |
+| `set_max_steps(max_steps)` | 1 tickに実行する回数の上限を`Option<u32>`で設定します。既定は`None`(上限なし)で、`Some(0)`は`Some(1)`と同じです |
 | `delta()` | `FixedUpdate`の1回分の時間 |
 
 ```rust,noplayground
@@ -94,5 +96,60 @@ assert_eq!(app.world().resource::<u32>(), Some(&2)); // 残りの10ミリ秒は�
 
 注意点は次のとおりです。
 
-- 1 tickの実行回数に**上限はありません**。`FixedUpdate`の処理が間隔より長くかかると、遅れが積み重なっていきます。
+- 既定では、1 tickの実行回数に**上限はありません**。`FixedUpdate`の処理が間隔より長くかかると遅れが積み重なり、ゲームが止まったようになります。処理が重い場合は[上限を設定](#実行回数の上限)してください。
 - 1 tickに0回のことも、複数回のこともあります。`just_pressed`のような1 tickだけの入力を`FixedUpdate`で直接読むと、見落としたり二重に処理したりします。`Update`で読み取り、リソースなどに保存してから使ってください。
+
+### 実行回数の上限
+
+`set_max_steps`で上限を設定すると、上限を超えた分の時間は**捨てられます**。処理が追いつかないときは、ゲームが止まる代わりにシミュレーションが遅くなります。
+
+```rust,noplayground
+use clione::prelude::*;
+use std::time::Duration;
+
+let mut fixed_time = FixedTime::new(Duration::from_millis(10));
+fixed_time.set_max_steps(Some(3));
+
+let mut app = App::new();
+app.insert_resource(fixed_time).insert_resource(0_u32);
+app.add_systems(ScheduleStage::FixedUpdate, |ctx: &mut SystemContext| {
+    *ctx.resource_mut::<u32>().unwrap() += 1;
+});
+
+app.update_with_delta(Duration::from_secs(5));
+assert_eq!(app.world().resource::<u32>(), Some(&3));
+app.update_with_delta(Duration::ZERO);
+assert_eq!(app.world().resource::<u32>(), Some(&3)); // 残りは繰り越されません
+```
+
+## FrameRateLimit
+
+`App::run`が1秒間に実行するtickの数を制限します。
+
+| 項目 | 説明 |
+|---|---|
+| `min_interval: Duration` | tickの開始から次のtickの開始までの最短時間(公開フィールド)。ゼロなら制限なし |
+| `fps(ticks_per_second: f64)` | 1秒あたりの回数から作ります。有限の正の値でない場合や、小さすぎて表せない場合は**パニック**します |
+| `UNLIMITED` | 制限なし |
+
+- 既定値は制限なしです。`DefaultPlugin`は60 FPSを設定します。
+- 残り時間はtickの最後に待ちます。間に合わなかったtickの遅れを、後で取り戻すことはありません。
+- 実行中に変更すると、そのtickの待ち時間から反映されます。
+- `update`と`update_with_delta`には影響しません。
+
+```rust,noplayground
+# use clione::prelude::*;
+fn toggle_power_saving(ctx: &mut SystemContext) {
+    if ctx.resource::<KeyboardInput>().unwrap().just_pressed(Key::Code(KeyCode::F2)) {
+        let limit = ctx.resource_mut::<FrameRateLimit>().unwrap();
+        *limit = if *limit == FrameRateLimit::fps(60.0) {
+            FrameRateLimit::fps(20.0)
+        } else {
+            FrameRateLimit::fps(60.0)
+        };
+    }
+}
+# let mut app = App::new();
+# app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, toggle_power_saving);
+# app.update();
+```

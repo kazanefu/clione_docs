@@ -39,13 +39,15 @@ assert_eq!(app.world().resource::<Score>().unwrap().0, 1);
 | [`Time`](./time.md#time) | `App::new` | 実時間 |
 | [`VirtualTime`](./time.md#virtualtime) | `App::new` | 速度変更や一時停止ができる時間 |
 | [`FixedTime`](./time.md#fixedtime) | `App::new` | `FixedUpdate`の時間間隔 |
+| [`FrameRateLimit`](./time.md#frameratelimit) | `App::new` | tickの速さの上限。`DefaultPlugin`が60 FPSにします |
 | [`OutputFrame`](./frame.md#outputframe) | `DefaultRenderPlugin` | 描画結果 |
 | `Assets<&'static str, ImageSource>` | `DefaultRenderPlugin` | 画像アセット |
 | [`KeyboardInput`](./input.md#keyboardinput) | `InputPlugin` | キーの状態 |
+| [`MouseInput`](./input.md#mouseinput) | `InputPlugin` | マウスの状態 |
 | [`TextInput`](./input.md#textinput) | `InputPlugin` | 入力されたテキスト |
 | [`InputSettings`](./input.md#inputsettings) | `InputPlugin` | 入力の設定 |
 | [`TerminalInput`](./terminal.md#terminalinput) | `TerminalInputPlugin` | ターミナル入力の状態とエラー |
-| [`TerminalRenderer<Stdout>`](./terminal.md#terminalrenderer) | `TerminalRenderPlugin` | ターミナルへの出力 |
+| [`TerminalOutput`](./terminal.md#terminaloutput) | `TerminalRenderPlugin` | ターミナルへの出力 |
 | [`CollisionState`](./collision.md#collisionstate) | `CollisionPlugin` | 現在の衝突の一覧 |
 | [`SpatialHashConfig`](./collision.md#spatialhashconfig) | `CollisionPlugin` | 衝突判定の格子の大きさ |
 | [`ParallelCollisionConfig`](./collision.md#並列化) | `CollisionPlugin` | 衝突判定の並列化の設定 |

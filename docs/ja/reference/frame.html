@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -226,7 +226,7 @@
 <tr><th>フィールド</th><th>型</th><th>説明</th></tr>
 </thead>
 <tbody>
-<tr><td><code>glyph</code></td><td><code>Option&lt;char&gt;</code></td><td>文字。<code>None</code>なら下の文字が見えます</td></tr>
+<tr><td><code>glyph</code></td><td><code>Option&lt;char&gt;</code></td><td>文字。<code>None</code>なら下の文字が見えます。全角文字は<a href="#文字の幅">右隣のセルも使います</a></td></tr>
 <tr><td><code>foreground</code></td><td><code>Color</code></td><td>文字色</td></tr>
 <tr><td><code>background</code></td><td><code>Color</code></td><td>背景色</td></tr>
 </tbody>
@@ -265,6 +265,36 @@ assert_eq!(cell.glyph, Some('@'));</code></pre>
 <blockquote>
 <p><code>Cell::new</code>の背景色は<code>Color::Default</code>で、下に描かれた背景色を隠します。下の背景を残したい場合は、背景色を<code>Color::Transparent</code>にしてください。</p>
 </blockquote>
+<h3 id="文字の幅"><a class="header" href="#文字の幅">文字の幅</a></h3>
+<p>ひらがな、漢字などの全角文字と多くの絵文字は、ターミナルで2列を占めます。Clioneでは、これらを<strong>2つのセル</strong>で表します。左のセルに文字を、右のセルに<code>Cell::WIDE_TAIL</code>を入れてください。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Cell::WIDE_TAIL</code></td><td>全角文字の右半分を表す文字(<code>'\0'</code>)。下のレイヤーの文字を隠します</td></tr>
+<tr><td><code>char_width(character) -&gt; u16</code></td><td>文字が占める列数。<code>1</code>または<code>2</code></td></tr>
+<tr><td><code>text_width(text) -&gt; usize</code></td><td>1行のテキストが占める列数</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>char_width</code>と<code>text_width</code>は<code>prelude</code>に含まれないため、<code>clione</code>からインポートします。</p>
+<pre><code class="language-rust noplayground">use clione::{char_width, prelude::*, text_width};
+
+assert_eq!(char_width('a'), 1);
+assert_eq!(char_width('水'), 2);
+assert_eq!(text_width("水 25%"), 6);
+
+let cells = [Cell::new('水'), Cell::new(Cell::WIDE_TAIL)];
+<span class="boring">let _ = cells;</span></code></pre>
+<ul>
+<li><code>TextSprite</code>と<code>Image::from_raw_text</code>は、<code>WIDE_TAIL</code>を自動で入れます。自分で入れる必要があるのは、<code>CellsSprite</code>や<code>OutputFrame</code>にセルを直接書く場合だけです。</li>
+<li>右のセルが文字なし(<code>None</code>)でも表示されます。ただし、そこに下のレイヤーの文字があると、次の項目のとおり空白になります。</li>
+<li>右のセルに別の文字がある場合や、右のセルが画面の外にある場合、全角文字は<strong>空白</strong>で表示されます。</li>
+<li>左に全角文字がない<code>WIDE_TAIL</code>は、空白で表示されます。</li>
+<li>結合文字や、複数の文字を組み合わせた絵文字には対応していません。<code>…</code>や<code>■</code>のようにターミナルの設定で幅が変わる文字は、1列として扱います。</li>
+</ul>
 <h2 id="layer"><a class="header" href="#layer">Layer</a></h2>
 <p><code>Layer(pub i16)</code>は、カメラが描画対象を選ぶためのラベルです。<strong>描画の前後関係は決めません</strong>。前後関係については<a href="./render.html#描画順">描画順</a>を参照してください。</p>
 <h2 id="frame"><a class="header" href="#frame">Frame</a></h2>
@@ -310,6 +340,7 @@ assert_eq!(cell.glyph, Some('@'));</code></pre>
 <tr><td><code>new(size)</code></td><td>透明なフレームを作ります</td></tr>
 <tr><td><code>set(point, cell, camera_order, object_priority) -&gt; bool</code></td><td>優先度を考慮してセルを描きます。範囲外なら<code>false</code></td></tr>
 <tr><td><code>clear()</code></td><td>全体を透明にし、優先度の記録を消します</td></tr>
+<tr><td><code>resize(size)</code></td><td>大きさを変え、全体を透明にします</td></tr>
 <tr><td><code>refresh_rendered_order()</code></td><td>優先度の記録だけを消します</td></tr>
 </tbody>
 </table>
@@ -339,7 +370,7 @@ app.update();
 let frame = &amp;app.world().resource::&lt;OutputFrame&gt;().unwrap().frame;
 assert_eq!(frame.get(Vec2i::new(9, 0)).unwrap().glyph, Some('-'));</code></pre>
 <h2 id="terminalsize"><a class="header" href="#terminalsize">TerminalSize</a></h2>
-<p><code>TerminalSize(pub Size)</code>は、ターミナルの大きさを表す型です。0.2.0では、この型の値をリソースとして登録するプラグインはありません。大きさの変化は<a href="./input.html#inputevent"><code>InputEvent::Resize</code></a>で受け取れます。</p>
+<p><code>TerminalSize(pub Size)</code>は、ターミナルの大きさを表す型です。0.3.0でも、この型の値をリソースとして登録するプラグインはありません。現在の大きさは<a href="./terminal.html#ターミナルの大きさに合わせる"><code>terminal_size</code></a>で、大きさの変化は<a href="./input.html#inputevent"><code>InputEvent::Resize</code></a>で取得できます。</p>
 
                     </main>
 

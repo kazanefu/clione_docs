@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+            window.path_to_searchindex_js = "../searchindex-43af1a98.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d772ee6.js"></script>
+        <script src="../toc-f8d28be6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -175,7 +175,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="入力"><a class="header" href="#入力">入力</a></h1>
-<p><code>TerminalInputPlugin</code>がターミナルから読み取った入力を<code>InputEvent</code>として送り、<code>InputPlugin</code>がそれを<code>KeyboardInput</code>と<code>TextInput</code>に反映します。どちらも<code>DefaultPlugin</code>に含まれます。</p>
+<p><code>TerminalInputPlugin</code>がターミナルから読み取った入力を<code>InputEvent</code>として送り、<code>InputPlugin</code>がそれを<code>KeyboardInput</code>、<code>MouseInput</code>、<code>TextInput</code>に反映します。2つのプラグインは、どちらも<code>DefaultPlugin</code>に含まれます。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -183,8 +183,9 @@
 </thead>
 <tbody>
 <tr><td><code>KeyboardInput</code></td><td>移動や決定などの操作</td></tr>
+<tr><td><code>MouseInput</code></td><td>マウスの位置、ボタン、ホイール。<a href="#マウスを有効にする">有効化</a>が必要です</td></tr>
 <tr><td><code>TextInput</code></td><td>名前の入力など、文字列の入力</td></tr>
-<tr><td><code>InputEvent</code>メッセージ</td><td>修飾キーの判定、リサイズ、入力の順序が必要な処理</td></tr>
+<tr><td><code>InputEvent</code>メッセージ</td><td>修飾キーの判定、リサイズ、フォーカス、入力の順序が必要な処理</td></tr>
 </tbody>
 </table>
 </div>
@@ -217,7 +218,7 @@ fn move_player(ctx: &amp;mut SystemContext) {
 <tr><th>メソッド</th><th>説明</th></tr>
 </thead>
 <tbody>
-<tr><td><code>just_pressed(key) -&gt; bool</code></td><td>このtickに押されたかどうか。長押しによるキーリピートも含みます</td></tr>
+<tr><td><code>just_pressed(key) -&gt; bool</code></td><td>このtickに押されたかどうか。既定では、長押しによるキーリピートも含みます</td></tr>
 <tr><td><code>pressed(key) -&gt; bool</code></td><td>押されているかどうか。押されたtickも含みます</td></tr>
 <tr><td><code>just_released(key) -&gt; bool</code></td><td>このtickに離されたかどうか</td></tr>
 <tr><td><code>get(key) -&gt; InputState</code></td><td>キーの状態</td></tr>
@@ -226,17 +227,119 @@ fn move_player(ctx: &amp;mut SystemContext) {
 </table>
 </div>
 <p><code>key</code>には<code>Key</code>または<code>KeyCode</code>を渡せます(<code>KeyIdentifier</code>トレイト)。</p>
-<p><code>InputState</code>は<code>JustPressed</code>、<code>Pressed</code>、<code>JustReleased</code>、<code>Released</code>のいずれかです。</p>
+<p><code>InputState</code>は<code>JustPressed</code>、<code>Pressed</code>、<code>JustReleased</code>、<code>Released</code>のいずれかです。このtickの変化を優先し、<code>JustPressed</code>、<code>JustReleased</code>、<code>Pressed</code>、<code>Released</code>の順に判定します。</p>
+<h3 id="ゲーム向けの操作"><a class="header" href="#ゲーム向けの操作">ゲーム向けの操作</a></h3>
+<p>既定では、キーリピートのたびに<code>just_pressed</code>が<code>true</code>になり、<code>Key::Char('a')</code>と<code>Key::Char('A')</code>は別のキーになります。ゲームの操作では、<a href="#inputsettings"><code>InputSettings::game()</code></a>を登録すると、どちらも無視できます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let mut app = App::new();
+app.add_plugins(InputPlugin); // DefaultPluginを使う場合は、その後に登録します
+app.insert_resource(InputSettings::game());
+
+fn jump(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    if input.just_pressed(Key::Char('w')) {
+        // 1回押すごとに1回だけ。ShiftやCaps Lockの影響も受けません
+    }
+}
+<span class="boring">app.add_systems(ScheduleStage::Update, jump);
+</span><span class="boring">app.update();</span></code></pre>
 <h3 id="キーを離したことの検出"><a class="header" href="#キーを離したことの検出">キーを離したことの検出</a></h3>
 <p>キーを離したことを通知しないターミナルがあります。その場合、一度押したキーの<code>pressed</code>は**<code>true</code>のまま**になります。</p>
 <ul>
 <li>Windowsでは常に通知されます。</li>
 <li>それ以外では、Kittyキーボードプロトコルに対応したターミナルで通知されます。</li>
-<li>判定の結果は<a href="#inputsettings"><code>TerminalCapabilities::key_release</code></a>で確認できますが、実際より楽観的な値になることがあります。</li>
+<li>対応しているかどうかは<a href="#inputsettings"><code>TerminalCapabilities::key_release</code></a>で確認できます。Windows以外では、**最初にキーが離されるまで<code>Unknown</code>**です。</li>
 </ul>
-<p>すべての環境で動かしたいゲームでは、<code>just_pressed</code>を使ってください。ターミナルがキーリピートを送るため、長押しにも反応します。</p>
+<p>すべての環境で動かしたいゲームでは、<code>just_pressed</code>を使ってください。通知のないターミナルではキーリピートが無視されないため、長押しにも反応します。</p>
+<h3 id="フォーカスを失った場合"><a class="header" href="#フォーカスを失った場合">フォーカスを失った場合</a></h3>
+<p>ターミナルがキーボードのフォーカスを失うと、押されていたキーとマウスのボタンはすべて離されたものとして扱われ、そのtickに<code>just_released</code>が<code>true</code>になります。フォーカスを通知しないターミナルでは行われません。</p>
 <h3 id="1-tickの間に押して離した場合"><a class="header" href="#1-tickの間に押して離した場合">1 tickの間に押して離した場合</a></h3>
-<p>同じtickの中でキーが押されて離されると、<code>just_released</code>だけが<code>true</code>になり、**<code>just_pressed</code>は<code>false</code>**になります。tickの間隔が長いゲームで入力の取りこぼしが問題になる場合は、<code>InputEvent</code>を直接読み取ってください。</p>
+<p>同じtickの中でキーが押されて離されると、<code>just_pressed</code>と<code>just_released</code>の**両方が<code>true</code>**になり、<code>pressed</code>は<code>false</code>になります。<code>get</code>は<code>JustPressed</code>を返します。</p>
+<h2 id="mouseinput"><a class="header" href="#mouseinput">MouseInput</a></h2>
+<p>マウスの状態を持つリソースです。</p>
+<h3 id="マウスを有効にする"><a class="header" href="#マウスを有効にする">マウスを有効にする</a></h3>
+<p>マウスは既定で無効です。有効にすると、ターミナルの文字をマウスで選択できなくなるためです。<a href="#inputsettings"><code>InputSettings</code></a>の<code>mouse_capture</code>を<code>true</code>にすると、次の<code>PreInput</code>から有効になります。<code>InputSettings::game()</code>でも有効になります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+fn enable_mouse(ctx: &amp;mut SystemContext) {
+    ctx.resource_mut::&lt;InputSettings&gt;().unwrap().mouse_capture = true;
+}
+
+fn shoot(ctx: &amp;mut SystemContext) {
+    let mouse = ctx.resource::&lt;MouseInput&gt;().unwrap();
+    if mouse.just_pressed(MouseButton::Left)
+        &amp;&amp; let Some(cell) = mouse.position()
+    {
+        // cellに向けて発射する
+<span class="boring">      let _ = cell;
+</span>    }
+}
+
+let mut app = App::new();
+app.add_plugins(InputPlugin)
+    .add_systems(ScheduleStage::Startup, enable_mouse)
+    .add_systems(ScheduleStage::Update, shoot);
+<span class="boring">app.update();</span></code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>position() -&gt; Option&lt;Vec2i&gt;</code></td><td>ポインターの下にあるセル。左上が<code>(0, 0)</code>です。最初のイベントが届くまでは<code>None</code></td></tr>
+<tr><td><code>just_moved() -&gt; bool</code></td><td>このtickに別のセルへ移動したかどうか</td></tr>
+<tr><td><code>scroll() -&gt; Vec2i</code></td><td>このtickのホイールの回転量。右と<strong>下</strong>が正です</td></tr>
+<tr><td><code>pressed(button) -&gt; bool</code></td><td>ボタンが押されているかどうか</td></tr>
+<tr><td><code>just_pressed(button) -&gt; bool</code></td><td>このtickに押されたかどうか</td></tr>
+<tr><td><code>just_released(button) -&gt; bool</code></td><td>このtickに離されたかどうか</td></tr>
+<tr><td><code>get(button) -&gt; InputState</code></td><td>ボタンの状態。判定の順序は<code>KeyboardInput</code>と同じです</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>button</code>は<code>MouseButton::Left</code>、<code>Right</code>、<code>Middle</code>のいずれかです。</p>
+<ul>
+<li>押したボタンは、同じtickに離しても<code>just_pressed</code>が<code>true</code>になります。</li>
+<li><code>mouse_capture</code>を<code>false</code>にすると、押されていたボタンは離された扱いになります。<code>position</code>は最後の値のままです。</li>
+</ul>
+<h3 id="ワールドの位置に変換する"><a class="header" href="#ワールドの位置に変換する">ワールドの位置に変換する</a></h3>
+<p><code>position</code>は、<code>OutputFrame</code>の中の位置と一致します。ワールドの位置に変換するには、<code>Camera::frame_to_world(camera_position, cell)</code>を使います。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_render::Camera, prelude::*};
+
+struct Cursor;
+
+fn move_cursor(ctx: &amp;mut SystemContext) {
+    let Some(cell) = ctx.resource::&lt;MouseInput&gt;().unwrap().position() else {
+        return;
+    };
+    let cameras = ctx.query::&lt;(&amp;Camera, &amp;GlobalTransform)&gt;();
+    // 画面を分割している場合は、マウスが乗っているカメラを選びます
+    let target = cameras
+        .iter()
+        .find(|(_, (camera, _))| camera.target_rect.contains(cell))
+        .map(|(_, (camera, transform))| camera.frame_to_world(transform.translation(), cell));
+
+    if let Some(target) = target {
+        let mut cursors = ctx.query_mut::&lt;(&amp;mut Transform, With&lt;Cursor&gt;)&gt;();
+        for (_, (transform, _)) in cursors.iter_mut() {
+            transform.translation = target;
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(clione::clione_core::CorePlugins).add_plugins(InputPlugin);
+</span><span class="boring">app.add_systems(ScheduleStage::Update, move_cursor);
+</span><span class="boring">let world = app.world_mut();
+</span><span class="boring">let camera = world.spawn();
+</span><span class="boring">world.insert(camera, Camera { target_rect: Rect::new(Vec2i::new(10, 0), Size::new(40, 20)), ..Default::default() });
+</span><span class="boring">world.insert(camera, Transform::from_translation(Vec2::new(100.0, 50.0)));
+</span><span class="boring">let cursor = world.spawn();
+</span><span class="boring">world.insert(cursor, Cursor);
+</span><span class="boring">world.insert(cursor, Transform::default());
+</span><span class="boring">world.send_message(InputEvent::Mouse(MouseEvent { position: Vec2i::new(12, 3), kind: MouseEventKind::Moved, modifiers: KeyboardModifiers::default() }));
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().get::&lt;Transform&gt;(cursor).unwrap().translation, Vec2::new(102.0, 53.0));</span></code></pre>
+<p>返されるのは、セルの左上の位置です。1セルに2ピクセルを描く<a href="./render.html#pixelcanvas"><code>PixelCanvas</code></a>では、キャンバスが画面の左上にあるとき、セル<code>(x, y)</code>の上側のピクセルは<code>(x, y * 2)</code>です。マウスの位置の細かさはセル単位なので、上下どちらのピクセルを指しているかはわかりません。</p>
 <h2 id="textinput"><a class="header" href="#textinput">TextInput</a></h2>
 <p>キーボードの配列や貼り付けを反映したテキストです。</p>
 <div class="table-wrapper">
@@ -286,7 +389,7 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 </tbody>
 </table>
 </div>
-<p><code>Key::Char('a')</code>と<code>Key::Char('A')</code>は<strong>別のキー</strong>です。Caps LockやShiftに左右されないようにするには、両方を調べます。</p>
+<p><code>Key::Char('a')</code>と<code>Key::Char('A')</code>は<strong>別のキー</strong>です。Caps LockやShiftに左右されないようにするには、<a href="#inputsettings"><code>InputSettings::ignore_letter_case</code></a>を<code>true</code>にします。</p>
 <h2 id="keycode"><a class="header" href="#keycode">KeyCode</a></h2>
 <p>キーの物理的な位置を、USキーボードの名前で表します。</p>
 <p><strong>ターミナルからの入力では、文字キーの<code>KeyCode</code>は得られません</strong>。<code>KeyCode::KeyA</code>や<code>KeyCode::Space</code>を調べても常に<code>false</code>になるので、<code>Key::Char</code>を使ってください。ターミナル入力で得られる<code>KeyCode</code>は、次のものだけです。</p>
@@ -328,11 +431,15 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <tbody>
 <tr><td><code>Keyboard(KeyboardEvent)</code></td><td>キーが押された、または離された</td></tr>
 <tr><td><code>Text(String)</code></td><td>テキストが入力された、または貼り付けられた</td></tr>
+<tr><td><code>Mouse(MouseEvent)</code></td><td>マウスが操作された</td></tr>
 <tr><td><code>Resize(Size)</code></td><td>ターミナルの大きさが変わった</td></tr>
+<tr><td><code>FocusGained</code></td><td>ターミナルがキーボードのフォーカスを得た</td></tr>
+<tr><td><code>FocusLost</code></td><td>ターミナルがキーボードのフォーカスを失った</td></tr>
 <tr><td><code>Quit</code></td><td>終了が要求された</td></tr>
 </tbody>
 </table>
 </div>
+<p>今後バリアントが増える可能性があるため(<code>#[non_exhaustive]</code>)、<code>match</code>には<code>_ =&gt; {}</code>のような分岐が必要です。</p>
 <p>文字を入力すると、<code>Keyboard</code>と<code>Text</code>の両方が送られます。CtrlまたはAltを押している間は、<code>Text</code>は送られません。Ctrl+Cでは<code>Keyboard</code>と<code>Quit</code>が送られます。</p>
 <h3 id="keyboardevent"><a class="header" href="#keyboardevent">KeyboardEvent</a></h3>
 <div class="table-wrapper">
@@ -345,6 +452,32 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <tr><td><code>key_code</code></td><td><code>Option&lt;KeyCode&gt;</code></td><td>キーの位置。得られなければ<code>None</code></td></tr>
 <tr><td><code>modifiers</code></td><td><code>KeyboardModifiers</code></td><td>修飾キー</td></tr>
 <tr><td><code>state</code></td><td><code>ButtonState</code></td><td><code>Pressed</code>または<code>Released</code>。キーリピートは<code>Pressed</code>です</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="mouseevent"><a class="header" href="#mouseevent">MouseEvent</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>position</code></td><td><code>Vec2i</code></td><td>ポインターの下にあるセル</td></tr>
+<tr><td><code>kind</code></td><td><code>MouseEventKind</code></td><td>操作の種類</td></tr>
+<tr><td><code>modifiers</code></td><td><code>KeyboardModifiers</code></td><td>押されている修飾キー</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>MouseEventKind</code></th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Pressed(MouseButton)</code></td><td>ボタンが押された</td></tr>
+<tr><td><code>Released(MouseButton)</code></td><td>ボタンが離された</td></tr>
+<tr><td><code>Moved</code></td><td>ポインターが移動した。ドラッグも含みます</td></tr>
+<tr><td><code>Scrolled(Vec2i)</code></td><td>ホイールが回された。右と下が正です</td></tr>
 </tbody>
 </table>
 </div>
@@ -393,10 +526,21 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 <tbody>
 <tr><td><code>mode: InputMode</code></td><td>入力モード</td></tr>
 <tr><td><code>capabilities: TerminalCapabilities</code></td><td>検出されたターミナルの機能</td></tr>
+<tr><td><code>mouse_capture: bool</code></td><td>マウスのイベントを受け取るかどうか。次の<code>PreInput</code>で反映されます</td></tr>
+<tr><td><code>ignore_key_repeat: bool</code></td><td>キーリピートを<code>just_pressed</code>に含めないかどうか</td></tr>
+<tr><td><code>ignore_letter_case: bool</code></td><td>大文字と小文字を同じキーとして扱うかどうか</td></tr>
 <tr><td><code>set_mode(mode)</code></td><td>入力モードを変更します。次の<code>PreInput</code>で反映されます</td></tr>
+<tr><td><code>game()</code></td><td>上の3つの<code>bool</code>をすべて<code>true</code>にした設定を作ります</td></tr>
 </tbody>
 </table>
 </div>
+<p>3つの<code>bool</code>は、既定ではすべて<code>false</code>です。</p>
+<ul>
+<li><code>ignore_key_repeat</code>は、<code>capabilities.key_release</code>が<code>Supported</code>の間だけ効果があります。それ以外では、キーリピートと新しい入力を区別できないためです。</li>
+<li><code>ignore_letter_case</code>は、<code>KeyboardInput</code>に渡す<code>Key</code>にも適用されます。<code>Key::Char('W')</code>と<code>Key::Char('w')</code>のどちらで調べても同じ結果になります。</li>
+<li>どちらも<code>KeyboardInput</code>にだけ影響し、<code>InputEvent</code>や<code>TextInput</code>は変わりません。</li>
+<li><code>capabilities</code>は<code>Startup</code>で設定されます。設定全体を<code>InputSettings::game()</code>で置き換えるのは、<strong>ゲームを開始する前</strong>にしてください。実行中に変更するときは、<code>resource_mut</code>で個別のフィールドを書き換えます。</li>
+</ul>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -419,9 +563,10 @@ fn edit_name(ctx: &amp;mut SystemContext) {
 </tbody>
 </table>
 </div>
-<p>どちらの型も<code>KeyCodeSupport</code>で、<code>Supported</code>、<code>Unsupported</code>、<code>Unknown</code>のいずれかです。<code>Startup</code>で設定されます。ターミナルは要求に応答しないため、<code>Supported</code>でも実際には対応していないことがあります。</p>
+<p>どちらの型も<code>KeyCodeSupport</code>で、<code>Supported</code>、<code>Unsupported</code>、<code>Unknown</code>のいずれかです。<code>key_code</code>は、ターミナルが要求に応答しないため、<code>Supported</code>でも実際には対応していないことがあります。<code>key_release</code>は、Windowsでは最初から、それ以外では最初にキーが離されたときに<code>Supported</code>になります。</p>
 <h2 id="入力を自分で送る"><a class="header" href="#入力を自分で送る">入力を自分で送る</a></h2>
 <p><code>InputEvent</code>を送れば、ターミナル以外の入力元やテストからも操作できます。例は<a href="./app.html#テスト">テスト</a>を参照してください。</p>
+<p><code>mouse_capture</code>が<code>false</code>の間は、マウスのボタンがtickごとに離された扱いになります。<code>InputEvent::Mouse</code>を送ってボタンの長押しを試す場合は、<code>true</code>にしてください。</p>
 
                     </main>
 
