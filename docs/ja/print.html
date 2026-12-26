@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6a74b50c.js";
+            window.path_to_searchindex_js = "searchindex-68d5d129.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-2d61de66.js"></script>
+        <script src="toc-6d772ee6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -820,7 +820,3422 @@ impl Plugin for MovementPlugin {
 <p>これで、<code>cargo run</code>で実行すると、ターミナルに“Kazane“と“Fu“の文字列が描画され、座標に応じて移動するようになります。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="入力"><a class="header" href="#入力">入力</a></h1>
-<p><code>DefaultPlugin</code>は入力機能を含むため、<code>DefaultPlugin</code>を使用する場合は、入力機能を使用することができます。</p>
+<p><code>DefaultPlugin</code>は入力機能を含むため、<code>DefaultPlugin</code>を使用する場合は、入力機能を使用することができます。ここではEnterキーが押されたときに動き出して、もう一度Enterキーが押されたときに停止するようにしてみます。</p>
+<p>動いているかどうかの状態を保持するリソースを定義,登録します。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[derive(PartialEq, Eq)]
+enum MoveState {
+    Moving,
+    Stopping,
+}
+<span class="boring">}</span></code></pre>
+<p>Enterキーが押されたときにMoveStateを切り替える<code>switch_move_state</code>システムを作り、Updateに登録します</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn switch_move_state(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    if !input.just_pressed(Key::Enter) {
+        return;
+    }
+    let state = ctx.resource_mut::&lt;MoveState&gt;().unwrap();
+    match state {
+        MoveState::Moving =&gt; {
+            *state = MoveState::Stopping;
+        }
+        MoveState::Stopping =&gt; {
+            *state = MoveState::Moving;
+        }
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>また、<code>movement</code>システムも<code>MoveState</code>が<code>Stopping</code>だったら動かないようにします。</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn movement(ctx: &amp;mut SystemContext) {
+    // ここを追加
+    let state = ctx.resource::&lt;MoveState&gt;().unwrap();
+    if *state == MoveState::Stopping {
+        return;
+    }
+    
+    let mut query = ctx.query_mut::&lt;(&amp;mut Transform, &amp;mut Position, &amp;Velocity, With&lt;Name&gt;)&gt;();
+    let delta_time = ctx
+        .resource::&lt;Time&gt;()
+        .expect("Time resource is not found")
+        .delta()
+        .as_secs_f32();
+    for (_entity, (transform, position, velocity, _)) in query.iter_mut() {
+        position.x += velocity.x * delta_time;
+        position.y += velocity.y * delta_time;
+        transform.translation.x = position.x;
+        transform.translation.y = position.y;
+    }
+}
+<span class="boring">}</span></code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="リファレンス"><a class="header" href="#リファレンス">リファレンス</a></h1>
+<p>Clione <strong>0.2.0</strong> の公開APIと、その正確な挙動をまとめたリファレンスです。初めてClioneに触れる場合は、先に<a href="#始めよう">始めよう</a>を読むことをおすすめします。</p>
+<h2 id="目次"><a class="header" href="#目次">目次</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ページ</th><th>内容</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#appとプラグイン">Appとプラグイン</a></td><td><code>App</code>、1 tickの流れ、<code>AppExit</code>、<code>Plugin</code>、<code>DefaultPlugin</code></td></tr>
+<tr><td><a href="#システムとスケジュール">システムとスケジュール</a></td><td>システムの種類、<code>ScheduleStage</code>、実行順序、<code>SystemSet</code></td></tr>
+<tr><td><a href="#worldエンティティコンポーネント">World、エンティティ、コンポーネント</a></td><td><code>World</code>、<code>Entity</code>、<code>Commands</code>、変更検知</td></tr>
+<tr><td><a href="#クエリ">クエリ</a></td><td><code>Query</code>、<code>QueryMut</code>、フィルタ</td></tr>
+<tr><td><a href="#systemcontext">SystemContext</a></td><td>システムからのデータアクセスと競合のルール</td></tr>
+<tr><td><a href="#リソースとアセット">リソースとアセット</a></td><td>リソース、組み込みリソース一覧、<code>Assets</code>、<code>Handle</code></td></tr>
+<tr><td><a href="#メッセージ">メッセージ</a></td><td><code>Messages</code>、<code>MessageReader</code>、<code>MessageWriter</code>、<code>OnMessage</code></td></tr>
+<tr><td><a href="#ステート">ステート</a></td><td><code>State</code>、<code>OnEnter</code>、<code>OnExit</code></td></tr>
+<tr><td><a href="#時間">時間</a></td><td><code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code></td></tr>
+<tr><td><a href="#数学">数学</a></td><td><code>Vec2</code>、<code>Vec2i</code>、<code>Mat2</code>、<code>Affine2</code>、スカラー関数</td></tr>
+<tr><td><a href="#transformと階層">Transformと階層</a></td><td><code>Transform</code>、<code>GlobalTransform</code>、<code>Parent</code>、<code>Children</code></td></tr>
+<tr><td><a href="#セルとフレーム">セルとフレーム</a></td><td><code>Size</code>、<code>Rect</code>、<code>Color</code>、<code>Cell</code>、<code>Frame</code>、<code>OutputFrame</code></td></tr>
+<tr><td><a href="#カメラとスプライト">カメラとスプライト</a></td><td><code>Camera</code>、<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>、<code>Image</code></td></tr>
+<tr><td><a href="#入力-1">入力</a></td><td><code>KeyboardInput</code>、<code>TextInput</code>、<code>Key</code>、<code>KeyCode</code></td></tr>
+<tr><td><a href="#ターミナル">ターミナル</a></td><td><code>TerminalRenderer</code>、<code>TerminalInput</code>、終了時の復元</td></tr>
+<tr><td><a href="#衝突判定">衝突判定</a></td><td><code>Collider</code>、<code>CollisionEvent</code>、<code>CollisionFilter</code></td></tr>
+<tr><td><a href="#画像ファイル">画像ファイル</a></td><td><code>.climage</code>、<code>.bclimg</code>の読み書きと形式</td></tr>
+<tr><td><a href="#音声">音声</a></td><td><code>clione_audio</code>クレート</td></tr>
+<tr><td><a href="#aaエディタ">AAエディタ</a></td><td><code>clione-aa-editor</code>コマンド</td></tr>
+<tr><td><a href="#よくある落とし穴">よくある落とし穴</a></td><td>症状から原因を探すための一覧</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="動作要件"><a class="header" href="#動作要件">動作要件</a></h2>
+<ul>
+<li>Rust 1.88以降(edition 2024)</li>
+<li>対応環境はWindows、Linux、macOS、Android(Linux環境)</li>
+<li>Linuxで<code>clione_audio</code>をビルドする場合は、ALSAの開発用ファイル(DebianやUbuntuでは<code>libasound2-dev</code>)</li>
+</ul>
+<pre><code class="language-toml">[dependencies]
+clione = "0.2"
+# 音声を使う場合だけ追加します
+clione_audio = "0.2"
+</code></pre>
+<h2 id="クレート構成"><a class="header" href="#クレート構成">クレート構成</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>クレート</th><th>役割</th><th><code>clione</code>に含まれるか</th></tr>
+</thead>
+<tbody>
+<tr><td><code>clione</code></td><td>エンジン全体をまとめたクレート</td><td>-</td></tr>
+<tr><td><code>clione_core</code></td><td>App、ECS、スケジュール、時間、数学、Transform。外部依存なし</td><td>含まれる</td></tr>
+<tr><td><code>clione_input</code></td><td>キーボードとテキスト入力の状態</td><td>含まれる</td></tr>
+<tr><td><code>clione_render</code></td><td>カメラ、スプライト、画像</td><td>含まれる</td></tr>
+<tr><td><code>clione_terminal</code></td><td>ターミナルの入出力</td><td>含まれる</td></tr>
+<tr><td><code>clione_collision</code></td><td>衝突判定</td><td>含まれる</td></tr>
+<tr><td><code>clione_image</code></td><td>画像の読み書き</td><td>含まれる</td></tr>
+<tr><td><code>clione_audio</code></td><td>音声の再生</td><td><strong>含まれない</strong></td></tr>
+<tr><td><code>clione_aa_editor</code></td><td>画像ファイルのエディタ(コマンド)</td><td>含まれない</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>clione</code>に含まれるクレートは、<code>clione::clione_core</code>のように<code>clione</code>経由で参照できます。依存関係に個別に追加する必要はありません。</p>
+<h3 id="フィーチャ"><a class="header" href="#フィーチャ">フィーチャ</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>clione</code>のフィーチャ</th><th>既定</th><th>効果</th></tr>
+</thead>
+<tbody>
+<tr><td><code>parallel</code></td><td>無効</td><td>衝突判定の詳細なチェックを複数スレッドで行います。<a href="#並列化">衝突判定</a>を参照してください</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="インポート"><a class="header" href="#インポート">インポート</a></h2>
+<p>通常は<code>prelude</code>をインポートします。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;</code></pre>
+<p>次の項目は<code>prelude</code>に<strong>含まれません</strong>。必要に応じて個別にインポートしてください。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>インポート元</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Camera</code>、<code>RenderableSprite</code>、<code>render_sprite</code>、<code>clear_output_frame</code></td><td><code>clione::clione_render</code></td></tr>
+<tr><td>衝突判定のすべての型</td><td><code>clione::clione_collision</code></td></tr>
+<tr><td><code>Parent</code>、<code>Children</code>、<code>CorePlugins</code>、<code>TransformPlugin</code></td><td><code>clione::clione_core</code></td></tr>
+<tr><td><code>PI</code>、<code>TAU</code>、<code>lerp</code>、<code>clamp</code>、<code>remap</code>、<code>sin_cos</code>など</td><td><code>clione::clione_core</code></td></tr>
+<tr><td><code>TerminalInputSetupSet</code></td><td><code>clione::clione_terminal</code></td></tr>
+<tr><td><code>save_binary</code>、<code>load_binary</code>、<code>to_binary</code>、<code>from_binary</code>、<code>ImageSourceBinaryError</code></td><td><code>clione::clione_image</code></td></tr>
+<tr><td><code>save_ron</code>、<code>load_ron</code>、<code>to_ron</code>、<code>from_ron</code></td><td><code>clione</code></td></tr>
+<tr><td><code>DefaultRenderPlugin</code>、<code>KeyIdentifier</code>、<code>ScheduleTarget</code></td><td><code>clione</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="座標と単位の約束"><a class="header" href="#座標と単位の約束">座標と単位の約束</a></h2>
+<ul>
+<li>ワールドの1単位は、ターミナルの1セルです。</li>
+<li>X軸は右向き、<strong>Y軸は下向き</strong>です。</li>
+<li>角度の単位はラジアンです。正の角度はX軸からY軸の方向、つまり画面上で<strong>時計回り</strong>に回転します。</li>
+<li>1文字は常に1列分の幅として扱います。全角文字のように2列を占める文字を使うと、表示がずれます。</li>
+</ul>
+<h2 id="このリファレンスのサンプルコード"><a class="header" href="#このリファレンスのサンプルコード">このリファレンスのサンプルコード</a></h2>
+<p><code>app</code>を使う短いサンプルでは、<code>use clione::prelude::*;</code>や<code>let mut app = App::new();</code>を省略していることがあります。コードブロックの右上にある目のアイコンを押すと、省略した行を表示できます。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="appとプラグイン"><a class="header" href="#appとプラグイン">Appとプラグイン</a></h1>
+<h2 id="app-1"><a class="header" href="#app-1">App</a></h2>
+<p><code>App</code>は<code>World</code>(データ)と<code>Schedule</code>(システムの実行順序)を所有し、ゲームループを実行します。</p>
+<pre><code class="language-rust noplayground no_run">use clione::prelude::*;
+
+fn main() {
+    let mut app = App::new();
+    app.add_plugins(DefaultPlugin {
+        output_frame_size: Size::new(80, 24),
+    })
+    .add_systems(ScheduleStage::Update, quit);
+    app.run();
+}
+
+fn quit(ctx: &amp;mut SystemContext) {
+    if ctx.resource::&lt;KeyboardInput&gt;().unwrap().quit_requested() {
+        ctx.resource_mut::&lt;AppExit&gt;().unwrap().request();
+    }
+}</code></pre>
+<p><code>App::new()</code>は、<code>AppExit</code>、<code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>の各リソースを最初から登録します。</p>
+<h3 id="実行"><a class="header" href="#実行">実行</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>run(&amp;mut self)</code></td><td><code>AppExit</code>が要求されるまでtickを繰り返し、その後に終了フックを実行します</td></tr>
+<tr><td><code>update(&amp;mut self)</code></td><td>前回からの実時間を使って1 tickだけ実行します</td></tr>
+<tr><td><code>update_with_delta(&amp;mut self, delta: Duration)</code></td><td>指定した経過時間で1 tickだけ実行します。テストに便利です</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>run</code>はtickを間を置かずに繰り返します。<strong>フレームレートの制限はありません</strong>。CPU使用率を抑えたい場合は、<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<h3 id="登録"><a class="header" href="#登録">登録</a></h3>
+<p>メソッドチェーンに使えるものは<code>&amp;mut Self</code>を返します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>戻り値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>add_plugins(plugin)</code></td><td><code>&amp;mut Self</code></td><td>プラグインの<code>build</code>をその場で呼び出します</td></tr>
+<tr><td><code>insert_resource(resource)</code></td><td><code>&amp;mut Self</code></td><td>リソースを追加、または置き換えます</td></tr>
+<tr><td><code>init_state(state)</code></td><td><code>&amp;mut Self</code></td><td><a href="#ステート">ステート</a>を初期値とともに登録します</td></tr>
+<tr><td><code>add_message::&lt;T&gt;()</code></td><td><code>&amp;mut Self</code></td><td><a href="#メッセージ">メッセージ</a>の型を登録します。登録済みなら何もしません</td></tr>
+<tr><td><code>add_exit_hook(hook)</code></td><td><code>&amp;mut Self</code></td><td><code>run</code>の終了時に呼ばれる<code>FnMut(&amp;mut World)</code>を登録します</td></tr>
+<tr><td><code>add_systems(target, system)</code></td><td><code>&amp;mut Self</code></td><td>システムを登録します。<strong>登録エラーは無視されます</strong></td></tr>
+<tr><td><code>try_add_systems(target, system)</code></td><td><code>Result&lt;&amp;mut Self, ScheduleError&gt;</code></td><td><code>add_systems</code>と同じですが、エラーを返します</td></tr>
+<tr><td><code>add_system(stage, system)</code></td><td><code>Result&lt;SystemId, ScheduleError&gt;</code></td><td><code>&amp;mut World</code>を受け取るシステムを登録し、IDを返します</td></tr>
+<tr><td><code>add_param_system(stage, system)</code></td><td><code>SystemId</code></td><td><code>&amp;mut SystemContext</code>を受け取るシステムを登録し、IDを返します</td></tr>
+<tr><td><code>add_systems_in_set(stage, set, system)</code></td><td><code>Result&lt;SystemId, ScheduleError&gt;</code></td><td>システムを<a href="#systemset"><code>SystemSet</code></a>に入れて登録します</td></tr>
+<tr><td><code>add_read_only_system(stage, system)</code></td><td><code>&amp;mut Self</code></td><td><code>&amp;World</code>を受け取る<a href="#読み取り専用システム">読み取り専用システム</a>を登録します</td></tr>
+<tr><td><code>add_dependency(before, after)</code></td><td><code>Result&lt;&amp;mut Self, ScheduleError&gt;</code></td><td>2つのシステムの順序を指定します</td></tr>
+<tr><td><code>add_set_dependency(before, after)</code></td><td><code>Result&lt;&amp;mut Self, ScheduleError&gt;</code></td><td>2つのセットの順序を指定します</td></tr>
+</tbody>
+</table>
+</div>
+<p>各登録メソッドの違いは<a href="#システムとスケジュール">システムとスケジュール</a>で説明します。</p>
+<h3 id="参照"><a class="header" href="#参照">参照</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>戻り値</th></tr>
+</thead>
+<tbody>
+<tr><td><code>world()</code> / <code>world_mut()</code></td><td><code>&amp;World</code> / <code>&amp;mut World</code></td></tr>
+<tr><td><code>schedule()</code> / <code>schedule_mut()</code></td><td><code>&amp;Schedule</code> / <code>&amp;mut Schedule</code></td></tr>
+<tr><td><code>system_id(system)</code></td><td><code>Result&lt;SystemId, ScheduleError&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="1-tickの流れ"><a class="header" href="#1-tickの流れ">1 tickの流れ</a></h2>
+<p>1回の<code>update</code>は、次の順に進みます。</p>
+<ol>
+<li>予約済みの<code>Commands</code>を適用し、<code>Time</code>、<code>VirtualTime</code>、<code>FixedTime</code>を進めます。</li>
+<li><code>Startup</code>のシステムを実行します(最初のtickのみ)。</li>
+<li>ステートの遷移があれば、<code>OnExit</code>、<code>OnEnter</code>の順に実行します。</li>
+<li><code>FixedTime</code>にたまった時間の分だけ、<code>FixedUpdate</code>を0回以上実行します。</li>
+<li><code>PreInput</code> → <code>Input</code> → <code>PreUpdate</code> → <code>Update</code> → <code>PostUpdate</code> → <code>RenderPrepare</code> → <code>Render</code>の順に実行します。</li>
+<li>該当するメッセージが残っていれば、<code>OnMessage</code>のシステムを実行します。</li>
+<li>古いメッセージを破棄し、変更フラグをすべてリセットします。</li>
+</ol>
+<p><code>Commands</code>に積んだ変更は、<strong>各システムの直後</strong>に適用されます。</p>
+<p><code>DefaultPlugin</code>を使うと、各ステージでは次の処理が行われます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ステージ</th><th>処理</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Startup</code></td><td>ターミナルをrawモードに切り替え、対応機能を調べます</td></tr>
+<tr><td><code>PreInput</code></td><td>前tickの入力状態をリセットし、ターミナルから入力を読み取ります</td></tr>
+<tr><td><code>Input</code></td><td>入力イベントを<code>KeyboardInput</code>と<code>TextInput</code>に反映します</td></tr>
+<tr><td><code>PreUpdate</code></td><td><code>Transform</code>から<code>GlobalTransform</code>を計算します</td></tr>
+<tr><td><code>PostUpdate</code></td><td>衝突を検出します</td></tr>
+<tr><td><code>RenderPrepare</code></td><td><code>OutputFrame</code>を消去し、スプライトを描き込みます</td></tr>
+<tr><td><code>Render</code></td><td>前のフレームから変わったセルをターミナルに出力します</td></tr>
+</tbody>
+</table>
+</div>
+<p>このため、<code>Update</code>での変更には次のような遅れが生じます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>Update</code>での操作</th><th>反映されるタイミング</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Transform</code>を変更する</td><td>画面には<strong>次のtick</strong>で反映されます</td></tr>
+<tr><td>描画対象をスポーンする</td><td><strong>次のtick</strong>で初めて表示されます</td></tr>
+<tr><td>親のないエンティティを動かす</td><td>衝突判定には<strong>同じtick</strong>で反映されます</td></tr>
+<tr><td><code>State::set</code>を呼ぶ</td><td>値はすぐに変わり、<code>OnExit</code>と<code>OnEnter</code>は<strong>次のtick</strong>の最初に実行されます</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="appexit"><a class="header" href="#appexit">AppExit</a></h2>
+<p><code>run</code>を止めるためのリソースです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>request(&amp;mut self)</code></td><td>終了を要求します。実行中のtickは最後まで実行されます</td></tr>
+<tr><td><code>is_requested(&amp;self) -&gt; bool</code></td><td>終了が要求されたかどうかを返します</td></tr>
+</tbody>
+</table>
+</div>
+<p>終了の要求は取り消せません。<code>DefaultPlugin</code>を使うと、Ctrl+Cは通常のキー入力として届きます。<strong>自動では終了しない</strong>ため、このページ冒頭の<code>quit</code>のようなシステムを用意してください。</p>
+<h2 id="終了フック"><a class="header" href="#終了フック">終了フック</a></h2>
+<p><code>add_exit_hook</code>で登録した関数は、<code>run</code>が終了するときに登録順に呼ばれます。<code>update</code>や<code>update_with_delta</code>で実行している場合は呼ばれません。</p>
+<p><code>DefaultPlugin</code>より<strong>後</strong>に登録したフックは、ターミナルが元の画面に戻った後に呼ばれます。最終スコアなどを<code>println!</code>で表示する場所に適しています。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>struct Score(u32);
+
+<span class="boring">let mut app = App::new();
+</span>app.insert_resource(Score(0));
+app.add_exit_hook(|world| {
+    println!("SCORE: {}", world.resource::&lt;Score&gt;().unwrap().0);
+});</code></pre>
+<h2 id="plugin-1"><a class="header" href="#plugin-1">Plugin</a></h2>
+<p><code>Plugin</code>は、リソースやシステムの登録を1つにまとめるトレイトです。</p>
+<pre><code class="language-rust ignore">pub trait Plugin {
+    fn build(&amp;self, app: &amp;mut App);
+}</code></pre>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Score(u32);
+
+struct ScorePlugin {
+    initial: u32,
+}
+
+impl Plugin for ScorePlugin {
+    fn build(&amp;self, app: &amp;mut App) {
+        app.insert_resource(Score(self.initial))
+            .add_systems(ScheduleStage::Update, add_score);
+    }
+}
+
+fn add_score(ctx: &amp;mut SystemContext) {
+    ctx.resource_mut::&lt;Score&gt;().unwrap().0 += 1;
+}
+
+let mut app = App::new();
+app.add_plugins(ScorePlugin { initial: 10 });
+app.update();
+assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 11);</code></pre>
+<ul>
+<li><code>add_plugins</code>には、1回につき1つのプラグインを渡します。</li>
+<li><code>build</code>はその場で実行されます。ほかのプラグインのリソースを使うプラグインは、そのプラグインより後に追加してください。</li>
+<li>組み込みのプラグインを2回追加しないでください。システムの重複登録でパニックするものがあります。</li>
+</ul>
+<h2 id="組み込みプラグイン"><a class="header" href="#組み込みプラグイン">組み込みプラグイン</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>プラグイン</th><th>内容</th></tr>
+</thead>
+<tbody>
+<tr><td><code>DefaultPlugin</code></td><td>下の6つを上から順に追加します</td></tr>
+<tr><td><code>CorePlugins</code></td><td><code>TransformPlugin</code>を追加します</td></tr>
+<tr><td><code>DefaultRenderPlugin</code></td><td>カメラとスプライトを<code>OutputFrame</code>に描画します</td></tr>
+<tr><td><code>CollisionPlugin</code></td><td>衝突を検出します</td></tr>
+<tr><td><code>InputPlugin</code></td><td>入力イベントから<code>KeyboardInput</code>と<code>TextInput</code>を更新します</td></tr>
+<tr><td><code>TerminalInputPlugin</code></td><td>ターミナルから入力を読み取ります</td></tr>
+<tr><td><code>TerminalRenderPlugin</code></td><td><code>OutputFrame</code>をターミナルに表示します</td></tr>
+<tr><td><code>AudioPlugin</code></td><td>音声を再生します(<code>clione_audio</code>)。<code>DefaultPlugin</code>には含まれません</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="defaultplugin"><a class="header" href="#defaultplugin">DefaultPlugin</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>output_frame_size</code></td><td><code>Size</code></td><td>描画するフレームの大きさ(セル単位)。ターミナルの大きさには追従しません</td></tr>
+</tbody>
+</table>
+</div>
+<p>追加した時点でターミナルが代替画面に切り替わります。ほかのプラグインの追加やリソースの登録に失敗する可能性がある処理は、先に済ませておくとエラーを表示しやすくなります。</p>
+<h2 id="フレームレートを制限する"><a class="header" href="#フレームレートを制限する">フレームレートを制限する</a></h2>
+<p><code>Render</code>の最後に、残り時間だけ待つシステムを追加します。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>use std::time::{Duration, Instant};
+
+struct FrameLimiter {
+    interval: Duration,
+    last: Instant,
+}
+
+fn limit_frame_rate(ctx: &amp;mut SystemContext) {
+    let limiter = ctx.resource_mut::&lt;FrameLimiter&gt;().unwrap();
+    if let Some(rest) = limiter.interval.checked_sub(limiter.last.elapsed()) {
+        std::thread::sleep(rest);
+    }
+    limiter.last = Instant::now();
+}
+
+<span class="boring">let mut app = App::new();
+</span>app.insert_resource(FrameLimiter {
+    interval: Duration::from_secs_f64(1.0 / 60.0),
+    last: Instant::now(),
+});
+// DefaultPluginより後に登録すると、画面への出力の後に実行されます
+app.add_systems(ScheduleStage::Render, limit_frame_rate);
+<span class="boring">app.update();</span></code></pre>
+<h2 id="テスト"><a class="header" href="#テスト">テスト</a></h2>
+<p><code>DefaultPlugin</code>は実際のターミナルを操作するため、テストには向きません。必要なプラグインだけを追加し、<code>update_with_delta</code>で時間を進めます。</p>
+<pre><code class="language-rust noplayground">use clione::{DefaultRenderPlugin, clione_core::CorePlugins, prelude::*};
+use std::time::Duration;
+
+let mut app = App::new();
+app.add_plugins(CorePlugins)
+    .add_plugins(DefaultRenderPlugin {
+        output_frame_size: Size::new(80, 24),
+    })
+    .add_plugins(InputPlugin);
+
+// キー入力はメッセージとして送れます
+app.world_mut().send_message(InputEvent::Keyboard(KeyboardEvent {
+    key: Key::Enter,
+    key_code: None,
+    modifiers: KeyboardModifiers::default(),
+    state: ButtonState::Pressed,
+}));
+app.update_with_delta(Duration::from_millis(16));
+
+let input = app.world().resource::&lt;KeyboardInput&gt;().unwrap();
+assert!(input.just_pressed(Key::Enter));</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="システムとスケジュール"><a class="header" href="#システムとスケジュール">システムとスケジュール</a></h1>
+<h2 id="システムの種類"><a class="header" href="#システムの種類">システムの種類</a></h2>
+<p>システムは普通の関数またはクロージャです。引数の型によって3種類に分かれます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>引数</th><th>用途</th><th>登録メソッド</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&amp;mut SystemContext</code></td><td>通常のシステム。複数のクエリやリソースを同時に使えます</td><td><code>add_systems</code>、<code>add_param_system</code>、<code>add_systems_in_set</code></td></tr>
+<tr><td><code>&amp;mut World</code></td><td><code>World</code>全体を操作するシステム</td><td><code>add_systems</code>、<code>add_system</code>、<code>add_systems_in_set</code></td></tr>
+<tr><td><code>&amp;World</code></td><td>読み取り専用。同じステージ内で並列に実行されます</td><td><code>add_read_only_system</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+fn with_context(ctx: &amp;mut SystemContext) {
+    let _delta = ctx.resource::&lt;Time&gt;().unwrap().delta();
+}
+
+fn with_world(world: &amp;mut World) {
+    world.spawn();
+}
+
+let mut app = App::new();
+app.add_systems(ScheduleStage::Update, with_context)
+    .add_systems(ScheduleStage::Update, with_world)
+    // クロージャでは引数の型を書く必要があります
+    .add_systems(ScheduleStage::Update, |_ctx: &amp;mut SystemContext| {});
+app.update();</code></pre>
+<p>クロージャは<code>FnMut</code>でよいため、キャプチャした変数をシステム固有の状態として使えます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span><span class="boring">let mut app = App::new();
+</span>let mut count = 0;
+app.add_systems(ScheduleStage::Update, move |_: &amp;mut SystemContext| {
+    count += 1;
+});</code></pre>
+<h3 id="対応するトレイト"><a class="header" href="#対応するトレイト">対応するトレイト</a></h3>
+<p>上の3種類の関数には、次のトレイトが自動で実装されます。独自の構造体に実装してシステムとして登録することもできます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>トレイト</th><th>必須メソッド</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ParamSystem</code></td><td><code>run(&amp;mut self, world: &amp;mut World)</code></td></tr>
+<tr><td><code>System</code></td><td><code>run(&amp;mut self, world: &amp;mut World)</code></td></tr>
+<tr><td><code>ReadOnlySystem</code></td><td><code>run(&amp;self, world: &amp;World)</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="登録メソッドの違い"><a class="header" href="#登録メソッドの違い">登録メソッドの違い</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>同じ関数の重複</th><th><code>system_id</code>で検索</th><th>戻り値</th></tr>
+</thead>
+<tbody>
+<tr><td><code>add_systems</code></td><td><strong>黙って無視</strong></td><td>できる</td><td><code>&amp;mut Self</code></td></tr>
+<tr><td><code>try_add_systems</code></td><td>エラー</td><td>できる</td><td><code>Result&lt;&amp;mut Self, _&gt;</code></td></tr>
+<tr><td><code>add_system</code></td><td>エラー</td><td>できる</td><td><code>Result&lt;SystemId, _&gt;</code></td></tr>
+<tr><td><code>add_systems_in_set</code></td><td>エラー</td><td>できる</td><td><code>Result&lt;SystemId, _&gt;</code></td></tr>
+<tr><td><code>add_param_system</code></td><td>許可</td><td>できない</td><td><code>SystemId</code></td></tr>
+<tr><td><code>add_read_only_system</code></td><td>許可</td><td>できない</td><td><code>&amp;mut Self</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>重複はステージに関係なく判定されます。同じ関数を<code>Startup</code>と<code>Update</code>の両方に<code>add_systems</code>で登録すると、<strong>2つ目は実行されません</strong>。両方で実行したい場合は、クロージャで包んでください。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn count(world: &amp;mut World) {
+    *world.resource_mut::&lt;u32&gt;().unwrap() += 1;
+}
+
+let mut app = App::new();
+app.insert_resource(0_u32);
+app.add_systems(ScheduleStage::Startup, count)
+    .add_systems(ScheduleStage::Update, |world: &amp;mut World| count(world));
+app.update();
+assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;2));</code></pre>
+<p>重複は関数の型で判定されます。<code>fn(&amp;mut World)</code>のような関数ポインタに変換して渡すと、別々の関数でも同じシステムとみなされます。関数は変換せずにそのまま渡してください。</p>
+<p><code>OnEnter</code>、<code>OnExit</code>、<code>OnMessage</code>への登録では重複が許可され、<code>system_id</code>では検索できません。</p>
+<h2 id="登録先"><a class="header" href="#登録先">登録先</a></h2>
+<p><code>add_systems</code>と<code>try_add_systems</code>の第1引数には、次の値を渡せます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>登録先</th><th>実行されるとき</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ScheduleStage</code></td><td>各ステージ</td></tr>
+<tr><td><code>OnEnter(state)</code></td><td><a href="#ステート">ステート</a>が<code>state</code>になったとき</td></tr>
+<tr><td><code>OnExit(state)</code></td><td>ステートが<code>state</code>から変わったとき</td></tr>
+<tr><td><code>OnMessage::&lt;T&gt;::new()</code></td><td><code>T</code>の<a href="#onmessage">メッセージ</a>が残っているtickの最後</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>OnEvent</code>は<code>OnMessage</code>の旧名です。これらの型は<code>IntoScheduleTarget</code>を実装しており、内部で<code>ScheduleTarget</code>に変換されます。</p>
+<h2 id="schedulestage"><a class="header" href="#schedulestage">ScheduleStage</a></h2>
+<p>実行順に並べています。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ステージ</th><th>実行回数</th><th>用途</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Startup</code></td><td>最初のtickに1回</td><td>初期化</td></tr>
+<tr><td><code>FixedUpdate</code></td><td>1 tickに0回以上</td><td>一定の時間間隔で行う処理</td></tr>
+<tr><td><code>PreInput</code></td><td>毎tick</td><td>入力の収集、入力状態のリセット</td></tr>
+<tr><td><code>Input</code></td><td>毎tick</td><td>入力の処理</td></tr>
+<tr><td><code>PreUpdate</code></td><td>毎tick</td><td><code>GlobalTransform</code>の計算</td></tr>
+<tr><td><code>Update</code></td><td>毎tick</td><td>ゲームロジック。迷ったらここに登録します</td></tr>
+<tr><td><code>PostUpdate</code></td><td>毎tick</td><td>衝突判定、音声、<code>Update</code>の結果への反応</td></tr>
+<tr><td><code>RenderPrepare</code></td><td>毎tick</td><td><code>OutputFrame</code>への描画</td></tr>
+<tr><td><code>Render</code></td><td>毎tick</td><td>ターミナルへの出力</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>FixedUpdate</code>は<code>PreInput</code>より前に実行されるため、<strong>1つ前のtickの入力</strong>を参照します。</p>
+<h2 id="実行順序"><a class="header" href="#実行順序">実行順序</a></h2>
+<p>同じステージのシステムは、登録順に1つずつ実行されます。順序を明示するには、次の2つの方法があります。</p>
+<h3 id="システム同士の順序"><a class="header" href="#システム同士の順序">システム同士の順序</a></h3>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn movement(_: &amp;mut SystemContext) {}
+fn camera_follow(_: &amp;mut SystemContext) {}
+
+let mut app = App::new();
+app.add_systems(ScheduleStage::Update, camera_follow)
+    .add_systems(ScheduleStage::Update, movement);
+
+let before = app.system_id(movement).unwrap();
+let after = app.system_id(camera_follow).unwrap();
+app.add_dependency(before, after).unwrap();</code></pre>
+<p>依存関係は、異なるステージ間の順序を入れ替えるものではありません。後のステージから前のステージへの依存は<code>InvalidStageOrder</code>になります。</p>
+<blockquote>
+<p><code>FixedUpdate</code>は、この検査では<code>Update</code>と<code>PostUpdate</code>の間にあるものとして扱われます。そのため<code>FixedUpdate</code>から<code>Update</code>への依存は、実際の実行順と一致していてもエラーになります。<code>FixedUpdate</code>はほかの毎tickのステージより必ず先に実行されるので、依存の指定は不要です。</p>
+</blockquote>
+<h3 id="systemset"><a class="header" href="#systemset">SystemSet</a></h3>
+<p><code>SystemSet</code>は、システムをまとめて順序付けるための目印です。型がセットを表し、同じ型の値は同じセットを指します。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct MovementSet;
+struct ScoreSet;
+impl SystemSet for MovementSet {}
+impl SystemSet for ScoreSet {}
+
+let mut app = App::new();
+// セットの順序は、システムの登録より先に指定できます
+app.add_set_dependency(MovementSet, ScoreSet).unwrap();
+app.add_systems_in_set(ScheduleStage::Update, ScoreSet, |_: &amp;mut World| {})
+    .unwrap();
+app.add_systems_in_set(ScheduleStage::Update, MovementSet, |_: &amp;mut World| {})
+    .unwrap();</code></pre>
+<ul>
+<li>1つのシステムが入れるセットは1つだけです。</li>
+<li>セットに入れても、システムが実行されるステージは変わりません。</li>
+<li>同じ順序を2回指定してもエラーにはなりません。</li>
+</ul>
+<h3 id="組み込みのセット"><a class="header" href="#組み込みのセット">組み込みのセット</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>セット</th><th>ステージ</th><th>内容</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TerminalInputSetupSet</code></td><td><code>Startup</code></td><td>入力モードの設定と対応機能の検出</td></tr>
+<tr><td><code>InputResetSet</code></td><td><code>PreInput</code></td><td>入力状態のリセット</td></tr>
+<tr><td><code>TerminalInputSet</code></td><td><code>PreInput</code></td><td>ターミナルからの読み取り</td></tr>
+<tr><td><code>InputProcessingSet</code></td><td><code>Input</code></td><td>入力状態の更新</td></tr>
+<tr><td><code>TransformPropagationSet</code></td><td><code>PreUpdate</code></td><td><code>GlobalTransform</code>の計算</td></tr>
+<tr><td><code>CollisionSet</code></td><td><code>PostUpdate</code></td><td>衝突判定</td></tr>
+<tr><td><code>AudioSet</code></td><td><code>PostUpdate</code></td><td>音声の更新(<code>clione_audio</code>)</td></tr>
+<tr><td><code>RenderFrameClearSet</code></td><td><code>RenderPrepare</code></td><td><code>OutputFrame</code>の消去</td></tr>
+<tr><td><code>RenderSpritesSet</code></td><td><code>RenderPrepare</code></td><td>スプライトの描画。<code>RenderFrameClearSet</code>の後</td></tr>
+<tr><td><code>TerminalRenderSet</code></td><td><code>Render</code></td><td>ターミナルへの出力</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="読み取り専用システム"><a class="header" href="#読み取り専用システム">読み取り専用システム</a></h2>
+<p><code>&amp;World</code>を受け取る、<code>Send + Sync</code>な<code>Fn</code>です。各ステージで通常のシステムがすべて終わった後に、1つにつき1つのスレッドで並列に実行されます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span><span class="boring">let mut app = App::new();
+</span>app.add_read_only_system(ScheduleStage::PostUpdate, |world: &amp;World| {
+    let _count = world.query::&lt;&amp;Transform&gt;().len();
+});
+<span class="boring">app.update();</span></code></pre>
+<ul>
+<li><code>Startup</code>と<code>FixedUpdate</code>に登録しても<strong>実行されません</strong>。</li>
+<li>実行のたびにスレッドを作るため、重い集計などに向いています。軽い処理では通常のシステムの方が高速です。</li>
+</ul>
+<h2 id="scheduleerror"><a class="header" href="#scheduleerror">ScheduleError</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>UnknownSystem</code></td><td>依存関係に指定したIDのシステムが存在しません</td></tr>
+<tr><td><code>Cycle</code></td><td>依存関係が循環するか、すでに登録されています</td></tr>
+<tr><td><code>InvalidStageOrder</code></td><td>後のステージから前のステージへの依存です</td></tr>
+<tr><td><code>SystemNotFound</code></td><td><code>system_id</code>で指定した関数が登録されていません</td></tr>
+<tr><td><code>SystemAlreadyExists</code></td><td>同じ関数がすでに登録されています</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="scheduleを直接使う"><a class="header" href="#scheduleを直接使う">Scheduleを直接使う</a></h2>
+<p><code>App</code>を使わずに、<code>World</code>と<code>Schedule</code>だけで動かすこともできます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let mut world = World::new();
+world.insert_resource(0_u32);
+
+let mut schedule = Schedule::new();
+schedule
+    .add_system(ScheduleStage::Update, |world: &amp;mut World| {
+        *world.resource_mut::&lt;u32&gt;().unwrap() += 1;
+    })
+    .unwrap();
+schedule.run(&amp;mut world);
+assert_eq!(world.resource::&lt;u32&gt;(), Some(&amp;1));</code></pre>
+<p>登録用のメソッドは<code>App</code>とほぼ同じです。<code>App::system_id</code>にあたるメソッドは<code>Schedule::id</code>です。このほかに<code>add_on_enter(state, system)</code>と<code>add_on_exit(state, system)</code>があります。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>実行用のメソッド</th><th>実行する内容</th></tr>
+</thead>
+<tbody>
+<tr><td><code>run(world)</code></td><td><code>Startup</code>と<code>FixedUpdate</code>を除く全ステージ。読み取り専用システムは実行しません</td></tr>
+<tr><td><code>run_parallel(world)</code></td><td><code>run</code>に加えて、読み取り専用システムも実行します</td></tr>
+<tr><td><code>run_stage(stage, world)</code></td><td>1つのステージ(読み取り専用システムを除く)</td></tr>
+<tr><td><code>run_startup(world)</code></td><td><code>Startup</code>。2回目以降は何もしません</td></tr>
+<tr><td><code>run_fixed_update(world)</code></td><td><code>FixedUpdate</code>を1回</td></tr>
+<tr><td><code>run_on_enter(world)</code></td><td>ステート遷移の<code>OnExit</code>と<code>OnEnter</code></td></tr>
+<tr><td><code>run_on_event(world)</code></td><td><code>OnMessage</code>のシステム</td></tr>
+</tbody>
+</table>
+</div>
+<p>時間の更新、メッセージの破棄、変更フラグのリセットは<code>App</code>が行う処理です。<code>Schedule</code>を直接使う場合は、<code>World::update_messages</code>、<code>World::clear_resource_changes</code>、<code>World::clear_component_changes</code>を自分で呼び出してください。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="worldエンティティコンポーネント"><a class="header" href="#worldエンティティコンポーネント">World、エンティティ、コンポーネント</a></h1>
+<h2 id="world"><a class="header" href="#world">World</a></h2>
+<p><code>World</code>は、エンティティ、コンポーネント、リソース、メッセージをすべて保持します。システムの外では<code>App::world()</code>と<code>App::world_mut()</code>で参照できます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+#[derive(Debug, PartialEq)]
+struct Position {
+    x: i32,
+    y: i32,
+}
+
+let mut world = World::new();
+let entity = world.spawn();
+world.insert(entity, Position { x: 1, y: 2 });
+assert_eq!(world.get::&lt;Position&gt;(entity), Some(&amp;Position { x: 1, y: 2 }));
+
+world.despawn(entity);
+assert!(!world.is_alive(entity));</code></pre>
+<h2 id="entity"><a class="header" href="#entity">Entity</a></h2>
+<p>エンティティを指す小さなハンドルです。<code>Copy</code>なので、コンポーネントのフィールドにも保存できます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>index(self) -&gt; u32</code></td><td>スロット番号。削除後に再利用されます</td></tr>
+<tr><td><code>generation(self) -&gt; u32</code></td><td>世代番号。スロットが再利用されるたびに変わります</td></tr>
+</tbody>
+</table>
+</div>
+<p>削除されたエンティティのハンドルが、後から作られた別のエンティティを指すことはありません。</p>
+<h2 id="コンポーネント"><a class="header" href="#コンポーネント">コンポーネント</a></h2>
+<p><code>Send + Sync + 'static</code>を満たす型は、すべてコンポーネントとして使えます。トレイトの実装やderiveは不要です。1つのエンティティが持てるのは、型ごとに1つだけです。</p>
+<p>コンポーネントは型で区別されるため、<code>u32</code>のような汎用の型をそのまま使うと用途が衝突します。<code>struct Health(u32);</code>のように専用の型を作ってください。</p>
+<h2 id="エンティティの操作"><a class="header" href="#エンティティの操作">エンティティの操作</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>spawn() -&gt; Entity</code></td><td>コンポーネントを持たないエンティティを作ります</td></tr>
+<tr><td><code>spawn_deferred() -&gt; Entity</code></td><td>エンティティを予約します。<code>flush_commands</code>の後に有効になります</td></tr>
+<tr><td><code>despawn(entity) -&gt; bool</code></td><td>エンティティと全コンポーネントを削除します。存在しなければ<code>false</code>を返します</td></tr>
+<tr><td><code>try_despawn(entity) -&gt; Result&lt;(), WorldError&gt;</code></td><td>同上。失敗時にエラーを返します</td></tr>
+<tr><td><code>is_alive(entity) -&gt; bool</code></td><td>エンティティが有効かどうかを返します</td></tr>
+<tr><td><code>entities_with::&lt;T&gt;() -&gt; Vec&lt;Entity&gt;</code></td><td><code>T</code>を持つエンティティをスロット番号順に返します</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>despawn</code>は<strong>子エンティティを削除しません</strong>。詳しくは<a href="#削除と付け替え">Transformと階層</a>を参照してください。</p>
+<h2 id="コンポーネントの操作"><a class="header" href="#コンポーネントの操作">コンポーネントの操作</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>insert(entity, component) -&gt; bool</code></td><td>追加、または置き換えます。エンティティが無効なら<code>false</code>を返します</td></tr>
+<tr><td><code>try_insert(entity, component) -&gt; Result&lt;(), WorldError&gt;</code></td><td>同上。失敗時にエラーを返します</td></tr>
+<tr><td><code>remove::&lt;T&gt;(entity) -&gt; Option&lt;T&gt;</code></td><td>取り外して返します</td></tr>
+<tr><td><code>try_remove::&lt;T&gt;(entity) -&gt; Result&lt;T, WorldError&gt;</code></td><td>同上。失敗した理由がわかります</td></tr>
+<tr><td><code>get::&lt;T&gt;(entity) -&gt; Option&lt;&amp;T&gt;</code></td><td>参照を返します</td></tr>
+<tr><td><code>get_mut::&lt;T&gt;(entity) -&gt; Option&lt;&amp;mut T&gt;</code></td><td>可変参照を返し、変更済みとして記録します</td></tr>
+<tr><td><code>add_child(parent, child)</code></td><td><a href="#親子関係">親子関係</a>を作ります</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="worlderror"><a class="header" href="#worlderror">WorldError</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>InvalidEntity(Entity)</code></td><td>エンティティが存在しないか、すでに削除されています</td></tr>
+<tr><td><code>MissingComponent { entity, component }</code></td><td>エンティティが対象のコンポーネントを持っていません</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="そのほかの操作"><a class="header" href="#そのほかの操作">そのほかの操作</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>分類</th><th>メソッド</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#クエリ">クエリ</a></td><td><code>query::&lt;Q&gt;()</code>、<code>query_mut::&lt;Q&gt;()</code>、<code>query2::&lt;A, B&gt;()</code>(互換用)</td></tr>
+<tr><td><a href="#リソースとアセット">リソース</a></td><td><code>insert_resource</code>、<code>resource</code>、<code>resource_mut</code></td></tr>
+<tr><td><a href="#メッセージ">メッセージ</a></td><td><code>add_messages</code>、<code>send_message</code>、<code>messages</code>、<code>messages_mut</code>、<code>update_messages</code></td></tr>
+<tr><td><a href="#ステート">ステート</a></td><td><code>init_state</code></td></tr>
+<tr><td><a href="#systemcontext">SystemContext</a></td><td><code>system_context()</code></td></tr>
+<tr><td>Commands</td><td><code>commands()</code>、<code>flush_commands()</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="commands"><a class="header" href="#commands">Commands</a></h2>
+<p><code>Commands</code>は、エンティティの構成の変更を後でまとめて適用するためのバッファです。<code>SystemContext::commands()</code>で取得します。変更は積んだ順に、<strong>そのシステムの直後</strong>に適用され、次のシステムから見えるようになります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Health(i32);
+
+fn remove_dead(ctx: &amp;mut SystemContext) {
+    let query = ctx.query::&lt;&amp;Health&gt;();
+    for (entity, health) in query.iter() {
+        if health.0 &lt;= 0 {
+            ctx.commands().despawn(entity);
+        }
+    }
+}
+
+let mut app = App::new();
+app.add_systems(ScheduleStage::Update, remove_dead);
+let entity = app.world_mut().spawn();
+app.world_mut().insert(entity, Health(0));
+app.update();
+assert!(!app.world().is_alive(entity));</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>insert(entity, component)</code></td><td>コンポーネントを追加、または置き換えます</td></tr>
+<tr><td><code>remove::&lt;T&gt;(entity)</code></td><td>コンポーネントを取り外します</td></tr>
+<tr><td><code>despawn(entity)</code></td><td>エンティティを削除します</td></tr>
+<tr><td><code>add_child(parent, child)</code></td><td>親子関係を作ります</td></tr>
+<tr><td><code>spawn(&amp;mut world) -&gt; Entity</code></td><td>エンティティを予約します。システムでは代わりに<code>SystemContext::spawn()</code>を使います</td></tr>
+<tr><td><code>apply(&amp;mut world)</code></td><td>積まれた変更を適用します。通常は自動で呼ばれます</td></tr>
+<tr><td><code>is_empty() -&gt; bool</code></td><td>積まれた変更がないかどうかを返します</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>適用する時点で無効になっているエンティティへの操作は、無視されます。</li>
+<li>リソースを追加するメソッドはありません。システムの中で追加する場合は、<code>&amp;mut World</code>を受け取るシステムを使います。</li>
+</ul>
+<h2 id="変更検知"><a class="header" href="#変更検知">変更検知</a></h2>
+<p>コンポーネントとリソースの変更は、tickの間だけ記録されます。クエリからは<a href="#フィルタ"><code>Added</code>と<code>Changed</code></a>で利用できます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th><code>true</code>または<code>Some</code>になる条件</th></tr>
+</thead>
+<tbody>
+<tr><td><code>is_component_added::&lt;T&gt;(entity)</code></td><td>このtickに<code>T</code>が新しく追加された</td></tr>
+<tr><td><code>is_entity_component_changed::&lt;T&gt;(entity)</code></td><td>このtickに<code>T</code>が追加、置き換え、可変参照、または削除された</td></tr>
+<tr><td><code>is_component_changed::&lt;T&gt;()</code></td><td>いずれかのエンティティで、上の変更があった</td></tr>
+<tr><td><code>component_change_generation::&lt;T&gt;(entity)</code></td><td>最後の変更の世代番号。大きいほど新しい変更です</td></tr>
+<tr><td><code>is_resource_changed::&lt;T&gt;()</code></td><td>このtickに<code>T</code>が登録、または可変参照された</td></tr>
+</tbody>
+</table>
+</div>
+<p>次の点に注意してください。</p>
+<ul>
+<li>値が変わったかどうかではなく、<strong>可変参照を取得したかどうか</strong>で記録されます。<code>&amp;mut T</code>を含むクエリを反復すると、値を変えなくても変更として扱われます。</li>
+<li>記録はtickの最後にすべて消えます。システムが実行された<strong>後</strong>に起きた変更は、そのシステムからは次のtickでも見えません。変更を読むシステムは、変更するシステムより後に実行してください。</li>
+<li>tickとtickの間(<code>App::update</code>の外)に行った変更は、次のtickで見えます。</li>
+</ul>
+<p>記録を手動で消すには、<code>clear_component_changes()</code>、<code>clear_resource_changes()</code>、<code>clear_resource_changed::&lt;T&gt;()</code>を使います。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="クエリ"><a class="header" href="#クエリ">クエリ</a></h1>
+<p>クエリは、指定したコンポーネントを持つエンティティを列挙します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>型</th><th>取得方法</th><th>できること</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Query&lt;Q&gt;</code></td><td><code>query::&lt;Q&gt;()</code></td><td>読み取り</td></tr>
+<tr><td><code>QueryMut&lt;Q&gt;</code></td><td><code>query_mut::&lt;Q&gt;()</code></td><td>読み取りと変更</td></tr>
+</tbody>
+</table>
+</div>
+<p>どちらも<code>World</code>と<code>SystemContext</code>から取得できます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Player;
+struct Position(f32);
+struct Velocity(f32);
+
+fn movement(ctx: &amp;mut SystemContext) {
+    let mut query = ctx.query_mut::&lt;(&amp;mut Position, &amp;Velocity, With&lt;Player&gt;)&gt;();
+    for (_entity, (position, velocity, _)) in query.iter_mut() {
+        position.0 += velocity.0;
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">let e = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(e, Player);
+</span><span class="boring">app.world_mut().insert(e, Position(0.0));
+</span><span class="boring">app.world_mut().insert(e, Velocity(2.0));
+</span><span class="boring">app.add_systems(ScheduleStage::Update, movement);
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().get::&lt;Position&gt;(e).unwrap().0, 2.0);</span></code></pre>
+<h2 id="指定できる内容"><a class="header" href="#指定できる内容">指定できる内容</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>要素</th><th><code>query</code></th><th><code>query_mut</code></th><th>得られる値</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&amp;T</code></td><td>○</td><td>○</td><td><code>&amp;T</code></td></tr>
+<tr><td><code>&amp;mut T</code></td><td>×</td><td>○</td><td><code>&amp;mut T</code></td></tr>
+<tr><td><code>With&lt;T&gt;</code>、<code>Without&lt;T&gt;</code></td><td>○</td><td>○</td><td>フィルタ自身(<code>_</code>で受けます)</td></tr>
+<tr><td><code>Added&lt;T&gt;</code>、<code>Changed&lt;T&gt;</code></td><td>○</td><td>○</td><td>フィルタ自身(<code>_</code>で受けます)</td></tr>
+<tr><td>2〜8要素のタプル</td><td>○</td><td>○</td><td>各要素の値のタプル</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>タプルのすべての条件を満たすエンティティだけが対象になります。</li>
+<li>要素が1つの場合はタプルにせず、<code>query::&lt;&amp;Position&gt;()</code>のように書きます。</li>
+<li>9個以上の要素が必要な場合は、<code>((&amp;A, &amp;B), &amp;C)</code>のようにタプルを入れ子にできます。</li>
+<li><code>Option&lt;&amp;T&gt;</code>は使えません。省略可能なコンポーネントは、別のクエリの<code>get</code>で調べます。</li>
+<li><code>query</code>に渡せる型は<code>QuerySpec</code>を、<code>query_mut</code>に渡せる型は<code>QueryMutSpec</code>を実装しています。どちらも通常は自分で実装する必要はありません。</li>
+<li>エンティティのIDは常に一緒に返されるため、指定は不要です。</li>
+</ul>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>struct Name(&amp;'static str);
+struct Title(&amp;'static str);
+
+fn print_names(ctx: &amp;mut SystemContext) {
+    let names = ctx.query::&lt;&amp;Name&gt;();
+    let titles = ctx.query::&lt;&amp;Title&gt;();
+    for (entity, name) in names.iter() {
+        // Titleは持っていなくてもかまいません
+        let title = titles.get(entity).map_or("", |title| title.0);
+        println!("{title}{}", name.0);
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Update, print_names);
+</span><span class="boring">app.update();</span></code></pre>
+<h2 id="フィルタ"><a class="header" href="#フィルタ">フィルタ</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィルタ</th><th>対象になるエンティティ</th></tr>
+</thead>
+<tbody>
+<tr><td><code>With&lt;T&gt;</code></td><td><code>T</code>を持つ</td></tr>
+<tr><td><code>Without&lt;T&gt;</code></td><td><code>T</code>を持たない</td></tr>
+<tr><td><code>Added&lt;T&gt;</code></td><td>このtickに<code>T</code>が新しく追加された。置き換えは含みません</td></tr>
+<tr><td><code>Changed&lt;T&gt;</code></td><td>このtickに<code>T</code>が追加、置き換え、または可変参照された</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Added</code>と<code>Changed</code>の記録はtickの最後に消えます。見えるのは、同じtickでより先に行われた変更と、tickの間に行われた変更だけです。詳しくは<a href="#変更検知">変更検知</a>を参照してください。</p>
+<p><code>Changed&lt;T&gt;</code>だけを指定すると、<code>T</code>が<strong>削除された</strong>エンティティも対象になります。<code>(&amp;T, Changed&lt;T&gt;)</code>のように<code>&amp;T</code>と組み合わせると除外できます。</p>
+<h2 id="queryのメソッド"><a class="header" href="#queryのメソッド">Queryのメソッド</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>iter()</code></td><td><code>(Entity, 値)</code>のイテレータを返します</td></tr>
+<tr><td><code>get(entity) -&gt; Option&lt;値&gt;</code></td><td>1つのエンティティの値を返します。条件に合わなければ<code>None</code>です</td></tr>
+<tr><td><code>len() -&gt; usize</code></td><td>条件に合うエンティティを数えます。呼ぶたびに全件を調べます</td></tr>
+<tr><td><code>is_empty() -&gt; bool</code></td><td>条件に合うエンティティがないかどうかを返します</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="querymutのメソッド"><a class="header" href="#querymutのメソッド">QueryMutのメソッド</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>iter_mut()</code></td><td><code>(Entity, 値)</code>のイテレータ(<code>QueryMutIter</code>)を返します</td></tr>
+<tr><td><code>get_mut(entity) -&gt; Option&lt;値&gt;</code></td><td>1つのエンティティの値を返します</td></tr>
+<tr><td><code>len() -&gt; usize</code></td><td><strong>候補</strong>の数を返します</td></tr>
+<tr><td><code>is_empty() -&gt; bool</code></td><td><strong>候補</strong>がないかどうかを返します</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>QueryMut</code>の<code>len</code>と<code>is_empty</code>は、<code>Without</code>、<code>Added</code>、<code>Changed</code>を考慮しません。正確な数が必要な場合は<code>iter_mut().count()</code>を使います。ただし、その場合は<code>&amp;mut T</code>で指定したコンポーネントが変更済みとして記録されます。</p>
+<h2 id="挙動の詳細"><a class="header" href="#挙動の詳細">挙動の詳細</a></h2>
+<ul>
+<li>反復の順序は、エンティティのスロット番号順です。スロットは再利用されるため、作成順とは限りません。</li>
+<li>対象の候補は、クエリを作った時点で決まります。</li>
+<li><code>query_mut</code>に同じコンポーネントを2回指定すると、<strong>パニック</strong>します。<code>(&amp;mut A, &amp;A)</code>だけでなく、<code>(&amp;mut A, With&lt;A&gt;)</code>も該当します。</li>
+<li>1つのシステムで複数のクエリを使う場合は、<a href="#競合のルール">競合のルール</a>に従う必要があります。</li>
+</ul>
+<h2 id="互換用の型"><a class="header" href="#互換用の型">互換用の型</a></h2>
+<p><code>Query2&lt;A, B&gt;</code>は<code>Query&lt;(&amp;A, &amp;B)&gt;</code>の別名です。新しいコードでは<code>Query</code>を使ってください。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="systemcontext"><a class="header" href="#systemcontext">SystemContext</a></h1>
+<p><code>SystemContext</code>は、システムがデータにアクセスするための窓口です。複数のクエリやリソースを同時に取得できます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Age(f32);
+
+fn aging(ctx: &amp;mut SystemContext) {
+    let delta = ctx.resource::&lt;Time&gt;().unwrap().delta().as_secs_f32();
+    let mut ages = ctx.query_mut::&lt;&amp;mut Age&gt;();
+    for (entity, age) in ages.iter_mut() {
+        age.0 += delta;
+        if age.0 &gt; 1.0 {
+            ctx.commands().despawn(entity);
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Update, aging);
+</span><span class="boring">app.update();</span></code></pre>
+<h2 id="メソッド"><a class="header" href="#メソッド">メソッド</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>戻り値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>query::&lt;Q&gt;()</code></td><td><code>Query&lt;Q&gt;</code></td><td>読み取り専用の<a href="#クエリ">クエリ</a></td></tr>
+<tr><td><code>query_mut::&lt;Q&gt;()</code></td><td><code>QueryMut&lt;Q&gt;</code></td><td>変更できるクエリ</td></tr>
+<tr><td><code>resource::&lt;T&gt;()</code></td><td><code>Option&lt;&amp;T&gt;</code></td><td><a href="#リソースとアセット">リソース</a>の参照</td></tr>
+<tr><td><code>resource_mut::&lt;T&gt;()</code></td><td><code>Option&lt;&amp;mut T&gt;</code></td><td>リソースの可変参照。変更済みとして記録されます</td></tr>
+<tr><td><code>message_reader::&lt;T&gt;()</code></td><td><code>Option&lt;MessageReader&lt;T&gt;&gt;</code></td><td><a href="#メッセージ">メッセージ</a>の読み取り。型が未登録なら<code>None</code></td></tr>
+<tr><td><code>message_writer::&lt;T&gt;()</code></td><td><code>MessageWriter&lt;T&gt;</code></td><td>メッセージの書き込み。型が未登録なら登録します</td></tr>
+<tr><td><code>commands()</code></td><td><code>&amp;mut Commands</code></td><td><a href="#commands"><code>Commands</code></a></td></tr>
+<tr><td><code>spawn()</code></td><td><code>Entity</code></td><td>エンティティを予約します。システムの直後に有効になります</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>spawn</code>で予約したエンティティには、同じシステムの中で<code>commands().insert</code>を使ってコンポーネントを追加できます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span><span class="boring">struct Player;
+</span>fn setup(ctx: &amp;mut SystemContext) {
+    let player = ctx.spawn();
+    let commands = ctx.commands();
+    commands.insert(player, Player);
+    commands.insert(player, Transform::default());
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Startup, setup);
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().query::&lt;&amp;Player&gt;().len(), 1);</span></code></pre>
+<h2 id="競合のルール"><a class="header" href="#競合のルール">競合のルール</a></h2>
+<p><code>SystemContext</code>は、取得したコンポーネントとリソースの型を記録し、アクセスが競合すると<strong>パニック</strong>します。エラーメッセージは次のとおりです。</p>
+<pre><code class="language-text">system parameters have conflicting access to the same type
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>先に取得</th><th>後に取得</th><th>結果</th></tr>
+</thead>
+<tbody>
+<tr><td><code>query</code>で<code>A</code></td><td><code>query</code>で<code>A</code></td><td>○</td></tr>
+<tr><td><code>query</code>で<code>A</code></td><td><code>query_mut</code>で<code>A</code></td><td>パニック</td></tr>
+<tr><td><code>query_mut</code>で<code>A</code></td><td><code>query</code>または<code>query_mut</code>で<code>A</code></td><td>パニック</td></tr>
+<tr><td><code>resource::&lt;R&gt;</code></td><td><code>resource::&lt;R&gt;</code></td><td>○</td></tr>
+<tr><td><code>resource::&lt;R&gt;</code></td><td><code>resource_mut::&lt;R&gt;</code></td><td>パニック</td></tr>
+<tr><td><code>resource_mut::&lt;R&gt;</code></td><td><code>resource::&lt;R&gt;</code>または<code>resource_mut::&lt;R&gt;</code></td><td>パニック</td></tr>
+<tr><td><code>message_reader::&lt;M&gt;</code></td><td><code>message_reader::&lt;M&gt;</code></td><td>○</td></tr>
+<tr><td><code>message_reader::&lt;M&gt;</code></td><td><code>message_writer::&lt;M&gt;</code>(逆順も同じ)</td><td>パニック</td></tr>
+</tbody>
+</table>
+</div>
+<p>見落としやすい点は次のとおりです。</p>
+<ul>
+<li><code>query_mut</code>は、<code>&amp;T</code>や<code>With&lt;T&gt;</code>を含め、<strong>指定したすべての型</strong>を排他的に扱います。</li>
+<li><code>Without&lt;T&gt;</code>、<code>Added&lt;T&gt;</code>、<code>Changed&lt;T&gt;</code>の<code>T</code>は記録されません。</li>
+<li>記録は<strong>システムが終わるまで</strong>残ります。クエリを破棄しても、ブロックを抜けても解除されません。</li>
+<li>フィルタで対象が重ならない場合でも、型が同じなら競合します。</li>
+</ul>
+<h3 id="競合を避ける方法"><a class="header" href="#競合を避ける方法">競合を避ける方法</a></h3>
+<p>次のシステムは、<code>Transform</code>を2回可変で取得しているためパニックします。</p>
+<pre><code class="language-rust noplayground should_panic"><span class="boring">use clione::prelude::*;
+</span><span class="boring">struct Player;
+</span><span class="boring">struct Enemy;
+</span>fn conflicting(ctx: &amp;mut SystemContext) {
+    let _players = ctx.query_mut::&lt;(&amp;mut Transform, With&lt;Player&gt;)&gt;();
+    let _enemies = ctx.query_mut::&lt;(&amp;mut Transform, With&lt;Enemy&gt;)&gt;(); // パニック
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Update, conflicting);
+</span><span class="boring">app.update();</span></code></pre>
+<p>クエリを1つにまとめ、種類は読み取り専用のクエリで見分けます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span><span class="boring">struct Player;
+</span><span class="boring">struct Enemy;
+</span>fn merged(ctx: &amp;mut SystemContext) {
+    let players = ctx.query::&lt;&amp;Player&gt;();
+    let enemies = ctx.query::&lt;&amp;Enemy&gt;();
+    let mut transforms = ctx.query_mut::&lt;&amp;mut Transform&gt;();
+
+    for (entity, _) in players.iter() {
+        if let Some(transform) = transforms.get_mut(entity) {
+            transform.translate(Vec2::X);
+        }
+    }
+    for (entity, _) in enemies.iter() {
+        if let Some(transform) = transforms.get_mut(entity) {
+            transform.translate(-Vec2::X);
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Update, merged);
+</span><span class="boring">app.update();</span></code></pre>
+<p>処理が独立している場合は、システムを2つに分ける方法もあります。</p>
+<h2 id="スケジュールの外で使う"><a class="header" href="#スケジュールの外で使う">スケジュールの外で使う</a></h2>
+<p><code>World::system_context()</code>を使うと、システムの外でも<code>SystemContext</code>を作れます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let mut world = World::new();
+let mut ctx = world.system_context();
+let entity = ctx.spawn();
+ctx.commands().insert(entity, Transform::default());
+
+// 自動では適用されません
+world.flush_commands();
+assert!(world.is_alive(entity));</code></pre>
+<p>この場合、既読位置を保存できないため、<code>message_reader</code>は常に<code>None</code>を返します。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="リソースとアセット"><a class="header" href="#リソースとアセット">リソースとアセット</a></h1>
+<h2 id="リソース"><a class="header" href="#リソース">リソース</a></h2>
+<p>リソースは、<code>World</code>に型ごとに1つだけ存在する値です。<code>Send + Sync + 'static</code>を満たす型なら何でも使えます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Score(u32);
+
+let mut app = App::new();
+app.insert_resource(Score(0));
+app.add_systems(ScheduleStage::Update, |ctx: &amp;mut SystemContext| {
+    ctx.resource_mut::&lt;Score&gt;().unwrap().0 += 1;
+});
+app.update();
+assert_eq!(app.world().resource::&lt;Score&gt;().unwrap().0, 1);</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>操作</th><th><code>App</code></th><th><code>World</code></th><th><code>SystemContext</code></th></tr>
+</thead>
+<tbody>
+<tr><td>登録、置き換え</td><td><code>insert_resource</code></td><td><code>insert_resource</code></td><td>-</td></tr>
+<tr><td>参照</td><td>-</td><td><code>resource::&lt;T&gt;()</code></td><td><code>resource::&lt;T&gt;()</code></td></tr>
+<tr><td>可変参照</td><td>-</td><td><code>resource_mut::&lt;T&gt;()</code></td><td><code>resource_mut::&lt;T&gt;()</code></td></tr>
+<tr><td>変更の確認</td><td>-</td><td><code>is_resource_changed::&lt;T&gt;()</code></td><td>-</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><code>resource</code>と<code>resource_mut</code>は<code>Option</code>を返します。未登録なら<code>None</code>です。</li>
+<li><code>resource_mut</code>を呼ぶと、値を変えなくても変更済みとして記録されます。</li>
+<li>リソースを取り除くメソッドはありません。必要であれば<code>Option&lt;T&gt;</code>を包む型を登録してください。</li>
+</ul>
+<h2 id="組み込みリソース"><a class="header" href="#組み込みリソース">組み込みリソース</a></h2>
+<p><code>DefaultPlugin</code>を使うと、次のリソースが利用できます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>リソース</th><th>登録元</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#appexit"><code>AppExit</code></a></td><td><code>App::new</code></td><td>終了の要求</td></tr>
+<tr><td><a href="#time"><code>Time</code></a></td><td><code>App::new</code></td><td>実時間</td></tr>
+<tr><td><a href="#virtualtime"><code>VirtualTime</code></a></td><td><code>App::new</code></td><td>速度変更や一時停止ができる時間</td></tr>
+<tr><td><a href="#fixedtime"><code>FixedTime</code></a></td><td><code>App::new</code></td><td><code>FixedUpdate</code>の時間間隔</td></tr>
+<tr><td><a href="#outputframe"><code>OutputFrame</code></a></td><td><code>DefaultRenderPlugin</code></td><td>描画結果</td></tr>
+<tr><td><code>Assets&lt;&amp;'static str, ImageSource&gt;</code></td><td><code>DefaultRenderPlugin</code></td><td>画像アセット</td></tr>
+<tr><td><a href="#keyboardinput"><code>KeyboardInput</code></a></td><td><code>InputPlugin</code></td><td>キーの状態</td></tr>
+<tr><td><a href="#textinput"><code>TextInput</code></a></td><td><code>InputPlugin</code></td><td>入力されたテキスト</td></tr>
+<tr><td><a href="#inputsettings"><code>InputSettings</code></a></td><td><code>InputPlugin</code></td><td>入力の設定</td></tr>
+<tr><td><a href="#terminalinput"><code>TerminalInput</code></a></td><td><code>TerminalInputPlugin</code></td><td>ターミナル入力の状態とエラー</td></tr>
+<tr><td><a href="#terminalrenderer"><code>TerminalRenderer&lt;Stdout&gt;</code></a></td><td><code>TerminalRenderPlugin</code></td><td>ターミナルへの出力</td></tr>
+<tr><td><a href="#collisionstate"><code>CollisionState</code></a></td><td><code>CollisionPlugin</code></td><td>現在の衝突の一覧</td></tr>
+<tr><td><a href="#spatialhashconfig"><code>SpatialHashConfig</code></a></td><td><code>CollisionPlugin</code></td><td>衝突判定の格子の大きさ</td></tr>
+<tr><td><a href="#並列化"><code>ParallelCollisionConfig</code></a></td><td><code>CollisionPlugin</code></td><td>衝突判定の並列化の設定</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>AudioPlugin</code>は、<code>AudioOutput</code>、<code>AudioSettings</code>、<code>Assets&lt;&amp;'static str, AudioSource&gt;</code>を登録します。</p>
+<h2 id="assets"><a class="header" href="#assets">Assets</a></h2>
+<p><code>Assets&lt;K, T&gt;</code>は、キーで管理する共有データの集まりです。画像や音声を1つだけ読み込み、多数のエンティティから共有するために使います。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+fn load_images(ctx: &amp;mut SystemContext) {
+    let images = ctx
+        .resource_mut::&lt;Assets&lt;&amp;'static str, ImageSource&gt;&gt;()
+        .unwrap();
+    images.insert("ship", ImageSource::Single(Image::from_raw_text("/^\\")));
+    let ship_image = images.get(&amp;"ship").unwrap();
+
+    let ship = ctx.spawn();
+    ctx.commands().insert(ship, Sprite::from_image(ship_image));
+    ctx.commands().insert(ship, Transform::default());
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(8, 8) });
+</span><span class="boring">app.add_systems(ScheduleStage::Startup, load_images);
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().query::&lt;&amp;Sprite&gt;().len(), 1);</span></code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new()</code></td><td>空の集まりを作ります</td></tr>
+<tr><td><code>insert(key, asset)</code></td><td>追加、または置き換えます</td></tr>
+<tr><td><code>get(&amp;key) -&gt; Option&lt;Handle&lt;T&gt;&gt;</code></td><td>ハンドルを返します</td></tr>
+<tr><td><code>remove(&amp;key) -&gt; Option&lt;Handle&lt;T&gt;&gt;</code></td><td>取り除き、そのハンドルを返します</td></tr>
+</tbody>
+</table>
+</div>
+<p>公開フィールドの<code>assets: HashMap&lt;K, Arc&lt;T&gt;&gt;</code>を直接操作することもできます。</p>
+<p><code>&amp;'static str</code>以外のキーを使いたい場合は、<code>Assets&lt;MyKey, ImageSource&gt;</code>のように自分で作ったものをリソースとして登録してください。キーには<code>Hash + Eq</code>が必要です。</p>
+<h2 id="handle"><a class="header" href="#handle">Handle</a></h2>
+<p><code>Handle&lt;T&gt;</code>は、アセットへの共有参照です。中身は公開フィールドの<code>asset: Arc&lt;T&gt;</code>で、クローンしてもデータはコピーされません。</p>
+<ul>
+<li><code>Assets</code>から取り除いても、ハンドルが残っている間はデータが維持されます。</li>
+<li><code>insert</code>で同じキーのアセットを置き換えても、<strong>取得済みのハンドルは古いデータを指したまま</strong>です。反映するには、新しいハンドルを取得し直してください。</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="メッセージ"><a class="header" href="#メッセージ">メッセージ</a></h1>
+<p>メッセージは、システム間でデータを受け渡すためのキューです。<code>Send + Sync + 'static</code>を満たす型なら何でも送れます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Damage(u32);
+struct Health(u32);
+
+fn attack(ctx: &amp;mut SystemContext) {
+    ctx.message_writer::&lt;Damage&gt;().write(Damage(3));
+}
+
+fn apply_damage(ctx: &amp;mut SystemContext) {
+    let mut reader = ctx.message_reader::&lt;Damage&gt;().unwrap();
+    let health = ctx.resource_mut::&lt;Health&gt;().unwrap();
+    for damage in reader.read() {
+        health.0 = health.0.saturating_sub(damage.0);
+    }
+}
+
+let mut app = App::new();
+app.add_message::&lt;Damage&gt;()
+    .insert_resource(Health(10))
+    .add_systems(ScheduleStage::Update, attack)
+    .add_systems(ScheduleStage::Update, apply_damage);
+app.update();
+assert_eq!(app.world().resource::&lt;Health&gt;().unwrap().0, 7);</code></pre>
+<h2 id="登録-1"><a class="header" href="#登録-1">登録</a></h2>
+<p><code>App::add_message::&lt;T&gt;()</code>で型を登録します。<code>message_writer</code>や<code>World::send_message</code>を使ったときにも自動で登録されますが、それより前に<code>message_reader</code>を呼ぶと<code>None</code>になります。最初に登録しておくことをおすすめします。</p>
+<h2 id="保持期間"><a class="header" href="#保持期間">保持期間</a></h2>
+<p>メッセージは、<strong>書き込まれた次のtickの終わりまで</strong>保持されます。このため、読むシステムが書くシステムより先に実行される場合でも、次のtickで受け取れます。2 tick以上読まなかったメッセージは失われます。</p>
+<h2 id="messagereader"><a class="header" href="#messagereader">MessageReader</a></h2>
+<p><code>SystemContext::message_reader::&lt;T&gt;()</code>で取得します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>read()</code></td><td>このシステムがまだ読んでいないメッセージを、古い順に返します</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>既読位置は、システムとメッセージの型ごとに保存されます。複数のシステムが、それぞれ同じメッセージを1回ずつ読めます。</li>
+<li><code>read()</code>を呼んだ時点で、すべて既読になります。イテレータを途中で破棄しても、残りは次回に返されません。</li>
+</ul>
+<h2 id="messagewriter"><a class="header" href="#messagewriter">MessageWriter</a></h2>
+<p><code>SystemContext::message_writer::&lt;T&gt;()</code>で取得します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>write(message)</code></td><td>メッセージを1つ書き込みます</td></tr>
+</tbody>
+</table>
+</div>
+<p>同じシステムの中で、同じ型の<code>message_reader</code>と<code>message_writer</code>を両方使うことはできません。</p>
+<h2 id="worldから使う"><a class="header" href="#worldから使う">Worldから使う</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>add_messages::&lt;T&gt;()</code></td><td>型を登録します</td></tr>
+<tr><td><code>send_message(message)</code></td><td>メッセージを送ります。未登録なら登録します</td></tr>
+<tr><td><code>messages::&lt;T&gt;() -&gt; Option&lt;&amp;Messages&lt;T&gt;&gt;</code></td><td>キューを参照します</td></tr>
+<tr><td><code>messages_mut::&lt;T&gt;() -&gt; Option&lt;&amp;mut Messages&lt;T&gt;&gt;</code></td><td>キューを可変参照します</td></tr>
+<tr><td><code>update_messages()</code></td><td>全キューを次のtickに進めます。<code>App</code>が毎tick呼びます</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="messages"><a class="header" href="#messages">Messages</a></h2>
+<p>キューそのものです。内部では<code>Messages&lt;T&gt;</code>型のリソースとして保存されています。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>write(message)</code></td><td>メッセージを追加します</td></tr>
+<tr><td><code>iter()</code></td><td>保持中のメッセージをすべて、古い順に返します。既読位置には影響しません</td></tr>
+<tr><td><code>iter_from_range(start, end)</code></td><td>これまでに書き込まれた通し番号の範囲で返します</td></tr>
+<tr><td><code>drain()</code></td><td>保持中のメッセージをすべて取り出します。ほかのシステムからは読めなくなります</td></tr>
+<tr><td><code>clear()</code></td><td>保持中のメッセージをすべて破棄します</td></tr>
+<tr><td><code>update()</code></td><td>キューを次のtickに進めます</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="onmessage"><a class="header" href="#onmessage">OnMessage</a></h2>
+<p><code>OnMessage::&lt;T&gt;::new()</code>に登録したシステムは、<code>T</code>のメッセージが保持されているtickの最後に実行されます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>struct Explosion;
+
+fn on_explosion(ctx: &amp;mut SystemContext) {
+    let Some(mut reader) = ctx.message_reader::&lt;Explosion&gt;() else {
+        return;
+    };
+    for _explosion in reader.read() {
+        // 1つのメッセージにつき1回だけ処理されます
+    }
+}
+
+<span class="boring">let mut app = App::new();
+</span>app.add_systems(OnMessage::&lt;Explosion&gt;::new(), on_explosion);
+<span class="boring">app.update();</span></code></pre>
+<p>メッセージは次のtickの終わりまで保持されるため、<strong>1つのメッセージに対してシステムが2回実行されます</strong>。上の例のように<code>message_reader</code>で読み取れば、重複して処理することはありません。</p>
+<h2 id="組み込みメッセージ"><a class="header" href="#組み込みメッセージ">組み込みメッセージ</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メッセージ</th><th>送信元</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#inputevent"><code>InputEvent</code></a></td><td><code>TerminalInputPlugin</code></td><td>キー、テキスト、リサイズ、終了要求</td></tr>
+<tr><td><a href="#collisionevent"><code>CollisionEvent</code></a></td><td><code>CollisionPlugin</code></td><td>衝突の開始、継続、終了</td></tr>
+<tr><td><a href="#collisionerror"><code>CollisionError</code></a></td><td><code>CollisionPlugin</code></td><td>不正なコライダー</td></tr>
+<tr><td><a href="#playsound"><code>PlaySound</code></a></td><td>ゲーム側が送信</td><td>効果音の再生要求</td></tr>
+<tr><td><a href="#audiofinished"><code>AudioFinished</code></a></td><td><code>AudioPlugin</code></td><td>再生の完了</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="旧名称"><a class="header" href="#旧名称">旧名称</a></h2>
+<p>次の名前は、互換性のために残されています。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>旧名称</th><th>現在の名称</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Events&lt;T&gt;</code></td><td><code>Messages&lt;T&gt;</code></td></tr>
+<tr><td><code>Messages::send</code></td><td><code>Messages::write</code></td></tr>
+<tr><td><code>OnEvent&lt;T&gt;</code></td><td><code>OnMessage&lt;T&gt;</code></td></tr>
+<tr><td><code>World::add_events</code></td><td><code>World::add_messages</code></td></tr>
+<tr><td><code>World::add_event</code>、<code>World::send_event</code></td><td><code>World::send_message</code></td></tr>
+<tr><td><code>World::events</code>、<code>World::events_mut</code></td><td><code>World::messages</code>、<code>World::messages_mut</code></td></tr>
+</tbody>
+</table>
+</div>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ステート"><a class="header" href="#ステート">ステート</a></h1>
+<p><code>State&lt;S&gt;</code>は、「メニュー」「プレイ中」のような画面や状態の切り替えを管理するリソースです。<code>S</code>には<code>Clone + PartialEq + Send + Sync + 'static</code>が必要です。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+#[derive(Clone, PartialEq)]
+enum GameState {
+    Menu,
+    Playing,
+}
+
+fn start_game(ctx: &amp;mut SystemContext) {
+    ctx.resource_mut::&lt;State&lt;GameState&gt;&gt;()
+        .unwrap()
+        .set(GameState::Playing);
+}
+
+fn spawn_stage(ctx: &amp;mut SystemContext) {
+    let stage = ctx.spawn();
+    ctx.commands().insert(stage, Transform::default());
+}
+
+fn play(ctx: &amp;mut SystemContext) {
+    // 特定のステートでだけ処理したい場合は、値を確認します
+    if *ctx.resource::&lt;State&lt;GameState&gt;&gt;().unwrap().get() != GameState::Playing {
+        return;
+    }
+    // ゲームの処理
+}
+
+let mut app = App::new();
+app.init_state(GameState::Menu)
+    .add_systems(ScheduleStage::Startup, start_game)
+    .add_systems(OnEnter(GameState::Playing), spawn_stage)
+    .add_systems(ScheduleStage::Update, play);
+app.update();
+assert_eq!(app.world().query::&lt;&amp;Transform&gt;().len(), 1);</code></pre>
+<h2 id="登録-2"><a class="header" href="#登録-2">登録</a></h2>
+<p><code>App::init_state(state)</code>で、初期値とともに登録します。<code>init_state(&amp;mut app, state)</code>という同じ働きの関数と、<code>World::init_state</code>もあります。</p>
+<h2 id="stateのメソッド"><a class="header" href="#stateのメソッド">Stateのメソッド</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(initial)</code></td><td>ステートを作ります。通常は<code>init_state</code>を使います</td></tr>
+<tr><td><code>get() -&gt; &amp;S</code></td><td>現在の値を返します</td></tr>
+<tr><td><code>set(next) -&gt; bool</code></td><td>値を変更します。現在と同じ値なら何もせず<code>false</code>を返します</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>set</code>を呼ぶと、<code>get</code>はすぐに新しい値を返します。</p>
+<h2 id="onenterとonexit"><a class="header" href="#onenterとonexit">OnEnterとOnExit</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>登録先</th><th>実行されるとき</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OnExit(state)</code></td><td>値が<code>state</code>から別の値に変わったとき</td></tr>
+<tr><td><code>OnEnter(state)</code></td><td>値が<code>state</code>に変わったとき。初期値の場合は最初のtick</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>実行されるのは、<code>set</code>を呼んだ<strong>次のtickの最初</strong>です。<code>Startup</code>で変更した場合は同じtickに実行されます。</li>
+<li><code>OnExit</code>は<code>OnEnter</code>より先に実行されます。<code>OnExit</code>の時点で、<code>get</code>はすでに新しい値を返します。</li>
+<li>同じ値への<code>set</code>では実行されません。</li>
+</ul>
+<h3 id="遷移の前に複数回変更した場合"><a class="header" href="#遷移の前に複数回変更した場合">遷移の前に複数回変更した場合</a></h3>
+<p><code>OnExit</code>と<code>OnEnter</code>が実行される前に<code>set</code>を複数回呼ぶと、<strong>最後の変更だけ</strong>が遷移として扱われます。<code>Menu</code>から<code>Playing</code>、続けて<code>GameOver</code>に変更すると、実行されるのは<code>OnExit(Playing)</code>と<code>OnEnter(GameOver)</code>です。<code>OnExit(Menu)</code>と<code>OnEnter(Playing)</code>は実行されません。</p>
+<p>同様に、最初のtickより前、または<code>Startup</code>で初期値から変更すると、初期値の<code>OnEnter</code>は実行されず、<code>OnExit</code>だけが実行されます。</p>
+<h2 id="画面ごとにエンティティを片付ける"><a class="header" href="#画面ごとにエンティティを片付ける">画面ごとにエンティティを片付ける</a></h2>
+<p>ステートに属するエンティティに目印のコンポーネントを付け、<code>OnExit</code>でまとめて削除します。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span><span class="boring">#[derive(Clone, PartialEq)]
+</span><span class="boring">enum GameState { Menu, Playing }
+</span>struct MenuEntity;
+
+fn close_menu(ctx: &amp;mut SystemContext) {
+    let entities = ctx.query::&lt;&amp;MenuEntity&gt;();
+    for (entity, _) in entities.iter() {
+        ctx.commands().despawn(entity);
+    }
+}
+
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.init_state(GameState::Menu);
+</span><span class="boring">let e = app.world_mut().spawn();
+</span><span class="boring">app.world_mut().insert(e, MenuEntity);
+</span>app.add_systems(OnExit(GameState::Menu), close_menu);
+<span class="boring">app.update();
+</span><span class="boring">app.world_mut().resource_mut::&lt;State&lt;GameState&gt;&gt;().unwrap().set(GameState::Playing);
+</span><span class="boring">app.update();
+</span><span class="boring">assert!(!app.world().is_alive(e));</span></code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="時間"><a class="header" href="#時間">時間</a></h1>
+<p>Clioneには3種類の時計があり、いずれも<code>App::new</code>がリソースとして登録します。時間は<code>std::time::Duration</code>で表します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>リソース</th><th>用途</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Time</code></td><td>実時間。UIやアニメーションなど、一時停止の影響を受けたくない処理</td></tr>
+<tr><td><code>VirtualTime</code></td><td>ゲーム内の時間。一時停止やスローモーションに対応したい処理</td></tr>
+<tr><td><code>FixedTime</code></td><td><code>FixedUpdate</code>の時間間隔</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="time"><a class="header" href="#time">Time</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>delta()</code></td><td>前のtickからの経過時間</td></tr>
+<tr><td><code>elapsed()</code></td><td><code>delta</code>の合計。アプリケーションの開始からの時間</td></tr>
+<tr><td><code>zero()</code></td><td>ゼロの時計を作ります</td></tr>
+</tbody>
+</table>
+</div>
+<p>移動量には<code>delta</code>を掛けます。こうすると、フレームレートが変わっても速さが一定になります。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn move_right(ctx: &amp;mut SystemContext) {
+    let delta = ctx.resource::&lt;Time&gt;().unwrap().delta().as_secs_f32();
+    let mut query = ctx.query_mut::&lt;&amp;mut Transform&gt;();
+    for (_, transform) in query.iter_mut() {
+        // 1秒間に10セル進みます
+        transform.translation.x += 10.0 * delta;
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Update, move_right);
+</span><span class="boring">app.update();</span></code></pre>
+<p>最初のtickの<code>delta</code>は、<code>App::new</code>を呼んでからの時間です。初期化に時間がかかると、大きな値になることがあります。</p>
+<h2 id="virtualtime"><a class="header" href="#virtualtime">VirtualTime</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>delta()</code></td><td>速度を反映した、このtickの経過時間。一時停止中はゼロ</td></tr>
+<tr><td><code>elapsed()</code></td><td><code>delta</code>の合計</td></tr>
+<tr><td><code>set_speed(speed)</code></td><td>時間の速さを設定します。<code>1.0</code>が等速で、負の値は<code>0.0</code>になります</td></tr>
+<tr><td><code>speed()</code></td><td>現在の速さ</td></tr>
+<tr><td><code>set_paused(paused)</code></td><td>一時停止、または再開します</td></tr>
+<tr><td><code>is_paused()</code></td><td>一時停止中かどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>set_speed</code>と<code>set_paused</code>は、<strong>次のtick</strong>から反映されます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn toggle_pause(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    if input.just_pressed(Key::Escape) {
+        let time = ctx.resource_mut::&lt;VirtualTime&gt;().unwrap();
+        time.set_paused(!time.is_paused());
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, toggle_pause);
+</span><span class="boring">app.update();</span></code></pre>
+<p>一時停止しても、<code>Update</code>のシステムは実行され続けます。止まるのは<code>VirtualTime</code>と、それで動く<code>FixedUpdate</code>だけです。<code>Update</code>の処理も止めたい場合は、<code>Time</code>ではなく<code>VirtualTime</code>の<code>delta</code>を使うか、<a href="#ステート">ステート</a>で処理を分けてください。</p>
+<h2 id="fixedtime"><a class="header" href="#fixedtime">FixedTime</a></h2>
+<p><code>FixedUpdate</code>は、<code>VirtualTime</code>の経過時間を一定間隔に区切って実行されます。既定の間隔は16ミリ秒です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(step)</code></td><td>間隔を指定して作ります。<strong>ゼロを渡さないでください</strong>。tickが終わらなくなります</td></tr>
+<tr><td><code>step()</code></td><td>設定されている間隔</td></tr>
+<tr><td><code>set_step(step)</code></td><td>間隔を変更します。ゼロは1ナノ秒になります</td></tr>
+<tr><td><code>delta()</code></td><td><code>FixedUpdate</code>の1回分の時間</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use std::time::Duration;
+
+let mut app = App::new();
+app.insert_resource(FixedTime::new(Duration::from_millis(20)));
+app.insert_resource(0_u32);
+app.add_systems(ScheduleStage::FixedUpdate, |ctx: &amp;mut SystemContext| {
+    // FixedUpdateでは、TimeではなくFixedTimeのdeltaを使います
+    let _delta = ctx.resource::&lt;FixedTime&gt;().unwrap().delta();
+    *ctx.resource_mut::&lt;u32&gt;().unwrap() += 1;
+});
+
+app.update_with_delta(Duration::from_millis(50));
+assert_eq!(app.world().resource::&lt;u32&gt;(), Some(&amp;2)); // 残りの10ミリ秒は繰り越されます</code></pre>
+<p>注意点は次のとおりです。</p>
+<ul>
+<li>1 tickの実行回数に<strong>上限はありません</strong>。<code>FixedUpdate</code>の処理が間隔より長くかかると、遅れが積み重なっていきます。</li>
+<li>1 tickに0回のことも、複数回のこともあります。<code>just_pressed</code>のような1 tickだけの入力を<code>FixedUpdate</code>で直接読むと、見落としたり二重に処理したりします。<code>Update</code>で読み取り、リソースなどに保存してから使ってください。</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="数学"><a class="header" href="#数学">数学</a></h1>
+<p>すべて<code>clione_core</code>の型です。<code>Vec2</code>、<code>Vec2i</code>、<code>Mat2</code>、<code>Affine2</code>は<code>prelude</code>に含まれます。定数とスカラー関数は<code>clione::clione_core</code>からインポートします。</p>
+<h2 id="vec2"><a class="header" href="#vec2">Vec2</a></h2>
+<p><code>f32</code>の2次元ベクトルです。公開フィールドは<code>x</code>と<code>y</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>定数</th><th>値</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ZERO</code></td><td><code>(0, 0)</code></td></tr>
+<tr><td><code>ONE</code></td><td><code>(1, 1)</code></td></tr>
+<tr><td><code>X</code></td><td><code>(1, 0)</code>(右)</td></tr>
+<tr><td><code>Y</code></td><td><code>(0, 1)</code>(<strong>下</strong>)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(x, y)</code></td><td>ベクトルを作ります</td></tr>
+<tr><td><code>splat(value)</code></td><td>両方の成分が同じベクトルを作ります</td></tr>
+<tr><td><code>length()</code>、<code>length_squared()</code></td><td>長さ、長さの2乗</td></tr>
+<tr><td><code>distance(rhs)</code>、<code>distance_squared(rhs)</code></td><td>距離、距離の2乗</td></tr>
+<tr><td><code>dot(rhs)</code></td><td>内積</td></tr>
+<tr><td><code>cross(rhs)</code></td><td>外積(スカラー)。<code>rhs</code>が時計回りの側にあると正になります</td></tr>
+<tr><td><code>normalize()</code></td><td>長さを1にします。長さがゼロ、または有限でなければ<code>ZERO</code>を返します</td></tr>
+<tr><td><code>normalize_or_zero()</code></td><td><code>normalize</code>の別名</td></tr>
+<tr><td><code>perpendicular()</code></td><td>画面上で時計回りに90度回転します</td></tr>
+<tr><td><code>lerp(rhs, t)</code></td><td>線形補間。<code>t</code>は制限されません</td></tr>
+<tr><td><code>abs()</code></td><td>各成分の絶対値</td></tr>
+<tr><td><code>min(rhs)</code>、<code>max(rhs)</code></td><td>成分ごとの最小、最大</td></tr>
+<tr><td><code>clamp(min, max)</code></td><td>成分ごとに範囲内に収めます</td></tr>
+<tr><td><code>component_mul(rhs)</code>、<code>component_div(rhs)</code></td><td>成分ごとの乗算、除算</td></tr>
+<tr><td><code>is_finite()</code></td><td>両方の成分が有限かどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p>演算子は<code>+</code>、<code>-</code>、<code>+=</code>、<code>-=</code>、単項の<code>-</code>、<code>f32</code>との<code>*</code>、<code>/</code>、<code>*=</code>、<code>/=</code>が使えます。<code>f32 * Vec2</code>とも書けます。ベクトル同士の<code>*</code>はありません。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let direction = Vec2::new(3.0, 4.0);
+assert_eq!(direction.length(), 5.0);
+
+let velocity = direction.normalize() * 10.0;
+assert!((velocity.length() - 10.0).abs() &lt; 0.001);
+assert_eq!(Vec2::ZERO.normalize(), Vec2::ZERO);</code></pre>
+<h2 id="vec2i"><a class="header" href="#vec2i">Vec2i</a></h2>
+<p><code>i32</code>の2次元ベクトルで、セルの位置を表します。公開フィールドは<code>x</code>と<code>y</code>です。<code>Eq</code>と<code>Hash</code>を実装しているため、<code>HashMap</code>のキーに使えます。</p>
+<p><code>new(x, y)</code>で作ります。演算子は<code>+</code>、<code>-</code>、<code>+=</code>、<code>-=</code>、単項の<code>-</code>、<code>i32</code>との<code>*</code>、<code>/</code>、<code>*=</code>、<code>/=</code>です。</p>
+<h3 id="変換"><a class="header" href="#変換">変換</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>変換</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Vec2i::from(vec2)</code></td><td>各成分を<strong>切り下げ</strong>ます。<code>-0.5</code>は<code>-1</code>になります</td></tr>
+<tr><td><code>Vec2::from(vec2i)</code></td><td>そのまま変換します</td></tr>
+<tr><td><code>Vec2i::from(size)</code></td><td>幅と高さを<code>x</code>と<code>y</code>にします</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="mat2"><a class="header" href="#mat2">Mat2</a></h2>
+<p>回転と拡大縮小を表す、列優先の2×2行列です。公開フィールドは<code>x_axis</code>と<code>y_axis</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IDENTITY</code></td><td>単位行列</td></tr>
+<tr><td><code>from_cols(x_axis, y_axis)</code></td><td>列から作ります</td></tr>
+<tr><td><code>from_angle(angle)</code></td><td>回転行列</td></tr>
+<tr><td><code>from_scale(scale)</code></td><td>拡大縮小の行列</td></tr>
+<tr><td><code>determinant()</code></td><td>行列式</td></tr>
+<tr><td><code>transpose()</code></td><td>転置行列</td></tr>
+<tr><td><code>inverse() -&gt; Option&lt;Mat2&gt;</code></td><td>逆行列。存在しなければ<code>None</code></td></tr>
+<tr><td><code>transform_vector(vector)</code></td><td>ベクトルを変換します。<code>matrix * vector</code>と同じです</td></tr>
+<tr><td><code>mul_mat2(rhs)</code></td><td>行列の積。<code>matrix * rhs</code>と同じで、<code>rhs</code>が先に適用されます</td></tr>
+<tr><td><code>is_finite()</code></td><td>全要素が有限かどうか</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="affine2"><a class="header" href="#affine2">Affine2</a></h2>
+<p>行列に平行移動を加えた変換です。公開フィールドは<code>matrix2</code>と<code>translation</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IDENTITY</code></td><td>何も変えない変換</td></tr>
+<tr><td><code>new(matrix2, translation)</code></td><td>行列と平行移動から作ります</td></tr>
+<tr><td><code>from_translation(translation)</code></td><td>平行移動だけの変換</td></tr>
+<tr><td><code>from_rotation(angle)</code></td><td>回転だけの変換</td></tr>
+<tr><td><code>from_scale(scale)</code></td><td>拡大縮小だけの変換</td></tr>
+<tr><td><code>from_scale_rotation_translation(scale, rotation, translation)</code></td><td>拡大縮小、回転、平行移動の順に適用する変換</td></tr>
+<tr><td><code>transform_point(point)</code></td><td>点を変換します</td></tr>
+<tr><td><code>transform_vector(vector)</code></td><td>方向を変換します。平行移動は無視します</td></tr>
+<tr><td><code>inverse() -&gt; Option&lt;Affine2&gt;</code></td><td>逆変換</td></tr>
+<tr><td><code>inverse_transform_point(point) -&gt; Option&lt;Vec2&gt;</code></td><td>逆変換で点を変換します</td></tr>
+<tr><td><code>mul_affine2(rhs)</code></td><td>変換の合成。<code>a * rhs</code>と同じで、<code>rhs</code>が先に適用されます</td></tr>
+<tr><td><code>determinant()</code></td><td>行列部分の行列式</td></tr>
+<tr><td><code>is_finite()</code></td><td>全成分が有限かどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p>多くの点を逆変換する場合は、<code>inverse()</code>の結果を使い回すと効率的です。</p>
+<h2 id="定数とスカラー関数"><a class="header" href="#定数とスカラー関数">定数とスカラー関数</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PI</code>、<code>TAU</code></td><td>π、2π</td></tr>
+<tr><td><code>FRAC_PI_2</code>、<code>FRAC_PI_4</code></td><td>π/2、π/4</td></tr>
+<tr><td><code>clamp(value, min, max)</code></td><td>値を範囲内に収めます</td></tr>
+<tr><td><code>lerp(a, b, t)</code></td><td>線形補間。<code>t</code>は制限されません</td></tr>
+<tr><td><code>remap(value, in_min, in_max, out_min, out_max) -&gt; Option&lt;f32&gt;</code></td><td>範囲を別の範囲に変換します。入力範囲の長さがゼロなら<code>None</code></td></tr>
+<tr><td><code>sin_cos(angle) -&gt; (f32, f32)</code></td><td>サインとコサインの<strong>近似値</strong>。角度が有限でなければ両方<code>NaN</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground">use clione::clione_core::{lerp, remap};
+
+assert_eq!(lerp(0.0, 10.0, 0.5), 5.0);
+// HP 30/120 を幅20のゲージに変換します
+assert_eq!(remap(30.0, 0.0, 120.0, 0.0, 20.0), Some(5.0));</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="transformと階層"><a class="header" href="#transformと階層">Transformと階層</a></h1>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コンポーネント</th><th>意味</th><th>変更する人</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Transform</code></td><td>親から見た位置、回転、拡大率</td><td>ゲーム</td></tr>
+<tr><td><code>GlobalTransform</code></td><td>ワールドでの位置、回転、拡大率</td><td><code>TransformPlugin</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>TransformPlugin</code>は、<code>PreUpdate</code>で<code>Transform</code>から<code>GlobalTransform</code>を計算します。<code>GlobalTransform</code>を自分で追加する必要はありません。</p>
+<h2 id="transform"><a class="header" href="#transform">Transform</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>translation</code></td><td><code>Vec2</code></td><td>位置</td></tr>
+<tr><td><code>rotation</code></td><td><code>f32</code></td><td>回転(ラジアン)。正の値は画面上で時計回り</td></tr>
+<tr><td><code>scale</code></td><td><code>Vec2</code></td><td>拡大率</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IDENTITY</code></td><td>原点、回転なし、等倍。<code>Transform::default()</code>と同じです</td></tr>
+<tr><td><code>new(translation, rotation, scale)</code></td><td>すべてを指定して作ります</td></tr>
+<tr><td><code>from_translation(translation)</code></td><td>位置だけを指定して作ります</td></tr>
+<tr><td><code>from_rotation(rotation)</code></td><td>回転だけを指定して作ります</td></tr>
+<tr><td><code>from_scale(scale)</code></td><td>拡大率だけを指定して作ります</td></tr>
+<tr><td><code>translate(translation)</code></td><td>親の座標系で移動します</td></tr>
+<tr><td><code>rotate(rotation)</code></td><td>回転を加えます</td></tr>
+<tr><td><code>scale_by(scale)</code></td><td>拡大率を成分ごとに掛けます</td></tr>
+<tr><td><code>compute_affine() -&gt; Affine2</code></td><td>アフィン変換に変換します</td></tr>
+<tr><td><code>transform_point(point)</code></td><td>ローカル座標の点を親の座標に変換します</td></tr>
+<tr><td><code>is_finite()</code></td><td>すべての値が有限かどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>translate</code>、<code>rotate</code>、<code>scale_by</code>は<code>&amp;mut Self</code>を返すため、続けて呼び出せます。</p>
+<blockquote>
+<p>回転と拡大率は、<strong>スプライトの見た目を変えません</strong>。子エンティティの位置と、<code>Rectangle</code>コライダーの回転にだけ影響します。衝突判定では、エンティティの拡大率は無視されます。</p>
+</blockquote>
+<h2 id="globaltransform"><a class="header" href="#globaltransform">GlobalTransform</a></h2>
+<p>読み取り専用として扱います。書き換えても、次の<code>PreUpdate</code>で上書きされます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IDENTITY</code></td><td>ワールドの原点</td></tr>
+<tr><td><code>translation() -&gt; Vec2</code></td><td>ワールドでの位置</td></tr>
+<tr><td><code>affine() -&gt; &amp;Affine2</code>、<code>compute_affine() -&gt; Affine2</code></td><td>アフィン変換</td></tr>
+<tr><td><code>transform_point(point)</code></td><td>ローカル座標の点をワールド座標に変換します</td></tr>
+<tr><td><code>transform_vector(vector)</code></td><td>方向をワールド座標に変換します</td></tr>
+<tr><td><code>inverse_transform_point(point) -&gt; Option&lt;Vec2&gt;</code></td><td>ワールド座標の点をローカル座標に変換します</td></tr>
+<tr><td><code>inverse() -&gt; Option&lt;GlobalTransform&gt;</code></td><td>逆変換</td></tr>
+<tr><td><code>determinant()</code>、<code>is_finite()</code></td><td>行列式、有限かどうか</td></tr>
+<tr><td><code>from_transform(&amp;transform)</code></td><td>親のないエンティティの値を計算します</td></tr>
+<tr><td><code>from_parent(&amp;parent, &amp;local)</code></td><td>親の値から子の値を計算します</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Update</code>で<code>Transform</code>を変更した場合、<code>GlobalTransform</code>に反映されるのは次のtickです。スポーンした直後のエンティティは、次の<code>PreUpdate</code>まで<code>GlobalTransform</code>を持ちません。</p>
+<h2 id="親子関係"><a class="header" href="#親子関係">親子関係</a></h2>
+<p><code>add_child(parent, child)</code>で親子関係を作ります。<code>World</code>と<code>Commands</code>の両方にあります。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_core::CorePlugins, prelude::*};
+
+let mut app = App::new();
+app.add_plugins(CorePlugins);
+
+let world = app.world_mut();
+let ship = world.spawn();
+world.insert(ship, Transform::from_translation(Vec2::new(10.0, 5.0)));
+let turret = world.spawn();
+world.insert(turret, Transform::from_translation(Vec2::new(2.0, 0.0)));
+world.add_child(ship, turret);
+
+app.update();
+let global = app.world().get::&lt;GlobalTransform&gt;(turret).unwrap();
+assert_eq!(global.translation(), Vec2::new(12.0, 5.0));</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コンポーネント</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Parent(pub Entity)</code></td><td>親。子に付きます</td></tr>
+<tr><td><code>Children(pub Vec&lt;Entity&gt;)</code></td><td>子の一覧。親に付きます</td></tr>
+</tbody>
+</table>
+</div>
+<p>どちらも<code>clione::clione_core</code>からインポートします。</p>
+<ul>
+<li>計算は、<code>Transform</code>を持ち<code>Parent</code>を持たないエンティティから始まり、<code>Children</code>をたどって進みます。</li>
+<li>最上位の親は<code>Transform</code>を持つ必要があります。持たない場合、その子孫は計算されません。</li>
+<li><code>Transform</code>を持たない子は、親と同じ位置に置かれます。</li>
+<li>関係を循環させないでください。</li>
+</ul>
+<h2 id="削除と付け替え"><a class="header" href="#削除と付け替え">削除と付け替え</a></h2>
+<p>階層には、自動で行われないことがいくつかあります。</p>
+<ul>
+<li>親を<code>despawn</code>しても、<strong>子は残ります</strong>。残った子は<code>Parent</code>を持ち続けるため、<code>GlobalTransform</code>が更新されなくなります。</li>
+<li>子を<code>despawn</code>しても、親の<code>Children</code>からは取り除かれません。描画や計算に影響はありませんが、一覧には無効なエンティティが残ります。</li>
+<li>すでに親がいる子に<code>add_child</code>を呼んでも、<strong>親は変わりません</strong>。新しい親の<code>Children</code>には追加されるため、両方の親に属した状態になります。</li>
+</ul>
+<p>子孫ごと削除する関数と、親を付け替える関数の例を示します。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_core::{Children, Parent}, prelude::*};
+
+fn despawn_recursive(world: &amp;mut World, entity: Entity) {
+    let children = world
+        .get::&lt;Children&gt;(entity)
+        .map(|children| children.0.clone())
+        .unwrap_or_default();
+    for child in children {
+        despawn_recursive(world, child);
+    }
+    world.despawn(entity);
+}
+
+fn set_parent(world: &amp;mut World, child: Entity, parent: Entity) {
+    if let Some(Parent(old)) = world.remove::&lt;Parent&gt;(child)
+        &amp;&amp; let Some(children) = world.get_mut::&lt;Children&gt;(old)
+    {
+        children.0.retain(|&amp;entity| entity != child);
+    }
+    world.add_child(parent, child);
+}
+<span class="boring">
+</span><span class="boring">let mut world = World::new();
+</span><span class="boring">let (a, b, c) = (world.spawn(), world.spawn(), world.spawn());
+</span><span class="boring">world.add_child(a, c);
+</span><span class="boring">set_parent(&amp;mut world, c, b);
+</span><span class="boring">assert_eq!(world.get::&lt;Parent&gt;(c).unwrap().0, b);
+</span><span class="boring">assert!(world.get::&lt;Children&gt;(a).unwrap().0.is_empty());
+</span><span class="boring">despawn_recursive(&amp;mut world, b);
+</span><span class="boring">assert!(!world.is_alive(c) &amp;&amp; world.is_alive(a));</span></code></pre>
+<p><code>SystemContext</code>を使うシステムで子孫ごと削除する場合は、<code>Children</code>のクエリをたどって<code>commands().despawn</code>を呼びます。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="セルとフレーム"><a class="header" href="#セルとフレーム">セルとフレーム</a></h1>
+<p>描画の基礎になる型です。すべて<code>prelude</code>に含まれます。</p>
+<h2 id="size"><a class="header" href="#size">Size</a></h2>
+<p>セル単位の大きさです。公開フィールドは<code>width: u16</code>と<code>height: u16</code>で、<code>Size::new(width, height)</code>で作ります。</p>
+<h2 id="rect"><a class="header" href="#rect">Rect</a></h2>
+<p>セル単位の長方形です。公開フィールドは左上の位置<code>min: Vec2i</code>と、大きさ<code>size: Size</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(min, size)</code></td><td>長方形を作ります</td></tr>
+<tr><td><code>contains(point) -&gt; bool</code></td><td>点が内側にあるかどうか。右端と下端は含みません</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="color"><a class="header" href="#color">Color</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Default</code></td><td>ターミナルの既定の色。<strong>不透明</strong>です</td></tr>
+<tr><td><code>Indexed(u8)</code></td><td>256色パレットの番号</td></tr>
+<tr><td><code>Rgb { r, g, b }</code></td><td>RGBカラー。<code>Color::rgb(r, g, b)</code>でも作れます</td></tr>
+<tr><td><code>Transparent</code></td><td>色を持たず、下に描かれた色が見えます</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>convert_transparent_to_default()</code></td><td><code>Transparent</code>を<code>Default</code>に変換します</td></tr>
+<tr><td><code>convert_to_rgb()</code></td><td><code>Rgb</code>に変換します。<code>Default</code>と<code>Transparent</code>は<code>Default</code>になります</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>convert_to_rgb</code>は、<code>Indexed</code>の番号を赤3ビット、緑3ビット、青2ビットとして解釈します。これは一般的なターミナルの256色パレットとは異なるため、見た目の色とは一致しません。</p>
+<p>RGBカラーに対応していないターミナルでは、<code>Indexed</code>を使ってください。</p>
+<h2 id="cell"><a class="header" href="#cell">Cell</a></h2>
+<p>1マス分の文字と色です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>glyph</code></td><td><code>Option&lt;char&gt;</code></td><td>文字。<code>None</code>なら下の文字が見えます</td></tr>
+<tr><td><code>foreground</code></td><td><code>Color</code></td><td>文字色</td></tr>
+<tr><td><code>background</code></td><td><code>Color</code></td><td>背景色</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>文字</th><th>色</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Cell::new('@')</code></td><td><code>'@'</code></td><td><code>Default</code></td></tr>
+<tr><td><code>Cell::default()</code></td><td>なし</td><td><code>Default</code></td></tr>
+<tr><td><code>Cell::transparent()</code></td><td>なし</td><td><code>Transparent</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>foreground(color)</code>、<code>background(color)</code></td><td>色を変えたセルを返します</td></tr>
+<tr><td><code>is_glyph_transparent()</code></td><td>文字がないかどうか</td></tr>
+<tr><td><code>is_transparent()</code></td><td>文字がなく、両方の色が<code>Transparent</code>かどうか</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let cell = Cell::new('@')
+    .foreground(Color::rgb(255, 200, 0))
+    .background(Color::Transparent);
+assert_eq!(cell.glyph, Some('@'));</code></pre>
+<blockquote>
+<p><code>Cell::new</code>の背景色は<code>Color::Default</code>で、下に描かれた背景色を隠します。下の背景を残したい場合は、背景色を<code>Color::Transparent</code>にしてください。</p>
+</blockquote>
+<h2 id="layer"><a class="header" href="#layer">Layer</a></h2>
+<p><code>Layer(pub i16)</code>は、カメラが描画対象を選ぶためのラベルです。<strong>描画の前後関係は決めません</strong>。前後関係については<a href="#描画順">描画順</a>を参照してください。</p>
+<h2 id="frame"><a class="header" href="#frame">Frame</a></h2>
+<p>セルを並べた長方形の領域です。左上が<code>(0, 0)</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(size)</code></td><td><code>Cell::default()</code>で埋めたフレームを作ります</td></tr>
+<tr><td><code>new_transparent(size)</code></td><td><code>Cell::transparent()</code>で埋めたフレームを作ります</td></tr>
+<tr><td><code>size()</code></td><td>大きさ</td></tr>
+<tr><td><code>get(point) -&gt; Option&lt;Cell&gt;</code></td><td>セルを返します。範囲外なら<code>None</code></td></tr>
+<tr><td><code>set(point, cell) -&gt; bool</code></td><td>セルを置き換えます。範囲外なら<code>false</code></td></tr>
+<tr><td><code>clear()</code>、<code>clear_transparent()</code></td><td>全体を<code>Cell::default()</code>、<code>Cell::transparent()</code>で埋めます</td></tr>
+<tr><td><code>cells() -&gt; &amp;[Cell]</code></td><td>全セルを行ごとに並べたスライス</td></tr>
+<tr><td><code>index(point) -&gt; Option&lt;usize&gt;</code></td><td><code>cells()</code>の中での位置</td></tr>
+<tr><td><code>iter()</code></td><td><code>(Vec2i, Cell)</code>のイテレータ</td></tr>
+<tr><td><code>project_from_frame(&amp;source)</code></td><td>別のフレームの内容と大きさをコピーします</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="outputframe"><a class="header" href="#outputframe">OutputFrame</a></h2>
+<p>すべてのカメラの描画先になるリソースです。<code>DefaultRenderPlugin</code>が登録します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>frame: Frame</code></td><td>合成された結果</td></tr>
+<tr><td><code>glyph_order</code>、<code>foreground_order</code>、<code>background_order</code></td><td>各セルの文字、文字色、背景色を書き込んだ<code>(カメラのorder, 優先度)</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(size)</code></td><td>透明なフレームを作ります</td></tr>
+<tr><td><code>set(point, cell, camera_order, object_priority) -&gt; bool</code></td><td>優先度を考慮してセルを描きます。範囲外なら<code>false</code></td></tr>
+<tr><td><code>clear()</code></td><td>全体を透明にし、優先度の記録を消します</td></tr>
+<tr><td><code>refresh_rendered_order()</code></td><td>優先度の記録だけを消します</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>set</code>は、文字、文字色、背景色を<strong>別々に</strong>判定します。透明な部分と、より高い優先度ですでに描かれた部分は変更しません。優先度が同じなら、後から描いたものが残ります。</p>
+<h3 id="直接描画する"><a class="header" href="#直接描画する">直接描画する</a></h3>
+<p>スプライトを使わずに、<code>OutputFrame</code>へ直接描くこともできます。毎tick消去されるため、<code>RenderPrepare</code>で消去の後に描きます。</p>
+<pre><code class="language-rust noplayground">use clione::{DefaultRenderPlugin, prelude::*};
+
+fn draw_border(ctx: &amp;mut SystemContext) {
+    let output = ctx.resource_mut::&lt;OutputFrame&gt;().unwrap();
+    let size = output.frame.size();
+    for x in 0..i32::from(size.width) {
+        // カメラのorderを大きくすると、すべてのスプライトより手前になります
+        output.set(Vec2i::new(x, 0), Cell::new('-'), i32::MAX, 0);
+    }
+}
+
+let mut app = App::new();
+app.add_plugins(DefaultRenderPlugin {
+    output_frame_size: Size::new(10, 3),
+});
+app.add_systems_in_set(ScheduleStage::RenderPrepare, RenderSpritesSet, draw_border)
+    .unwrap();
+app.update();
+
+let frame = &amp;app.world().resource::&lt;OutputFrame&gt;().unwrap().frame;
+assert_eq!(frame.get(Vec2i::new(9, 0)).unwrap().glyph, Some('-'));</code></pre>
+<h2 id="terminalsize"><a class="header" href="#terminalsize">TerminalSize</a></h2>
+<p><code>TerminalSize(pub Size)</code>は、ターミナルの大きさを表す型です。0.2.0では、この型の値をリソースとして登録するプラグインはありません。大きさの変化は<a href="#inputevent"><code>InputEvent::Resize</code></a>で受け取れます。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="カメラとスプライト"><a class="header" href="#カメラとスプライト">カメラとスプライト</a></h1>
+<p><code>DefaultRenderPlugin</code>は、有効なカメラに映るすべてのスプライトを<a href="#outputframe"><code>OutputFrame</code></a>に描画します。描画には次の2つが必要です。</p>
+<ul>
+<li><code>Camera</code>と<code>Transform</code>を持つエンティティ</li>
+<li>スプライトのコンポーネントと<code>Transform</code>を持つエンティティ</li>
+</ul>
+<pre><code class="language-rust noplayground">use clione::{DefaultRenderPlugin, clione_core::CorePlugins, clione_render::Camera, prelude::*};
+
+const VIEW: Size = Size::new(80, 24);
+
+fn setup(ctx: &amp;mut SystemContext) {
+    let camera = ctx.spawn();
+    let label = ctx.spawn();
+    let commands = ctx.commands();
+
+    commands.insert(
+        camera,
+        Camera {
+            target_rect: Rect::new(Vec2i::new(0, 0), VIEW),
+            ..Default::default()
+        },
+    );
+    commands.insert(camera, Transform::default());
+
+    let mut text = TextSprite::new("HELLO");
+    text.update_cells_cache();
+    commands.insert(label, text);
+    commands.insert(label, Transform::from_translation(Vec2::new(10.0, 5.0)));
+}
+
+let mut app = App::new();
+app.add_plugins(CorePlugins)
+    .add_plugins(DefaultRenderPlugin { output_frame_size: VIEW })
+    .add_systems(ScheduleStage::Startup, setup);
+app.update();
+
+let frame = &amp;app.world().resource::&lt;OutputFrame&gt;().unwrap().frame;
+assert_eq!(frame.get(Vec2i::new(10, 5)).unwrap().glyph, Some('H'));</code></pre>
+<p><code>DefaultPlugin</code>には<code>CorePlugins</code>と<code>DefaultRenderPlugin</code>が含まれています。</p>
+<h2 id="camera"><a class="header" href="#camera">Camera</a></h2>
+<p><code>clione::clione_render::Camera</code>は<code>prelude</code>に含まれません。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>既定値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>target_rect</code></td><td><code>Rect</code></td><td><strong>空</strong></td><td><code>OutputFrame</code>のどこに描くか。大きさは、映るワールドの範囲にもなります</td></tr>
+<tr><td><code>center</code></td><td><code>Vec2</code></td><td><code>(0, 0)</code></td><td>映る範囲の左上から、カメラの位置までの距離</td></tr>
+<tr><td><code>layer</code></td><td><code>HashSet&lt;Layer&gt;</code></td><td><code>{Layer(0)}</code></td><td>映すレイヤー</td></tr>
+<tr><td><code>order</code></td><td><code>i32</code></td><td><code>0</code></td><td>大きいカメラほど手前に描かれます</td></tr>
+<tr><td><code>is_active</code></td><td><code>bool</code></td><td><code>true</code></td><td><code>false</code>なら何も描きません</td></tr>
+</tbody>
+</table>
+</div>
+<p>既定の<code>target_rect</code>は大きさがゼロなので、<strong>設定しないと何も表示されません</strong>。</p>
+<p><code>center</code>を<code>target_rect</code>の半分の大きさにすると、カメラの位置が画面の中央になります。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::{clione_render::Camera, prelude::*};
+</span><span class="boring">const VIEW: Size = Size::new(80, 24);
+</span>let camera = Camera {
+    center: Vec2::new(40.0, 12.0),
+    target_rect: Rect::new(Vec2i::new(0, 0), VIEW),
+    ..Default::default()
+};</code></pre>
+<p>カメラの回転と拡大率は、映り方に影響しません。</p>
+<h3 id="複数のカメラ"><a class="header" href="#複数のカメラ">複数のカメラ</a></h3>
+<p>カメラごとに<code>target_rect</code>を分けると、画面を分割できます。同じ範囲に重ねると、スクロールするゲーム画面の上に固定のUIを表示できます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::{clione_render::Camera, prelude::*};
+</span><span class="boring">const VIEW: Size = Size::new(80, 24);
+</span>const UI: Layer = Layer(1);
+
+let ui_camera = Camera {
+    target_rect: Rect::new(Vec2i::new(0, 0), VIEW),
+    layer: [UI].into(),
+    order: 1, // ゲーム画面のカメラ(order 0)より手前
+    ..Default::default()
+};</code></pre>
+<p>UIのスプライトには<code>layer: UI</code>を設定します。UI用のカメラを動かさなければ、UIの位置は固定されます。</p>
+<h2 id="スプライトの共通フィールド"><a class="header" href="#スプライトの共通フィールド">スプライトの共通フィールド</a></h2>
+<p><code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>には、次の公開フィールドがあります。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>priority</code></td><td><code>i32</code></td><td>同じカメラの中では、大きいほど手前に描かれます</td></tr>
+<tr><td><code>layer</code></td><td><code>Layer</code></td><td>このレイヤーを含むカメラにだけ映ります</td></tr>
+<tr><td><code>center</code></td><td><code>Vec2</code></td><td>スプライトの左上から、エンティティの位置までの距離</td></tr>
+<tr><td><code>active</code></td><td><code>bool</code></td><td><code>false</code>なら描かれません</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Sprite</code>と<code>TextSprite</code>の初期値は、<code>priority: 0</code>、<code>layer: Layer(0)</code>、<code>center: (0, 0)</code>、<code>active: true</code>です。</p>
+<p><code>center</code>が<code>(0, 0)</code>のとき、エンティティの位置はスプライトの<strong>左上</strong>になります。描画位置の小数部分は切り下げられます。</p>
+<h2 id="sprite"><a class="header" href="#sprite">Sprite</a></h2>
+<p><code>Assets</code>で共有する画像を描きます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>固有のフィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>image</code></td><td><code>Handle&lt;ImageSource&gt;</code></td><td>描く画像</td></tr>
+<tr><td><code>atlas_index</code></td><td><code>usize</code></td><td>アトラスの何番目の画像を描くか。1枚の画像では<code>0</code>にします</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new()</code></td><td>空の画像を持つスプライトを作ります</td></tr>
+<tr><td><code>from_image(handle)</code></td><td>画像を指定して作ります</td></tr>
+<tr><td><code>with_image(handle)</code>、<code>with_priority(priority)</code>、<code>with_center(center)</code></td><td>値を設定して返します</td></tr>
+<tr><td><code>cells() -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>選択中の画像のセル</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>atlas_index</code>が範囲外だと、何も描かれません。</p>
+<h2 id="textsprite"><a class="header" href="#textsprite">TextSprite</a></h2>
+<p>1行のテキストを描きます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>固有のフィールド</th><th>型</th><th>初期値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>text</code></td><td><code>String</code></td><td>-</td><td>表示する文字列</td></tr>
+<tr><td><code>foreground_color</code></td><td><code>Color</code></td><td><code>Default</code></td><td>文字色</td></tr>
+<tr><td><code>background_color</code></td><td><code>Color</code></td><td><code>Default</code></td><td>背景色</td></tr>
+<tr><td><code>cells_cache</code></td><td><code>Option&lt;Vec&lt;Cell&gt;&gt;</code></td><td><code>None</code></td><td>実際に描かれるセル</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>TextSprite::new(text)</code>で作ります。作成した後と、<code>text</code>や色を変更した後には、必ず<code>update_cells_cache()</code>を呼んでください。<strong>呼ぶまで表示に反映されません</strong>。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>struct Score(u32);
+struct ScoreLabel;
+
+fn update_score_label(ctx: &amp;mut SystemContext) {
+    let score = ctx.resource::&lt;Score&gt;().unwrap().0;
+    let mut labels = ctx.query_mut::&lt;(&amp;mut TextSprite, With&lt;ScoreLabel&gt;)&gt;();
+    for (_, (sprite, _)) in labels.iter_mut() {
+        let text = format!("SCORE {score}");
+        if sprite.text != text {
+            sprite.text = text;
+            sprite.update_cells_cache();
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.insert_resource(Score(0)).add_systems(ScheduleStage::Update, update_score_label);
+</span><span class="boring">app.update();</span></code></pre>
+<p>改行には対応していません。複数行を表示するには、行ごとにエンティティを作るか、<code>CellsSprite</code>を使います。</p>
+<h2 id="cellssprite"><a class="header" href="#cellssprite">CellsSprite</a></h2>
+<p>セルを自分で持つスプライトです。内容が動的に変わる絵や、共有する必要のない絵に使います。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>固有のフィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cells</code></td><td><code>Vec&lt;Cell&gt;</code></td><td>行ごとに並べたセル</td></tr>
+<tr><td><code>size</code></td><td><code>Size</code></td><td>大きさ</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>new</code>や<code>Default</code>はないため、全フィールドを指定して作ります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let image = Image::from_raw_text("HP\n##");
+let sprite = CellsSprite {
+    cells: image.cells,
+    size: image.size,
+    priority: 0,
+    center: Vec2::ZERO,
+    layer: Layer(0),
+    active: true,
+};</code></pre>
+<h2 id="image"><a class="header" href="#image">Image</a></h2>
+<p>1枚の画像です。公開フィールドは<code>size: Size</code>と、行ごとに並べた<code>cells: Vec&lt;Cell&gt;</code>です。</p>
+<p><code>Image::from_raw_text(text)</code>は、テキストの各行を画像の行に変換します。</p>
+<ul>
+<li>色は文字色、背景色とも<code>Color::Default</code>です。</li>
+<li>空白文字は<strong>不透明</strong>です。透明にするには、変換後にセルを置き換えます。</li>
+<li>短い行の右側は、透明なセルで埋められます。</li>
+</ul>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let mut image = Image::from_raw_text(" ^ \n/|\\");
+assert_eq!(image.size, Size::new(3, 2));
+
+for cell in &amp;mut image.cells {
+    if cell.glyph == Some(' ') {
+        *cell = Cell::transparent();
+    } else {
+        cell.foreground = Color::rgb(0, 255, 255);
+        cell.background = Color::Transparent;
+    }
+}</code></pre>
+<p>ファイルから読み込む方法は<a href="#画像ファイル">画像ファイル</a>を参照してください。</p>
+<h2 id="imageatlas"><a class="header" href="#imageatlas">ImageAtlas</a></h2>
+<p>同じ大きさの画像を複数まとめたものです。アニメーションに使います。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>index</code>、<code>size</code>、<code>cells</code></td><td>現在の番号、1枚の大きさ、全画像のセル(公開フィールド)</td></tr>
+<tr><td><code>new(index, size, cells)</code></td><td>セルから作ります</td></tr>
+<tr><td><code>from_image(index, &amp;image)</code></td><td>1枚の画像から作ります</td></tr>
+<tr><td><code>from_images(index, &amp;images)</code></td><td>複数の画像から作ります。大きさが違うと<strong>パニック</strong>します</td></tr>
+<tr><td><code>add_image(&amp;image)</code></td><td>画像を末尾に追加します。大きさが違うと<strong>パニック</strong>します</td></tr>
+<tr><td><code>cells_at(index) -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>指定した番号の画像のセル</td></tr>
+<tr><td><code>current_cells() -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>現在の番号の画像のセル</td></tr>
+<tr><td><code>step_index()</code>、<code>back_index()</code></td><td>番号を次、前に動かします。端では反対側に戻ります</td></tr>
+<tr><td><code>iter()</code></td><td>各画像のセルのイテレータ</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Sprite</code>が描く画像は、アトラスの<code>index</code>ではなく**<code>Sprite::atlas_index</code>**で決まります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use std::time::Duration;
+
+struct Animation {
+    frames: usize,
+    interval: Duration,
+    elapsed: Duration,
+}
+
+fn animate(ctx: &amp;mut SystemContext) {
+    let delta = ctx.resource::&lt;Time&gt;().unwrap().delta();
+    let mut query = ctx.query_mut::&lt;(&amp;mut Sprite, &amp;mut Animation)&gt;();
+    for (_, (sprite, animation)) in query.iter_mut() {
+        animation.elapsed += delta;
+        if animation.elapsed &gt;= animation.interval {
+            animation.elapsed = Duration::ZERO;
+            sprite.atlas_index = (sprite.atlas_index + 1) % animation.frames;
+        }
+    }
+}
+
+let atlas = ImageAtlas::from_images(
+    0,
+    &amp;[Image::from_raw_text("(o)"), Image::from_raw_text("(-)")],
+);
+let source = ImageSource::Atlas(atlas);
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Update, animate);
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(source.size(), Size::new(3, 1));</span></code></pre>
+<h2 id="imagesource"><a class="header" href="#imagesource">ImageSource</a></h2>
+<p><code>Sprite</code>が使うアセットの型で、<code>Single(Image)</code>または<code>Atlas(ImageAtlas)</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>size()</code></td><td>1枚の大きさ</td></tr>
+<tr><td><code>cells() -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>1枚の画像、またはアトラスの現在の画像のセル</td></tr>
+<tr><td><code>cells_at(index) -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>指定した番号の画像のセル。<code>Single</code>では<code>0</code>だけが有効です</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="描画順"><a class="header" href="#描画順">描画順</a></h2>
+<p>前後関係は、次の順で決まります。</p>
+<ol>
+<li><code>Camera::order</code>が大きい方が手前</li>
+<li>スプライトの<code>priority</code>が大きい方が手前</li>
+<li>どちらも同じなら、後から描いた方が手前。種類が違えば<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>の順、同じ種類ならエンティティのスロット番号順に描かれます</li>
+</ol>
+<p><code>Layer</code>の数値は前後関係に影響しません。</p>
+<p>文字、文字色、背景色は別々に合成されます。手前のセルの一部が透明なら、その部分だけ下の内容が見えます。</p>
+<h2 id="独自のスプライト"><a class="header" href="#独自のスプライト">独自のスプライト</a></h2>
+<p><code>RenderableSprite</code>を実装し、<code>render_sprite::&lt;T&gt;</code>を<code>RenderSpritesSet</code>に登録します。</p>
+<pre><code class="language-rust noplayground">use clione::{
+    DefaultRenderPlugin,
+    clione_render::{RenderableSprite, render_sprite},
+    prelude::*,
+};
+
+struct Gauge {
+    cells: Vec&lt;Cell&gt;,
+}
+
+impl RenderableSprite for Gauge {
+    fn cells(&amp;self) -&gt; Option&lt;&amp;[Cell]&gt; {
+        Some(&amp;self.cells)
+    }
+    fn size(&amp;self) -&gt; Size {
+        Size::new(self.cells.len() as u16, 1)
+    }
+    fn priority(&amp;self) -&gt; i32 {
+        10
+    }
+    fn center(&amp;self) -&gt; Vec2 {
+        Vec2::ZERO
+    }
+    fn layer(&amp;self) -&gt; Layer {
+        Layer(0)
+    }
+    fn active(&amp;self) -&gt; bool {
+        true
+    }
+}
+
+let mut app = App::new();
+app.add_plugins(DefaultRenderPlugin {
+    output_frame_size: Size::new(80, 24),
+});
+app.add_systems_in_set(
+    ScheduleStage::RenderPrepare,
+    RenderSpritesSet,
+    render_sprite::&lt;Gauge&gt;,
+)
+.unwrap();
+<span class="boring">app.update();</span></code></pre>
+<p><code>cells</code>が<code>None</code>を返すと何も描かれません。<code>clear_output_frame</code>は<code>OutputFrame</code>を消去するシステムで、<code>DefaultRenderPlugin</code>が登録します。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="入力-1"><a class="header" href="#入力-1">入力</a></h1>
+<p><code>TerminalInputPlugin</code>がターミナルから読み取った入力を<code>InputEvent</code>として送り、<code>InputPlugin</code>がそれを<code>KeyboardInput</code>と<code>TextInput</code>に反映します。どちらも<code>DefaultPlugin</code>に含まれます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>使うもの</th><th>用途</th></tr>
+</thead>
+<tbody>
+<tr><td><code>KeyboardInput</code></td><td>移動や決定などの操作</td></tr>
+<tr><td><code>TextInput</code></td><td>名前の入力など、文字列の入力</td></tr>
+<tr><td><code>InputEvent</code>メッセージ</td><td>修飾キーの判定、リサイズ、入力の順序が必要な処理</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="keyboardinput"><a class="header" href="#keyboardinput">KeyboardInput</a></h2>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Player;
+
+fn move_player(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    let mut direction = Vec2::ZERO;
+    if input.just_pressed(Key::Left) {
+        direction.x -= 1.0;
+    }
+    if input.just_pressed(Key::Right) || input.just_pressed(Key::Char('d')) {
+        direction.x += 1.0;
+    }
+
+    let mut players = ctx.query_mut::&lt;(&amp;mut Transform, With&lt;Player&gt;)&gt;();
+    for (_, (transform, _)) in players.iter_mut() {
+        transform.translate(direction);
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, move_player);
+</span><span class="boring">app.update();</span></code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>just_pressed(key) -&gt; bool</code></td><td>このtickに押されたかどうか。長押しによるキーリピートも含みます</td></tr>
+<tr><td><code>pressed(key) -&gt; bool</code></td><td>押されているかどうか。押されたtickも含みます</td></tr>
+<tr><td><code>just_released(key) -&gt; bool</code></td><td>このtickに離されたかどうか</td></tr>
+<tr><td><code>get(key) -&gt; InputState</code></td><td>キーの状態</td></tr>
+<tr><td><code>quit_requested() -&gt; bool</code></td><td>このtickにCtrl+Cなどで終了が要求されたかどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>key</code>には<code>Key</code>または<code>KeyCode</code>を渡せます(<code>KeyIdentifier</code>トレイト)。</p>
+<p><code>InputState</code>は<code>JustPressed</code>、<code>Pressed</code>、<code>JustReleased</code>、<code>Released</code>のいずれかです。</p>
+<h3 id="キーを離したことの検出"><a class="header" href="#キーを離したことの検出">キーを離したことの検出</a></h3>
+<p>キーを離したことを通知しないターミナルがあります。その場合、一度押したキーの<code>pressed</code>は**<code>true</code>のまま**になります。</p>
+<ul>
+<li>Windowsでは常に通知されます。</li>
+<li>それ以外では、Kittyキーボードプロトコルに対応したターミナルで通知されます。</li>
+<li>判定の結果は<a href="#inputsettings"><code>TerminalCapabilities::key_release</code></a>で確認できますが、実際より楽観的な値になることがあります。</li>
+</ul>
+<p>すべての環境で動かしたいゲームでは、<code>just_pressed</code>を使ってください。ターミナルがキーリピートを送るため、長押しにも反応します。</p>
+<h3 id="1-tickの間に押して離した場合"><a class="header" href="#1-tickの間に押して離した場合">1 tickの間に押して離した場合</a></h3>
+<p>同じtickの中でキーが押されて離されると、<code>just_released</code>だけが<code>true</code>になり、**<code>just_pressed</code>は<code>false</code>**になります。tickの間隔が長いゲームで入力の取りこぼしが問題になる場合は、<code>InputEvent</code>を直接読み取ってください。</p>
+<h2 id="textinput"><a class="header" href="#textinput">TextInput</a></h2>
+<p>キーボードの配列や貼り付けを反映したテキストです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>just_received() -&gt; Option&lt;&amp;str&gt;</code></td><td>このtickに入力されたテキスト</td></tr>
+<tr><td><code>received() -&gt; &amp;str</code></td><td>最後に入力されたテキスト。過去のtickのものを含みます</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>struct PlayerName(String);
+
+fn edit_name(ctx: &amp;mut SystemContext) {
+    let text = ctx.resource::&lt;TextInput&gt;().unwrap();
+    let keys = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    let name = ctx.resource_mut::&lt;PlayerName&gt;().unwrap();
+    if let Some(text) = text.just_received() {
+        name.0.push_str(text);
+    }
+    if keys.just_pressed(Key::Backspace) {
+        name.0.pop();
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).insert_resource(PlayerName(String::new()));
+</span><span class="boring">app.add_systems(ScheduleStage::Update, edit_name);
+</span><span class="boring">app.world_mut().send_message(InputEvent::Text("abc".into()));
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().resource::&lt;PlayerName&gt;().unwrap().0, "abc");</span></code></pre>
+<p>貼り付けたテキストには、改行などの制御文字が含まれることがあります。</p>
+<h2 id="key"><a class="header" href="#key">Key</a></h2>
+<p>キーボード配列や修飾キーを反映した、論理的なキーです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>キー</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Char(char)</code></td><td>文字キー。スペースは<code>Key::Char(' ')</code></td></tr>
+<tr><td><code>Enter</code>、<code>Escape</code>、<code>Backspace</code></td><td>各キー</td></tr>
+<tr><td><code>Up</code>、<code>Down</code>、<code>Left</code>、<code>Right</code></td><td>矢印キー</td></tr>
+<tr><td><code>Code(KeyCode)</code></td><td>それ以外のキー。例: <code>Key::Code(KeyCode::Tab)</code>、<code>Key::Code(KeyCode::F1)</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Key::Char('a')</code>と<code>Key::Char('A')</code>は<strong>別のキー</strong>です。Caps LockやShiftに左右されないようにするには、両方を調べます。</p>
+<h2 id="keycode"><a class="header" href="#keycode">KeyCode</a></h2>
+<p>キーの物理的な位置を、USキーボードの名前で表します。</p>
+<p><strong>ターミナルからの入力では、文字キーの<code>KeyCode</code>は得られません</strong>。<code>KeyCode::KeyA</code>や<code>KeyCode::Space</code>を調べても常に<code>false</code>になるので、<code>Key::Char</code>を使ってください。ターミナル入力で得られる<code>KeyCode</code>は、次のものだけです。</p>
+<ul>
+<li><code>Escape</code>、<code>Enter</code>、<code>Backspace</code>、<code>Tab</code>、<code>Delete</code>、<code>Insert</code></li>
+<li><code>ArrowUp</code>、<code>ArrowDown</code>、<code>ArrowLeft</code>、<code>ArrowRight</code>、<code>Home</code>、<code>End</code>、<code>PageUp</code>、<code>PageDown</code></li>
+<li><code>F1</code>〜<code>F35</code></li>
+<li><code>CapsLock</code>、<code>ScrollLock</code>、<code>NumLock</code>、<code>PrintScreen</code>、<code>Pause</code>、<code>ContextMenu</code>、<code>Numpad5</code></li>
+</ul>
+<p>実際にどのキーが届くかは、ターミナルによって異なります。Shift+Tabも<code>Tab</code>として届きます。</p>
+<p>すべてのバリアントは次のとおりです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>分類</th><th>バリアント</th></tr>
+</thead>
+<tbody>
+<tr><td>文字</td><td><code>KeyA</code>〜<code>KeyZ</code>、<code>Digit0</code>〜<code>Digit9</code>、<code>Space</code></td></tr>
+<tr><td>記号</td><td><code>Backquote</code>、<code>Backslash</code>、<code>BracketLeft</code>、<code>BracketRight</code>、<code>Comma</code>、<code>Equal</code>、<code>Minus</code>、<code>Period</code>、<code>Quote</code>、<code>Semicolon</code>、<code>Slash</code>、<code>IntlBackslash</code>、<code>IntlRo</code>、<code>IntlYen</code></td></tr>
+<tr><td>修飾</td><td><code>ShiftLeft</code>、<code>ShiftRight</code>、<code>ControlLeft</code>、<code>ControlRight</code>、<code>AltLeft</code>、<code>AltRight</code>、<code>SuperLeft</code>、<code>SuperRight</code>、<code>CapsLock</code>、<code>Fn</code>、<code>FnLock</code>、<code>Meta</code>、<code>Hyper</code></td></tr>
+<tr><td>編集</td><td><code>Enter</code>、<code>Tab</code>、<code>Backspace</code>、<code>Delete</code>、<code>Insert</code>、<code>ContextMenu</code>、<code>Help</code></td></tr>
+<tr><td>移動</td><td><code>ArrowUp</code>、<code>ArrowDown</code>、<code>ArrowLeft</code>、<code>ArrowRight</code>、<code>Home</code>、<code>End</code>、<code>PageUp</code>、<code>PageDown</code></td></tr>
+<tr><td>日本語、韓国語</td><td><code>Convert</code>、<code>NonConvert</code>、<code>KanaMode</code>、<code>Hiragana</code>、<code>Katakana</code>、<code>Lang1</code>〜<code>Lang5</code></td></tr>
+<tr><td>テンキー</td><td><code>NumLock</code>、<code>Numpad0</code>〜<code>Numpad9</code>、<code>NumpadAdd</code>、<code>NumpadSubtract</code>、<code>NumpadMultiply</code>、<code>NumpadDivide</code>、<code>NumpadDecimal</code>、<code>NumpadComma</code>、<code>NumpadEnter</code>、<code>NumpadEqual</code>、<code>NumpadBackspace</code>、<code>NumpadClear</code>、<code>NumpadClearEntry</code>、<code>NumpadHash</code>、<code>NumpadStar</code>、<code>NumpadParenLeft</code>、<code>NumpadParenRight</code>、<code>NumpadMemoryAdd</code>、<code>NumpadMemoryClear</code>、<code>NumpadMemoryRecall</code>、<code>NumpadMemoryStore</code>、<code>NumpadMemorySubtract</code></td></tr>
+<tr><td>ファンクション</td><td><code>Escape</code>、<code>F1</code>〜<code>F35</code>、<code>PrintScreen</code>、<code>ScrollLock</code>、<code>Pause</code></td></tr>
+<tr><td>ブラウザ</td><td><code>BrowserBack</code>、<code>BrowserFavorites</code>、<code>BrowserForward</code>、<code>BrowserHome</code>、<code>BrowserRefresh</code>、<code>BrowserSearch</code>、<code>BrowserStop</code></td></tr>
+<tr><td>メディア</td><td><code>MediaPlayPause</code>、<code>MediaSelect</code>、<code>MediaStop</code>、<code>MediaTrackNext</code>、<code>MediaTrackPrevious</code>、<code>AudioVolumeDown</code>、<code>AudioVolumeMute</code>、<code>AudioVolumeUp</code></td></tr>
+<tr><td>システム</td><td><code>Eject</code>、<code>LaunchApp1</code>、<code>LaunchApp2</code>、<code>LaunchMail</code>、<code>Power</code>、<code>Sleep</code>、<code>WakeUp</code>、<code>Turbo</code>、<code>Abort</code>、<code>Resume</code>、<code>Suspend</code></td></tr>
+<tr><td>Sunキーボード</td><td><code>Again</code>、<code>Copy</code>、<code>Cut</code>、<code>Find</code>、<code>Open</code>、<code>Paste</code>、<code>Props</code>、<code>Select</code>、<code>Undo</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="inputevent"><a class="header" href="#inputevent">InputEvent</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Keyboard(KeyboardEvent)</code></td><td>キーが押された、または離された</td></tr>
+<tr><td><code>Text(String)</code></td><td>テキストが入力された、または貼り付けられた</td></tr>
+<tr><td><code>Resize(Size)</code></td><td>ターミナルの大きさが変わった</td></tr>
+<tr><td><code>Quit</code></td><td>終了が要求された</td></tr>
+</tbody>
+</table>
+</div>
+<p>文字を入力すると、<code>Keyboard</code>と<code>Text</code>の両方が送られます。CtrlまたはAltを押している間は、<code>Text</code>は送られません。Ctrl+Cでは<code>Keyboard</code>と<code>Quit</code>が送られます。</p>
+<h3 id="keyboardevent"><a class="header" href="#keyboardevent">KeyboardEvent</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>Key</code></td><td>論理的なキー</td></tr>
+<tr><td><code>key_code</code></td><td><code>Option&lt;KeyCode&gt;</code></td><td>キーの位置。得られなければ<code>None</code></td></tr>
+<tr><td><code>modifiers</code></td><td><code>KeyboardModifiers</code></td><td>修飾キー</td></tr>
+<tr><td><code>state</code></td><td><code>ButtonState</code></td><td><code>Pressed</code>または<code>Released</code>。キーリピートは<code>Pressed</code>です</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="keyboardmodifiers"><a class="header" href="#keyboardmodifiers">KeyboardModifiers</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SHIFT</code>、<code>CONTROL</code>、<code>ALT</code>、<code>SUPER</code>、<code>HYPER</code>、<code>META</code></td><td>修飾キー</td></tr>
+<tr><td><code>CAPS_LOCK</code>、<code>NUM_LOCK</code></td><td>ロックの状態</td></tr>
+<tr><td><code>KEYPAD</code></td><td>テンキーからの入力</td></tr>
+<tr><td><code>contains(other) -&gt; bool</code></td><td><code>other</code>のフラグをすべて含むかどうか</td></tr>
+<tr><td><code>a | b</code>、<code>a |= b</code></td><td>フラグを組み合わせます</td></tr>
+<tr><td><code>bits()</code>、<code>from_bits_truncate(bits)</code></td><td>ビット値との変換</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>KeyboardInput</code>は修飾キーの状態を持ちません。Ctrl+Sのような組み合わせは、イベントから判定します。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn shortcuts(ctx: &amp;mut SystemContext) {
+    let Some(mut events) = ctx.message_reader::&lt;InputEvent&gt;() else {
+        return;
+    };
+    for event in events.read() {
+        if let InputEvent::Keyboard(keyboard) = event
+            &amp;&amp; keyboard.state == ButtonState::Pressed
+            &amp;&amp; keyboard.modifiers.contains(KeyboardModifiers::CONTROL)
+            &amp;&amp; keyboard.key == Key::Char('s')
+        {
+            // 保存の処理
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, shortcuts);
+</span><span class="boring">app.update();</span></code></pre>
+<h2 id="inputsettings"><a class="header" href="#inputsettings">InputSettings</a></h2>
+<p>入力の設定を持つリソースです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>mode: InputMode</code></td><td>入力モード</td></tr>
+<tr><td><code>capabilities: TerminalCapabilities</code></td><td>検出されたターミナルの機能</td></tr>
+<tr><td><code>set_mode(mode)</code></td><td>入力モードを変更します。次の<code>PreInput</code>で反映されます</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>InputMode</code></th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Raw</code>(既定)</td><td>キーをすぐに受け取ります。入力した文字は画面に表示されません</td></tr>
+<tr><td><code>Line</code></td><td>通常のターミナルのモードに戻します。行の読み取りは未実装のため、<strong>イベントは送られません</strong></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>TerminalCapabilities</code>のフィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key_code</code></td><td>拡張キーボード入力が有効かどうか</td></tr>
+<tr><td><code>key_release</code></td><td>キーを離したことが通知されるかどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p>どちらの型も<code>KeyCodeSupport</code>で、<code>Supported</code>、<code>Unsupported</code>、<code>Unknown</code>のいずれかです。<code>Startup</code>で設定されます。ターミナルは要求に応答しないため、<code>Supported</code>でも実際には対応していないことがあります。</p>
+<h2 id="入力を自分で送る"><a class="header" href="#入力を自分で送る">入力を自分で送る</a></h2>
+<p><code>InputEvent</code>を送れば、ターミナル以外の入力元やテストからも操作できます。例は<a href="#テスト">テスト</a>を参照してください。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ターミナル"><a class="header" href="#ターミナル">ターミナル</a></h1>
+<p><code>clione_terminal</code>は、<a href="https://crates.io/crates/crossterm">crossterm</a>を使ってターミナルの入出力を行います。通常は<code>DefaultPlugin</code>に任せれば、直接操作する必要はありません。</p>
+<h2 id="terminalrenderplugin"><a class="header" href="#terminalrenderplugin">TerminalRenderPlugin</a></h2>
+<p><code>Render</code>ステージで、<code>OutputFrame</code>を標準出力に表示します。</p>
+<ul>
+<li>プラグインを追加した時点で、代替画面に切り替え、カーソルを隠し、行の折り返しを無効にします。</li>
+<li>最初のフレームは全体を、それ以降は<strong>変更されたセルだけ</strong>を出力します。</li>
+<li><code>OutputFrame</code>リソースが必要です。<code>DefaultRenderPlugin</code>を使わない場合は、自分で登録してください。</li>
+<li>標準出力に書き込めない場合はパニックします。</li>
+</ul>
+<h2 id="terminalinputplugin"><a class="header" href="#terminalinputplugin">TerminalInputPlugin</a></h2>
+<p><code>PreInput</code>ステージで入力を読み取り、<a href="#inputevent"><code>InputEvent</code></a>を送ります。</p>
+<ul>
+<li>入力を待たないため、ゲームループは止まりません。</li>
+<li>1 tickに処理するイベントは最大256個です。残りは次のtickで処理します。</li>
+<li>Kittyキーボードプロトコルとブラケットペーストを有効にします。対応していないターミナルでも、通常のキー入力は使えます。</li>
+<li>読み取りに失敗すると、エラーを記録して<code>AppExit</code>を要求します。</li>
+</ul>
+<h3 id="ctrlc"><a class="header" href="#ctrlc">Ctrl+C</a></h3>
+<p>rawモードでは、Ctrl+Cは通常のキー入力です。<code>InputEvent::Quit</code>が送られ、<code>KeyboardInput::quit_requested()</code>が<code>true</code>になりますが、<strong>ゲームは自動では終了しません</strong>。終了処理は<a href="#appexit"><code>AppExit</code></a>で行ってください。</p>
+<p>キーではなくプロセスへのシグナルとして届いた場合は、<code>InputEvent::Quit</code>を送るとともに<code>AppExit</code>も要求します。</p>
+<h2 id="終了時の復元"><a class="header" href="#終了時の復元">終了時の復元</a></h2>
+<p><code>App::run</code>が終わると、ターミナルは元の状態に戻ります。<code>TerminalRenderer</code>と<code>TerminalInput</code>が破棄されたときにも復元されるため、途中でパニックした場合も、通常は元に戻ります。ただし、<code>panic = "abort"</code>を設定した場合や、<code>std::process::exit</code>で終了した場合は復元されません。</p>
+<p>終了後、標準エラー出力に入力の状態が1行表示されます。</p>
+<pre><code class="language-text">clione_terminal: input status: mode=Raw, raw_mode=used and restored, kitty_keyboard=enabled and restored, bracketed_paste=enabled and restored, ctrl_c_handler=installed, last_error=none
+</code></pre>
+<h2 id="デバッグ出力"><a class="header" href="#デバッグ出力">デバッグ出力</a></h2>
+<p>ゲームの実行中に<code>println!</code>や<code>eprintln!</code>を使うと、画面が乱れます。パニックのメッセージも代替画面に表示されるため、復元とともに消えてしまいます。標準エラー出力をファイルに保存すると、両方を確認できます。</p>
+<pre><code class="language-sh">cargo run 2&gt; debug.log
+</code></pre>
+<p>この場合は、<code>eprintln!</code>をログの出力に使えます。</p>
+<h2 id="terminalrenderer"><a class="header" href="#terminalrenderer">TerminalRenderer</a></h2>
+<p><code>TerminalRenderer&lt;W: Write&gt;</code>は、フレームをターミナル用の出力に変換します。<code>TerminalRenderPlugin</code>は、<code>TerminalRenderer&lt;Stdout&gt;</code>をリソースとして登録します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(writer)</code></td><td>出力先を指定して作ります</td></tr>
+<tr><td><code>render(&amp;frame) -&gt; io::Result&lt;()&gt;</code></td><td>フレームを表示します</td></tr>
+<tr><td><code>invalidate()</code></td><td>表示内容の記録を消し、次回に全体を描き直します</td></tr>
+<tr><td><code>enter_alternate_screen()</code></td><td>代替画面に切り替えます</td></tr>
+<tr><td><code>hide_cursor()</code></td><td>カーソルを隠します</td></tr>
+<tr><td><code>disable_wrap()</code></td><td>行の折り返しを無効にします</td></tr>
+<tr><td><code>restore_terminal()</code></td><td>変更したモードをすべて元に戻します</td></tr>
+</tbody>
+</table>
+</div>
+<p>文字のないセルと制御文字は、空白として表示されます。</p>
+<p>任意の<code>Write</code>に出力できるため、単独でも使えます。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let mut output = Vec::new();
+let mut renderer = TerminalRenderer::new(&amp;mut output);
+let mut frame = Frame::new(Size::new(10, 2));
+frame.set(Vec2i::new(3, 1), Cell::new('@'));
+renderer.render(&amp;frame).unwrap();
+drop(renderer);
+assert!(String::from_utf8(output).unwrap().contains('@'));</code></pre>
+<h3 id="ターミナルの大きさに合わせる"><a class="header" href="#ターミナルの大きさに合わせる">ターミナルの大きさに合わせる</a></h3>
+<p><code>OutputFrame</code>の大きさは自動では変わりません。ターミナルに合わせるには、<code>InputEvent::Resize</code>を受け取って更新します。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_render::Camera, prelude::*};
+use std::io::Stdout;
+
+fn follow_terminal_size(ctx: &amp;mut SystemContext) {
+    let mut events = ctx.message_reader::&lt;InputEvent&gt;().unwrap();
+    let resized = events.read().filter_map(|event| match event {
+        InputEvent::Resize(size) =&gt; Some(*size),
+        _ =&gt; None,
+    });
+    let Some(size) = resized.last() else {
+        return;
+    };
+
+    *ctx.resource_mut::&lt;OutputFrame&gt;().unwrap() = OutputFrame::new(size);
+    if let Some(renderer) = ctx.resource_mut::&lt;TerminalRenderer&lt;Stdout&gt;&gt;() {
+        // ターミナル側の表示が崩れている可能性があるため、全体を描き直します
+        renderer.invalidate();
+    }
+    let mut cameras = ctx.query_mut::&lt;&amp;mut Camera&gt;();
+    for (_, camera) in cameras.iter_mut() {
+        camera.target_rect.size = size;
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(clione::DefaultRenderPlugin { output_frame_size: Size::new(4, 4) }).add_plugins(InputPlugin);
+</span><span class="boring">app.add_systems(ScheduleStage::Update, follow_terminal_size);
+</span><span class="boring">app.world_mut().send_message(InputEvent::Resize(Size::new(9, 7)));
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().resource::&lt;OutputFrame&gt;().unwrap().frame.size(), Size::new(9, 7));</span></code></pre>
+<p><code>Resize</code>は大きさが変わったときにだけ送られます。起動時の大きさはClioneからは取得できないため、crosstermの<code>terminal::size()</code>などを使ってください。</p>
+<h2 id="terminalinput"><a class="header" href="#terminalinput">TerminalInput</a></h2>
+<p>ターミナル入力の状態を持つリソースです。入力モードを変更するときは、このリソースではなく<a href="#inputsettings"><code>InputSettings</code></a>を使ってください。プラグインが毎tick、設定の内容で上書きします。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>is_raw_mode_active() -&gt; bool</code></td><td>rawモードが有効かどうか</td></tr>
+<tr><td><code>last_error() -&gt; Option&lt;&amp;io::Error&gt;</code></td><td>最後に起きたエラー</td></tr>
+<tr><td><code>take_error() -&gt; Option&lt;io::Error&gt;</code></td><td>最後に起きたエラーを取り出します</td></tr>
+<tr><td><code>set_mode(mode) -&gt; io::Result&lt;()&gt;</code></td><td>入力モードを切り替えます</td></tr>
+<tr><td><code>poll_events() -&gt; io::Result&lt;&amp;[InputEvent]&gt;</code></td><td>届いているイベントを読み取ります</td></tr>
+<tr><td><code>shutdown() -&gt; io::Result&lt;()&gt;</code></td><td>通常の入力モードに戻します</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>set_mode</code>、<code>poll_events</code>、<code>shutdown</code>は、プラグインを使わずに<code>TerminalInput::default()</code>を単独で使う場合のためのものです。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="衝突判定"><a class="header" href="#衝突判定">衝突判定</a></h1>
+<p><code>CollisionPlugin</code>は、<code>Collider</code>を持つエンティティ同士の重なりを検出します。<code>DefaultPlugin</code>に含まれています。型は<code>prelude</code>にないため、<code>clione::clione_collision</code>からインポートします。</p>
+<p>検出だけを行い、エンティティを押し戻したり動かしたりはしません。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_collision::*, clione_core::CorePlugins, prelude::*};
+
+struct Enemy;
+struct Bullet;
+
+struct HitSet;
+impl SystemSet for HitSet {}
+
+fn hit_enemies(ctx: &amp;mut SystemContext) {
+    let enemies = ctx.query::&lt;&amp;Enemy&gt;();
+    let bullets = ctx.query::&lt;&amp;Bullet&gt;();
+    let mut events = ctx.message_reader::&lt;CollisionEvent&gt;().unwrap();
+    for event in events.read() {
+        let CollisionEvent::Started(pair, _) = event else {
+            continue;
+        };
+        // どちらがaになるかは決まっていないため、両方の組み合わせを調べます
+        for (enemy, bullet) in [(pair.a, pair.b), (pair.b, pair.a)] {
+            if enemies.get(enemy).is_some() &amp;&amp; bullets.get(bullet).is_some() {
+                ctx.commands().despawn(enemy);
+                ctx.commands().despawn(bullet);
+            }
+        }
+    }
+}
+
+let mut app = App::new();
+app.add_plugins(CorePlugins).add_plugins(CollisionPlugin);
+app.add_set_dependency(CollisionSet, HitSet).unwrap();
+app.add_systems_in_set(ScheduleStage::PostUpdate, HitSet, hit_enemies)
+    .unwrap();
+
+let world = app.world_mut();
+let enemy = world.spawn();
+world.insert(enemy, Enemy);
+world.insert(enemy, Transform::from_translation(Vec2::new(5.0, 5.0)));
+world.insert(enemy, Collider::from_image(&amp;Image::from_raw_text("&lt;O&gt;")));
+let bullet = world.spawn();
+world.insert(bullet, Bullet);
+world.insert(bullet, Transform::from_translation(Vec2::new(6.5, 5.5)));
+world.insert(bullet, Collider::new(ColliderShape::Circle(Circle::new(0.4))));
+
+app.update();
+assert!(!app.world().is_alive(enemy));</code></pre>
+<h2 id="検出のタイミング"><a class="header" href="#検出のタイミング">検出のタイミング</a></h2>
+<p>検出は<code>PostUpdate</code>の<code>CollisionSet</code>で行われます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>読み取る場所</th><th>受け取るタイミング</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PostUpdate</code>で<code>CollisionSet</code>より後</td><td>同じtick</td></tr>
+<tr><td><code>Update</code></td><td>次のtick</td></tr>
+</tbody>
+</table>
+</div>
+<p>位置の決まり方は次のとおりです。</p>
+<ul>
+<li>親のないエンティティは、最新の<code>Transform</code>を使います。<code>Update</code>での移動が同じtickに反映されます。</li>
+<li>親のあるエンティティは、<code>PreUpdate</code>で計算された<code>GlobalTransform</code>を使います。<code>Update</code>での移動は次のtickに反映されます。</li>
+<li><code>Transform</code>のないエンティティは、ワールドの原点にあるものとして扱います。</li>
+</ul>
+<p>tickの時点での重なりだけを調べるため、<strong>速く動く物体は薄い壁をすり抜ける</strong>ことがあります。1 tickの移動量を小さくするか、移動を複数回に分けて<code>colliders_intersect</code>で調べてください。</p>
+<h2 id="collider"><a class="header" href="#collider">Collider</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>shape</code></td><td><code>ColliderShape</code></td><td>形状</td></tr>
+<tr><td><code>offset</code></td><td><code>Vec2</code></td><td>エンティティの位置からのずれ</td></tr>
+<tr><td><code>filter</code></td><td><code>CollisionFilter</code></td><td>衝突する相手の条件</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(shape)</code></td><td>形状から作ります。ずれはなく、すべてと衝突します</td></tr>
+<tr><td><code>from_image(&amp;image)</code></td><td>画像の透明でないセルから作ります。<code>Collider::from(image)</code>でも作れます</td></tr>
+<tr><td><code>with_offset(offset)</code>、<code>with_filter(filter)</code></td><td>値を設定して返します</td></tr>
+</tbody>
+</table>
+</div>
+<p>スプライトに<code>center</code>を設定した場合は、コライダーにも同じだけの<code>offset</code>が必要です。<code>from_image</code>では<code>with_offset(-center)</code>とします。</p>
+<h2 id="形状"><a class="header" href="#形状">形状</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>ColliderShape</code></th><th>作り方</th><th>基準の位置</th><th>回転</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Circle</code></td><td><code>Circle::new(radius)</code></td><td>円の中心</td><td>-</td></tr>
+<tr><td><code>Aabb</code></td><td><code>Aabb::new(min, max)</code></td><td><code>min</code>と<code>max</code>で指定</td><td>しない</td></tr>
+<tr><td><code>Rectangle</code></td><td><code>Rectangle::new(size)</code></td><td>長方形の<strong>中心</strong></td><td>する</td></tr>
+<tr><td><code>Cells</code></td><td><code>Cells::new(&amp;positions)</code>、<code>Cells::from_image(&amp;image)</code></td><td>各セルの左上</td><td>しない</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>回転しない四角形には、計算の軽い<code>Aabb</code>が適しています。</li>
+<li><code>Rectangle</code>の<code>with_rotation(rotation)</code>で指定した回転は、エンティティの回転に加算されます。<code>Rectangle</code>だけは、<code>offset</code>もエンティティと一緒に回転します。</li>
+<li><code>Cells</code>の位置は、セルに合わせて切り下げられます。</li>
+<li>エンティティの拡大率は、すべての形状で無視されます。</li>
+<li><strong>面積のある重なり</strong>だけが衝突です。辺や点で接しているだけでは衝突しません。面積がゼロの形状は、何とも衝突しません。</li>
+</ul>
+<p>1行の文字列など、セルに合わせた四角形の例です。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_collision::*, prelude::*};
+
+// 左上がエンティティの位置にある、幅5、高さ1の四角形
+let label = Collider::new(ColliderShape::Aabb(Aabb::new(
+    Vec2::ZERO,
+    Vec2::new(5.0, 1.0),
+)));
+
+// エンティティを中心に振り回される剣
+let sword = Collider::new(ColliderShape::Rectangle(Rectangle::new(Vec2::new(6.0, 1.0))))
+    .with_offset(Vec2::new(3.0, 0.0));</code></pre>
+<h3 id="cellsのメソッド"><a class="header" href="#cellsのメソッド">Cellsのメソッド</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(&amp;[Vec2i])</code></td><td>セルの位置から作ります。重複は無視します</td></tr>
+<tr><td><code>from_image(&amp;image)</code></td><td>透明でないセルから作ります</td></tr>
+<tr><td><code>cells() -&gt; &amp;[Vec2i]</code></td><td>セルの一覧</td></tr>
+<tr><td><code>len()</code>、<code>is_empty()</code></td><td>セルの数、空かどうか</td></tr>
+<tr><td><code>contains(position) -&gt; bool</code></td><td>セルを含むかどうか</td></tr>
+<tr><td><code>add_cell(position)</code>、<code>remove_cell(position)</code></td><td>セルを追加、削除します</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>from_image</code>は、文字のないセルでも、色が<code>Transparent</code>でなければ対象にします。<code>Image::from_raw_text</code>の空白文字も対象になります。</p>
+<h2 id="collisionevent"><a class="header" href="#collisionevent">CollisionEvent</a></h2>
+<p>衝突しているペアごとに、毎tick必ず1つ送られます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>送られるとき</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Started(pair, context)</code></td><td>重なり始めた</td></tr>
+<tr><td><code>Persisted(pair, context)</code></td><td>前のtickから重なり続けている</td></tr>
+<tr><td><code>Ended(pair, context)</code></td><td>重ならなくなった。またはコライダーやエンティティが削除された</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>event.pair()</code>で、種類に関係なく<code>CollisionPair</code>を取り出せます。</p>
+<p><code>Ended</code>は、エンティティが削除された後にも届きます。ペアのエンティティがまだ有効とは限りません。</p>
+<h3 id="collisionpair"><a class="header" href="#collisionpair">CollisionPair</a></h3>
+<p>公開フィールドは<code>a</code>と<code>b</code>です。<code>(a, b)</code>と<code>(b, a)</code>は同じペアとして扱われます。どちらのエンティティが<code>a</code>になるかに<strong>意味はありません</strong>。</p>
+<p><code>CollisionPair::new(a, b)</code>は、同じエンティティを2つ渡すと<code>None</code>を返します。</p>
+<h3 id="collisioncontext"><a class="header" href="#collisioncontext">CollisionContext</a></h3>
+<p><code>point: Vec2</code>は、2つの形状を囲む四角形の中心同士の中点です。目安の位置であり、実際に重なっている場所とは限りません。</p>
+<h2 id="collisionstate"><a class="header" href="#collisionstate">CollisionState</a></h2>
+<p>現在の衝突を調べるためのリソースです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>is_colliding(pair) -&gt; bool</code></td><td>ペアが衝突しているかどうか</td></tr>
+<tr><td><code>collisions()</code></td><td>衝突しているペアのイテレータ。順序は決まっていません</td></tr>
+<tr><td><code>collision_count() -&gt; usize</code></td><td>衝突しているペアの数</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="collisionfilter"><a class="header" href="#collisionfilter">CollisionFilter</a></h2>
+<p>コライダーが属するレイヤーと、衝突する相手のレイヤーを指定します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>membership: CollisionLayers</code></td><td>自分が属するレイヤー</td></tr>
+<tr><td><code>filters: CollisionLayers</code></td><td>衝突する相手のレイヤー</td></tr>
+</tbody>
+</table>
+</div>
+<p>衝突するのは、<strong>お互いが相手のレイヤーを受け入れる</strong>場合だけです。既定では、すべてのレイヤーに属し、すべてのレイヤーと衝突します。</p>
+<pre><code class="language-rust noplayground">use clione::clione_collision::*;
+
+const PLAYER: CollisionLayer = CollisionLayer::new(0);
+const ENEMY: CollisionLayer = CollisionLayer::new(1);
+const WALL: CollisionLayer = CollisionLayer::new(2);
+
+let player = CollisionFilter {
+    membership: PLAYER.into(),
+    filters: ENEMY | WALL,
+};
+let enemy = CollisionFilter {
+    membership: ENEMY.into(),
+    filters: PLAYER | WALL,
+};
+assert!(player.allows(enemy));
+assert!(!enemy.allows(enemy)); // 敵同士は衝突しません</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>型</th><th>主な項目</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CollisionLayer</code></td><td><code>new(index)</code>(0〜63。範囲外は<strong>パニック</strong>)、<code>bits()</code>、<code>MAX_LAYERS</code></td></tr>
+<tr><td><code>CollisionLayers</code></td><td><code>NONE</code>、<code>ALL</code>、<code>new(&amp;[layer])</code>、<code>from_layer(layer)</code>、<code>bits()</code>、<code>contains(layer)</code>、<code>intersects(other)</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>CollisionLayers</code>は、レイヤーや<code>u64</code>から<code>into()</code>で作れます。<code>|</code>で結合し、<code>&amp;</code>で共通部分を取り出せます。</p>
+<p>なお、描画の<code>Layer</code>と<code>CollisionLayer</code>は別のものです。</p>
+<h2 id="collisionerror"><a class="header" href="#collisionerror">CollisionError</a></h2>
+<p>不正なコライダーは判定から除外され、その間は毎tick <code>CollisionError</code>メッセージが送られます。フィールドは<code>entity</code>と<code>kind</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>CollisionErrorKind</code></th><th>原因</th></tr>
+</thead>
+<tbody>
+<tr><td><code>NonFiniteBounds</code></td><td>位置または計算した範囲が有限でない</td></tr>
+<tr><td><code>InvalidCircleRadius</code></td><td>半径が負、または有限でない</td></tr>
+<tr><td><code>InvalidAabbBounds</code></td><td><code>min</code>が<code>max</code>より大きい、または有限でない</td></tr>
+<tr><td><code>InvalidRectangle</code></td><td>大きさが負、または大きさか回転が有限でない</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="直接判定する"><a class="header" href="#直接判定する">直接判定する</a></h2>
+<p><code>colliders_intersect(&amp;a, a_origin, &amp;b, b_origin) -&gt; bool</code>は、エンティティやプラグインを使わずに2つの形状の重なりを調べます。移動できるかどうかを事前に確認する場合などに使います。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_collision::*, prelude::*};
+
+let player = ColliderShape::Aabb(Aabb::new(Vec2::ZERO, Vec2::ONE));
+let wall = ColliderShape::Aabb(Aabb::new(Vec2::ZERO, Vec2::new(1.0, 10.0)));
+
+let next_position = Vec2::new(4.5, 2.0);
+assert!(colliders_intersect(&amp;player, next_position, &amp;wall, Vec2::new(5.0, 0.0)));</code></pre>
+<p><code>Rectangle</code>の回転は、形状自身の<code>rotation</code>だけが使われます。</p>
+<h2 id="性能の調整"><a class="header" href="#性能の調整">性能の調整</a></h2>
+<h3 id="spatialhashconfig"><a class="header" href="#spatialhashconfig">SpatialHashConfig</a></h3>
+<p>近くにあるコライダーを探すための、格子の大きさを設定するリソースです。結果には影響せず、速度だけが変わります。既定値は<code>1.0</code>です。一般的なコライダーの大きさに近い値にしてください。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(cell_size) -&gt; Result&lt;Self, SpatialHashConfigError&gt;</code></td><td>正の有限な値で作ります</td></tr>
+<tr><td><code>cell_size() -&gt; f32</code></td><td>格子の大きさ</td></tr>
+<tr><td><code>set_cell_size(cell_size) -&gt; Result&lt;(), _&gt;</code></td><td>変更します。エラーの場合は元の値を保ちます</td></tr>
+</tbody>
+</table>
+</div>
+<p>エラーは<code>NonFinite</code>(有限でない)または<code>NonPositive</code>(ゼロ以下)です。</p>
+<p><code>CollisionPlugin</code>は、すでに登録されている設定を上書きしません。</p>
+<pre><code class="language-rust noplayground">use clione::{clione_collision::*, prelude::*};
+
+let mut app = App::new();
+app.insert_resource(SpatialHashConfig::new(4.0).unwrap());
+app.add_plugins(CollisionPlugin);</code></pre>
+<h3 id="並列化"><a class="header" href="#並列化">並列化</a></h3>
+<p><code>parallel</code>フィーチャを有効にすると、詳細な形状の判定を複数のスレッドで行います。</p>
+<pre><code class="language-toml">[dependencies]
+clione = { version = "0.2", features = ["parallel"] }
+</code></pre>
+<p>調べるペアの候補が少ないときは、1スレッドで処理されます。境目は<code>ParallelCollisionConfig</code>リソースで設定でき、既定値は64です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new(minimum_candidate_count)</code></td><td>境目を指定して作ります</td></tr>
+<tr><td><code>minimum_candidate_count()</code></td><td>現在の値</td></tr>
+<tr><td><code>set_minimum_candidate_count(count)</code></td><td>変更します</td></tr>
+</tbody>
+</table>
+</div>
+<p>フィーチャが無効な場合、この設定は使われません。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="画像ファイル"><a class="header" href="#画像ファイル">画像ファイル</a></h1>
+<p><code>clione_image</code>は、<a href="#imagesource"><code>ImageSource</code></a>をファイルに保存、または読み込みます。色、透明なセル、アトラスもそのまま保存されます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>形式</th><th>拡張子</th><th>特徴</th></tr>
+</thead>
+<tbody>
+<tr><td>RON</td><td><code>.climage</code></td><td>読み書きしやすいテキスト。差分の確認にも向いています</td></tr>
+<tr><td>バイナリ</td><td><code>.bclimg</code></td><td>同じセルの連続をまとめた、小さいファイル</td></tr>
+</tbody>
+</table>
+</div>
+<p>どちらの形式も<a href="#aaエディタ">AAエディタ</a>で編集できます。関数は拡張子を確認しないため、形式に合った関数を選んでください。</p>
+<h2 id="関数"><a class="header" href="#関数">関数</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>処理</th><th>RON</th><th>バイナリ</th></tr>
+</thead>
+<tbody>
+<tr><td>ファイルに保存</td><td><code>save_ron(path, &amp;source)</code></td><td><code>save_binary(path, &amp;source)</code></td></tr>
+<tr><td>ファイルから読み込み</td><td><code>load_ron(path)</code></td><td><code>load_binary(path)</code></td></tr>
+<tr><td>メモリ上で変換</td><td><code>to_ron(&amp;source)</code></td><td><code>to_binary(&amp;source)</code></td></tr>
+<tr><td>メモリ上で復元</td><td><code>from_ron(&amp;str)</code></td><td><code>from_binary(&amp;[u8])</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>RONの関数は<code>clione</code>から、バイナリの関数は<code>clione::clione_image</code>からインポートします。</p>
+<pre><code class="language-rust noplayground no_run">use clione::{ImageSourceFileError, load_ron, prelude::*, save_ron};
+
+fn main() -&gt; Result&lt;(), ImageSourceFileError&gt; {
+    let source = ImageSource::Single(Image::from_raw_text("Hi!"));
+    save_ron("title.climage", &amp;source)?;
+    let _loaded = load_ron("title.climage")?;
+    Ok(())
+}</code></pre>
+<ul>
+<li>保存先のファイルがあれば上書きします。ディレクトリは作成しません。</li>
+<li>相対パスは、実行時のカレントディレクトリが基準です。</li>
+<li>読み込み時に、セルの数と画像の大きさが一致するかは<strong>確認しません</strong>。</li>
+</ul>
+<h3 id="実行ファイルに埋め込む"><a class="header" href="#実行ファイルに埋め込む">実行ファイルに埋め込む</a></h3>
+<p><code>include_str!</code>や<code>include_bytes!</code>を使うと、画像ファイルを配布する必要がなくなります。</p>
+<pre><code class="language-rust ignore">let ship = clione::from_ron(include_str!("../assets/ship.climage")).unwrap();
+let boss = clione::clione_image::from_binary(include_bytes!("../assets/boss.bclimg")).unwrap();</code></pre>
+<h2 id="エラー"><a class="header" href="#エラー">エラー</a></h2>
+<p>ファイルを扱う関数は<code>ImageSourceFileError</code>を返します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Io(io::Error)</code></td><td>読み書きに失敗した</td></tr>
+<tr><td><code>Serialize(ron::Error)</code></td><td>RONへの変換に失敗した</td></tr>
+<tr><td><code>Deserialize(SpannedError)</code></td><td>RONの内容が不正。位置の情報を含みます</td></tr>
+<tr><td><code>BinarySerialize(ImageSourceBinaryError)</code></td><td>バイナリへの変換に失敗した</td></tr>
+<tr><td><code>BinaryDeserialize(ImageSourceBinaryError)</code></td><td>バイナリの内容が不正</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>ImageSourceBinaryError</code>のバリアントは次のとおりです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>InvalidMagic</code></td><td>Clioneの画像ではない</td></tr>
+<tr><td><code>UnsupportedVersion(u8)</code></td><td>対応していないバージョン</td></tr>
+<tr><td><code>InvalidSourceKind(u8)</code></td><td>画像の種類が不正</td></tr>
+<tr><td><code>InvalidColorTag(u8)</code></td><td>色の種類が不正</td></tr>
+<tr><td><code>InvalidGlyph(u32)</code></td><td>文字コードが不正</td></tr>
+<tr><td><code>InvalidRunLength</code></td><td>繰り返しの回数がゼロ、または多すぎる</td></tr>
+<tr><td><code>CountOverflow</code></td><td>数がこの環境で扱える範囲を超えている</td></tr>
+<tr><td><code>UnexpectedEnd</code></td><td>データが途中で終わっている</td></tr>
+<tr><td><code>TrailingData</code></td><td>余分なデータがある</td></tr>
+<tr><td><code>AllocationFailed</code></td><td>メモリを確保できない</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="ron形式"><a class="header" href="#ron形式">RON形式</a></h2>
+<p><code>Single</code>または<code>Atlas</code>で始まります。<code>Atlas</code>には<code>index</code>フィールドが加わります。</p>
+<pre><code class="language-text">Single((
+    size: (
+        width: 2,
+        height: 1,
+    ),
+    cells: [
+        (
+            glyph: Some('A'),
+            foreground: Indexed(2),
+            background: Transparent,
+        ),
+        (
+            glyph: None,
+            foreground: Transparent,
+            background: Rgb(
+                r: 0,
+                g: 255,
+                b: 255,
+            ),
+        ),
+    ],
+))
+</code></pre>
+<p><code>cells</code>は、左上から行ごとに並べます。色は<code>Default</code>、<code>Indexed(番号)</code>、<code>Rgb(r: 赤, g: 緑, b: 青)</code>、<code>Transparent</code>のいずれかです。</p>
+<h2 id="バイナリ形式"><a class="header" href="#バイナリ形式">バイナリ形式</a></h2>
+<p>整数はすべてリトルエンディアンです。ヘッダーの後に、同じセルの連続(ラン)が並びます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ヘッダー</th><th>型</th></tr>
+</thead>
+<tbody>
+<tr><td>識別子 <code>CLIONIMG</code></td><td>8バイト</td></tr>
+<tr><td>バージョン(現在は<code>1</code>)</td><td><code>u8</code></td></tr>
+<tr><td>種類。<code>0</code>は1枚の画像、<code>1</code>はアトラス</td><td><code>u8</code></td></tr>
+<tr><td>幅、高さ</td><td><code>u16</code>、<code>u16</code></td></tr>
+<tr><td>セルの総数</td><td><code>u64</code></td></tr>
+<tr><td>現在の画像の番号(アトラスのみ)</td><td><code>u64</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ラン</th><th>型</th></tr>
+</thead>
+<tbody>
+<tr><td>繰り返しの回数</td><td><code>u64</code></td></tr>
+<tr><td>文字のUnicodeスカラー値。文字なしは<code>u32::MAX</code></td><td><code>u32</code></td></tr>
+<tr><td>文字色</td><td>色</td></tr>
+<tr><td>背景色</td><td>色</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>色</th><th>バイト列</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Default</code></td><td><code>0</code></td></tr>
+<tr><td><code>Indexed</code></td><td><code>1</code>、番号</td></tr>
+<tr><td><code>Rgb</code></td><td><code>2</code>、赤、緑、青</td></tr>
+<tr><td><code>Transparent</code></td><td><code>3</code></td></tr>
+</tbody>
+</table>
+</div>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="音声"><a class="header" href="#音声">音声</a></h1>
+<p>音声は<code>clione_audio</code>クレートが担当します。<code>clione</code>には含まれないため、依存関係とプラグインの両方を追加します。</p>
+<pre><code class="language-toml">[dependencies]
+clione = "0.2"
+clione_audio = "0.2"
+</code></pre>
+<p>対応形式は、WAV、Ogg Vorbis、FLAC、MP3です。</p>
+<pre><code class="language-rust noplayground no_run">use clione::prelude::*;
+use clione_audio::{AudioPlayer, AudioPlugin, AudioSource, PlaySound};
+
+fn main() {
+    let mut app = App::new();
+    app.add_plugins(DefaultPlugin {
+        output_frame_size: Size::new(80, 24),
+    })
+    .add_plugins(AudioPlugin)
+    .add_systems(ScheduleStage::Startup, setup)
+    .add_systems(ScheduleStage::Update, shoot);
+    app.run();
+}
+
+fn setup(ctx: &amp;mut SystemContext) {
+    let assets = ctx
+        .resource_mut::&lt;Assets&lt;&amp;'static str, AudioSource&gt;&gt;()
+        .unwrap();
+    assets.insert("music", AudioSource::load("music.ogg").unwrap());
+    assets.insert("laser", AudioSource::load("laser.wav").unwrap());
+
+    let music = assets.get(&amp;"music").unwrap();
+    let entity = ctx.spawn();
+    ctx.commands().insert(
+        entity,
+        AudioPlayer::new(music).with_looped(true).with_volume(0.5),
+    );
+}
+
+fn shoot(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    if input.just_pressed(Key::Char(' ')) {
+        let assets = ctx
+            .resource::&lt;Assets&lt;&amp;'static str, AudioSource&gt;&gt;()
+            .unwrap();
+        let laser = assets.get(&amp;"laser").unwrap();
+        ctx.message_writer::&lt;PlaySound&gt;().write(PlaySound::new(laser));
+    }
+}</code></pre>
+<h2 id="再生方法の選び方"><a class="header" href="#再生方法の選び方">再生方法の選び方</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>方法</th><th>用途</th></tr>
+</thead>
+<tbody>
+<tr><td><code>AudioPlayer</code>コンポーネント</td><td>BGMなど、再生中に音量の変更や停止をしたい音</td></tr>
+<tr><td><code>PlaySound</code>メッセージ</td><td>短い効果音。重ねて再生でき、途中では止められません</td></tr>
+</tbody>
+</table>
+</div>
+<p>どちらも<code>PostUpdate</code>の<code>AudioSet</code>で処理されます。</p>
+<h2 id="audiosource"><a class="header" href="#audiosource">AudioSource</a></h2>
+<p>音声データです。クローンしてもデータは共有されます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>load(path) -&gt; Result&lt;Self, AudioError&gt;</code></td><td>ファイルを読み込みます</td></tr>
+<tr><td><code>from_bytes(bytes) -&gt; Result&lt;Self, AudioError&gt;</code></td><td>メモリ上のファイルから作ります。<code>&amp;include_bytes!(...)[..]</code>も渡せます</td></tr>
+<tr><td><code>from_samples(channels, sample_rate, samples) -&gt; Result&lt;Self, AudioError&gt;</code></td><td><code>-1.0..=1.0</code>のサンプルから作ります。複数チャンネルのサンプルは交互に並べます</td></tr>
+<tr><td><code>channels() -&gt; u16</code>、<code>sample_rate() -&gt; u32</code></td><td>チャンネル数、サンプリング周波数</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground">use clione_audio::AudioSource;
+
+// 440Hzのサイン波を0.1秒
+let samples: Vec&lt;f32&gt; = (0..4_410)
+    .map(|i| (i as f32 / 44_100.0 * 440.0 * std::f32::consts::TAU).sin() * 0.2)
+    .collect();
+let beep = AudioSource::from_samples(1, 44_100, samples).unwrap();
+assert_eq!(beep.channels(), 1);</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>AudioError</code></th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Io(io::Error)</code></td><td>ファイルを読み込めない</td></tr>
+<tr><td><code>Decode(String)</code></td><td>対応していない形式、または壊れたデータ</td></tr>
+<tr><td><code>InvalidSamples</code></td><td>チャンネル数かサンプリング周波数がゼロ、またはサンプル数がチャンネル数の倍数でない</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="audioplayer"><a class="header" href="#audioplayer">AudioPlayer</a></h2>
+<p>コンポーネントを追加すると再生が始まり、取り外すかエンティティを削除すると止まります。フィールドの変更は、再生中の音に反映されます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>初期値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>source</code></td><td><code>Handle&lt;AudioSource&gt;</code></td><td>-</td><td>再生する音。置き換えると、新しい音を最初から再生します</td></tr>
+<tr><td><code>volume</code></td><td><code>f32</code></td><td><code>1.0</code></td><td>音量</td></tr>
+<tr><td><code>speed</code></td><td><code>f32</code></td><td><code>1.0</code></td><td>再生速度。音の高さも変わります。<code>0.05</code>〜<code>16.0</code>に制限されます</td></tr>
+<tr><td><code>looped</code></td><td><code>bool</code></td><td><code>false</code></td><td>繰り返すかどうか</td></tr>
+<tr><td><code>paused</code></td><td><code>bool</code></td><td><code>false</code></td><td>一時停止するかどうか</td></tr>
+<tr><td><code>on_finish</code></td><td><code>FinishAction</code></td><td><code>Keep</code></td><td>最後まで再生したときの動作</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>AudioPlayer::new(source)</code>で作ります。<code>source</code>以外の各フィールドには、対応する<code>with_volume</code>などのメソッドがあります。<code>restart()</code>を呼ぶと、最初から再生し直します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>FinishAction</code></th><th>動作</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Keep</code></td><td>コンポーネントを残します。<code>restart()</code>で再び再生できます</td></tr>
+<tr><td><code>Remove</code></td><td><code>AudioPlayer</code>を取り外します</td></tr>
+<tr><td><code>Despawn</code></td><td>エンティティを削除します</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="playsound"><a class="header" href="#playsound">PlaySound</a></h2>
+<p>フィールドは<code>source</code>、<code>volume</code>、<code>speed</code>です。<code>PlaySound::new(source)</code>で作り、<code>with_volume</code>と<code>with_speed</code>で設定します。</p>
+<h2 id="audiofinished"><a class="header" href="#audiofinished">AudioFinished</a></h2>
+<p><code>AudioPlayer</code>が最後まで再生されると送られるメッセージです。フィールドは<code>entity</code>です。</p>
+<ul>
+<li>繰り返し再生の場合、途中で止めた場合、<code>PlaySound</code>の場合は送られません。</li>
+<li><code>FinishAction::Despawn</code>では、受け取った時点でエンティティがすでに削除されていることがあります。</li>
+</ul>
+<h2 id="audiosettings"><a class="header" href="#audiosettings">AudioSettings</a></h2>
+<p>すべての音に適用される設定のリソースです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>既定値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>master_volume</code></td><td><code>f32</code></td><td><code>1.0</code></td><td>各音の音量に掛けられます</td></tr>
+<tr><td><code>muted</code></td><td><code>bool</code></td><td><code>false</code></td><td>消音するかどうか。再生は進み続けます</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="audiooutput"><a class="header" href="#audiooutput">AudioOutput</a></h2>
+<p>出力デバイスと再生中の音を管理するリソースです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>open_default()</code></td><td>既定のデバイスを開きます。<code>AudioPlugin</code>が自動で呼びます</td></tr>
+<tr><td><code>silent()</code></td><td>デバイスを使わない無音の出力を作ります</td></tr>
+<tr><td><code>is_silent() -&gt; bool</code></td><td>無音の出力かどうか</td></tr>
+<tr><td><code>last_error() -&gt; Option&lt;String&gt;</code></td><td>デバイスの最後のエラー</td></tr>
+<tr><td><code>is_playing(entity) -&gt; bool</code></td><td>エンティティの<code>AudioPlayer</code>が再生中かどうか</td></tr>
+<tr><td><code>active_sounds() -&gt; usize</code></td><td>終わっていない音の数。一時停止中の音も含みます</td></tr>
+</tbody>
+</table>
+</div>
+<p>デバイスを開けなかった場合は、自動的に無音の出力になります。その場合も再生は進み、<code>AudioFinished</code>も送られます。デバイスを開くのは起動時だけで、途中で切断されても開き直しません。</p>
+<p><code>AudioPlugin</code>は、すでに登録されている<code>AudioOutput</code>、<code>AudioSettings</code>、<code>Assets</code>を上書きしません。テストでは、先に無音の出力を登録します。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use clione_audio::*;
+use std::time::Duration;
+
+let mut app = App::new();
+app.insert_resource(AudioOutput::silent())
+    .add_plugins(AudioPlugin);
+
+let source = AudioSource::from_samples(1, 1_000, vec![0.0; 100]).unwrap(); // 0.1秒
+let mut assets = Assets::new();
+assets.insert("beep", source);
+let entity = app.world_mut().spawn();
+app.world_mut().insert(
+    entity,
+    AudioPlayer::new(assets.get(&amp;"beep").unwrap()).with_on_finish(FinishAction::Despawn),
+);
+
+for _ in 0..5 {
+    app.update_with_delta(Duration::from_millis(100));
+}
+assert!(!app.world().is_alive(entity));</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="aaエディタ"><a class="header" href="#aaエディタ">AAエディタ</a></h1>
+<p><code>clione-aa-editor</code>は、<a href="#画像ファイル">画像ファイル</a>をターミナル上で作成、編集するコマンドです。</p>
+<h2 id="インストールと起動"><a class="header" href="#インストールと起動">インストールと起動</a></h2>
+<pre><code class="language-sh">cargo install clione_aa_editor
+clione-aa-editor assets/ship.climage --width 10 --height 5
+</code></pre>
+<p>ファイルがなければ、透明な画像をその場で作成して保存します。必要なディレクトリも作成します。形式は拡張子で決まります。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>拡張子</th><th>形式</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.climage</code>(省略時)</td><td>RON</td></tr>
+<tr><td><code>.bclimg</code></td><td>バイナリ</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>オプション</th><th>説明</th><th>既定値</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--width N</code>、<code>--height N</code></td><td>新しい画像の大きさ。既存のファイルには影響しません</td><td>32×16</td></tr>
+<tr><td><code>--frame-width N</code></td><td>エディタの幅</td><td>80</td></tr>
+<tr><td><code>--frame-height N</code></td><td>エディタの高さ。6以上</td><td>画像の高さ + 5(最大24)</td></tr>
+<tr><td><code>--help</code></td><td>使い方を表示します</td><td>-</td></tr>
+</tbody>
+</table>
+</div>
+<p>画像は最大65,536セル、エディタの画面は最大131,072セルです。アトラスでは、現在の番号の画像だけを表示、編集します。</p>
+<h2 id="キー操作"><a class="header" href="#キー操作">キー操作</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>キー</th><th>動作</th></tr>
+</thead>
+<tbody>
+<tr><td>矢印キー</td><td>カーソルを移動</td></tr>
+<tr><td>Ctrl+矢印キー</td><td>カーソルを動かさずに表示範囲を移動</td></tr>
+<tr><td>Enter</td><td>次の行の先頭に移動</td></tr>
+<tr><td>Ctrl+M</td><td>文字、文字色、背景色のモードを切り替え</td></tr>
+<tr><td>Ctrl+P</td><td>コマンド入力を開く(Escapeで閉じる)</td></tr>
+<tr><td>Ctrl+Z、Ctrl+Y</td><td>元に戻す、やり直す(100回まで)</td></tr>
+<tr><td>Ctrl+S</td><td>保存</td></tr>
+<tr><td>Ctrl+Q</td><td>終了。未保存の変更がある場合は、もう一度押すと破棄して終了</td></tr>
+<tr><td>Ctrl+L</td><td>ステータス行を消去</td></tr>
+<tr><td>F1、Ctrl+H</td><td>ヘルプの表示を切り替え</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ctrl+MがEnterとして届くターミナルでは、<code>mode</code>コマンドを使ってください。</p>
+<h3 id="文字モード"><a class="header" href="#文字モード">文字モード</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>キー</th><th>動作</th></tr>
+</thead>
+<tbody>
+<tr><td>文字キー</td><td>文字を書き込んで次のセルに進む</td></tr>
+<tr><td>Backspace</td><td>前のセルに戻って文字を消す</td></tr>
+<tr><td>Delete</td><td>カーソル位置の文字を消す</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="文字色モード背景色モード"><a class="header" href="#文字色モード背景色モード">文字色モード、背景色モード</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>キー</th><th>動作</th></tr>
+</thead>
+<tbody>
+<tr><td><code>d</code></td><td>既定の色にする</td></tr>
+<tr><td><code>t</code></td><td>透明にする</td></tr>
+<tr><td><code>[</code>、<code>]</code></td><td>前、次のパレット番号にする</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="コマンド"><a class="header" href="#コマンド">コマンド</a></h2>
+<p>Ctrl+Pを押し、コマンドを入力してEnterを押します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コマンド</th><th>動作</th></tr>
+</thead>
+<tbody>
+<tr><td><code>save</code></td><td>保存</td></tr>
+<tr><td><code>quit</code>、<code>quit!</code></td><td>終了。<code>quit!</code>は未保存の変更を破棄</td></tr>
+<tr><td><code>undo</code>、<code>redo</code></td><td>元に戻す、やり直す</td></tr>
+<tr><td><code>clear</code></td><td>画像全体を透明にする</td></tr>
+<tr><td><code>resize 幅 高さ</code></td><td>大きさを変更。左上の部分を残す</td></tr>
+<tr><td><code>mode text|fg|bg</code></td><td>モードを切り替え</td></tr>
+<tr><td><code>fg 色</code>、<code>bg 色</code></td><td>カーソル位置の文字色、背景色を設定</td></tr>
+<tr><td><code>format ron|binary</code></td><td>保存する形式と拡張子を変更</td></tr>
+<tr><td><code>help</code></td><td>ヘルプの表示を切り替え</td></tr>
+</tbody>
+</table>
+</div>
+<p>色は<code>default</code>、<code>transparent</code>、<code>indexed N</code>、<code>rgb R G B</code>のいずれかです(数値は0〜255)。例: <code>fg rgb 255 80 20</code></p>
+<p><code>format</code>の後に保存すると、新しい拡張子のファイルが作られます。元のファイルはそのまま残ります。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="よくある落とし穴"><a class="header" href="#よくある落とし穴">よくある落とし穴</a></h1>
+<h2 id="画面に何も表示されない"><a class="header" href="#画面に何も表示されない">画面に何も表示されない</a></h2>
+<ul>
+<li><code>Camera</code>と<code>Transform</code>の両方を持つエンティティがあるか確認してください。</li>
+<li><code>Camera::target_rect</code>を設定してください。<a href="#camera">既定値は空</a>です。</li>
+<li>スプライトのエンティティにも<code>Transform</code>が必要です。</li>
+<li><code>TextSprite</code>では、<a href="#textsprite"><code>update_cells_cache()</code></a>を呼んでください。</li>
+<li>スプライトの<code>layer</code>が、カメラの<code>layer</code>に含まれているか確認してください。</li>
+<li><code>atlas_index</code>が範囲内か確認してください。</li>
+<li>位置が<code>target_rect</code>の範囲内か確認してください。Y軸は下向きです。</li>
+</ul>
+<h2 id="テキストを変更しても表示が変わらない"><a class="header" href="#テキストを変更しても表示が変わらない">テキストを変更しても表示が変わらない</a></h2>
+<p><code>text</code>や色を変更した後に、<code>update_cells_cache()</code>を呼んでください。</p>
+<h2 id="スプライトの背景に黒い四角ができる"><a class="header" href="#スプライトの背景に黒い四角ができる">スプライトの背景に黒い四角ができる</a></h2>
+<p><code>Color::Default</code>は不透明です。背景色を<code>Color::Transparent</code>にしてください。<code>Image::from_raw_text</code>の空白文字も不透明なので、必要なら<a href="#image">透明なセルに置き換えます</a>。</p>
+<h2 id="回転や拡大をしても見た目が変わらない"><a class="header" href="#回転や拡大をしても見た目が変わらない">回転や拡大をしても見た目が変わらない</a></h2>
+<p><code>Transform</code>の回転と拡大率は、スプライトの見た目に影響しません。向きごとの画像を用意し、<code>atlas_index</code>で切り替えてください。</p>
+<h2 id="システムが実行されない"><a class="header" href="#システムが実行されない">システムが実行されない</a></h2>
+<ul>
+<li>同じ関数を<code>add_systems</code>で2回登録すると、2つ目は<a href="#登録メソッドの違い">黙って無視されます</a>。<code>try_add_systems</code>を使うと検出できます。</li>
+<li>読み取り専用システムは、<code>Startup</code>と<code>FixedUpdate</code>では実行されません。</li>
+</ul>
+<h2 id="conflicting-accessでパニックする"><a class="header" href="#conflicting-accessでパニックする">「conflicting access」でパニックする</a></h2>
+<p>1つのシステムの中で、同じ型を可変で複数回取得しています。<code>With&lt;T&gt;</code>の<code>T</code>も対象です。<a href="#競合のルール">競合のルール</a>を参照してください。</p>
+<h2 id="ctrlcで終了できない"><a class="header" href="#ctrlcで終了できない">Ctrl+Cで終了できない</a></h2>
+<p><code>quit_requested()</code>を調べて<code>AppExit</code>を要求するシステムが必要です。<a href="#appexit">AppExit</a>を参照してください。</p>
+<h2 id="キーを離してもpressedがtrueのまま"><a class="header" href="#キーを離してもpressedがtrueのまま">キーを離しても<code>pressed</code>が<code>true</code>のまま</a></h2>
+<p>キーを離したことを通知しないターミナルです。<a href="#キーを離したことの検出">キーを離したことの検出</a>を参照してください。</p>
+<h2 id="keycodekeyaやkeycodespaceが反応しない"><a class="header" href="#keycodekeyaやkeycodespaceが反応しない"><code>KeyCode::KeyA</code>や<code>KeyCode::Space</code>が反応しない</a></h2>
+<p>ターミナル入力では、文字キーの<code>KeyCode</code>は得られません。<code>Key::Char('a')</code>や<code>Key::Char(' ')</code>を使ってください。</p>
+<h2 id="changedで変更を検出できない"><a class="header" href="#changedで変更を検出できない"><code>Changed</code>で変更を検出できない</a></h2>
+<p>変更の記録はtickの最後に消えます。変更するシステムより後に実行されるようにしてください。<a href="#変更検知">変更検知</a>を参照してください。</p>
+<h2 id="親を削除しても子が残る"><a class="header" href="#親を削除しても子が残る">親を削除しても子が残る</a></h2>
+<p><code>despawn</code>は子を削除しません。<a href="#削除と付け替え">削除と付け替え</a>の例を参照してください。</p>
+<h2 id="onmessageのシステムが2回実行される"><a class="header" href="#onmessageのシステムが2回実行される"><code>OnMessage</code>のシステムが2回実行される</a></h2>
+<p>仕様です。<code>message_reader</code>で未読のメッセージだけを処理してください。<a href="#onmessage">OnMessage</a>を参照してください。</p>
+<h2 id="弾が壁をすり抜ける"><a class="header" href="#弾が壁をすり抜ける">弾が壁をすり抜ける</a></h2>
+<p>衝突判定はtickごとの位置だけを調べます。<a href="#検出のタイミング">検出のタイミング</a>を参照してください。</p>
+<h2 id="cpu使用率が高い"><a class="header" href="#cpu使用率が高い">CPU使用率が高い</a></h2>
+<p><code>App::run</code>はフレームレートを制限しません。<a href="#フレームレートを制限する">フレームレートを制限する</a>を参照してください。</p>
+<h2 id="パニックのメッセージが見えない"><a class="header" href="#パニックのメッセージが見えない">パニックのメッセージが見えない</a></h2>
+<p>代替画面に表示され、復元とともに消えています。<code>cargo run 2&gt; debug.log</code>で保存してください。<a href="#デバッグ出力">デバッグ出力</a>を参照してください。</p>
+<h2 id="全角文字で表示がずれる"><a class="header" href="#全角文字で表示がずれる">全角文字で表示がずれる</a></h2>
+<p>すべての文字を1列分の幅として扱うためです。1列で表示される文字を使ってください。</p>
 
                     </main>
 

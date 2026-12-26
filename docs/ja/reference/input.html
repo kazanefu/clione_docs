@@ -1,0 +1,482 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>入力 - Clione Documentation 日本語版</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-2459343d.css">
+        <link rel="stylesheet" href="../css/chrome-ae938929.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-6d772ee6.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Clione Documentation 日本語版</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="入力"><a class="header" href="#入力">入力</a></h1>
+<p><code>TerminalInputPlugin</code>がターミナルから読み取った入力を<code>InputEvent</code>として送り、<code>InputPlugin</code>がそれを<code>KeyboardInput</code>と<code>TextInput</code>に反映します。どちらも<code>DefaultPlugin</code>に含まれます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>使うもの</th><th>用途</th></tr>
+</thead>
+<tbody>
+<tr><td><code>KeyboardInput</code></td><td>移動や決定などの操作</td></tr>
+<tr><td><code>TextInput</code></td><td>名前の入力など、文字列の入力</td></tr>
+<tr><td><code>InputEvent</code>メッセージ</td><td>修飾キーの判定、リサイズ、入力の順序が必要な処理</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="keyboardinput"><a class="header" href="#keyboardinput">KeyboardInput</a></h2>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+struct Player;
+
+fn move_player(ctx: &amp;mut SystemContext) {
+    let input = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    let mut direction = Vec2::ZERO;
+    if input.just_pressed(Key::Left) {
+        direction.x -= 1.0;
+    }
+    if input.just_pressed(Key::Right) || input.just_pressed(Key::Char('d')) {
+        direction.x += 1.0;
+    }
+
+    let mut players = ctx.query_mut::&lt;(&amp;mut Transform, With&lt;Player&gt;)&gt;();
+    for (_, (transform, _)) in players.iter_mut() {
+        transform.translate(direction);
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, move_player);
+</span><span class="boring">app.update();</span></code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>just_pressed(key) -&gt; bool</code></td><td>このtickに押されたかどうか。長押しによるキーリピートも含みます</td></tr>
+<tr><td><code>pressed(key) -&gt; bool</code></td><td>押されているかどうか。押されたtickも含みます</td></tr>
+<tr><td><code>just_released(key) -&gt; bool</code></td><td>このtickに離されたかどうか</td></tr>
+<tr><td><code>get(key) -&gt; InputState</code></td><td>キーの状態</td></tr>
+<tr><td><code>quit_requested() -&gt; bool</code></td><td>このtickにCtrl+Cなどで終了が要求されたかどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>key</code>には<code>Key</code>または<code>KeyCode</code>を渡せます(<code>KeyIdentifier</code>トレイト)。</p>
+<p><code>InputState</code>は<code>JustPressed</code>、<code>Pressed</code>、<code>JustReleased</code>、<code>Released</code>のいずれかです。</p>
+<h3 id="キーを離したことの検出"><a class="header" href="#キーを離したことの検出">キーを離したことの検出</a></h3>
+<p>キーを離したことを通知しないターミナルがあります。その場合、一度押したキーの<code>pressed</code>は**<code>true</code>のまま**になります。</p>
+<ul>
+<li>Windowsでは常に通知されます。</li>
+<li>それ以外では、Kittyキーボードプロトコルに対応したターミナルで通知されます。</li>
+<li>判定の結果は<a href="#inputsettings"><code>TerminalCapabilities::key_release</code></a>で確認できますが、実際より楽観的な値になることがあります。</li>
+</ul>
+<p>すべての環境で動かしたいゲームでは、<code>just_pressed</code>を使ってください。ターミナルがキーリピートを送るため、長押しにも反応します。</p>
+<h3 id="1-tickの間に押して離した場合"><a class="header" href="#1-tickの間に押して離した場合">1 tickの間に押して離した場合</a></h3>
+<p>同じtickの中でキーが押されて離されると、<code>just_released</code>だけが<code>true</code>になり、**<code>just_pressed</code>は<code>false</code>**になります。tickの間隔が長いゲームで入力の取りこぼしが問題になる場合は、<code>InputEvent</code>を直接読み取ってください。</p>
+<h2 id="textinput"><a class="header" href="#textinput">TextInput</a></h2>
+<p>キーボードの配列や貼り付けを反映したテキストです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>just_received() -&gt; Option&lt;&amp;str&gt;</code></td><td>このtickに入力されたテキスト</td></tr>
+<tr><td><code>received() -&gt; &amp;str</code></td><td>最後に入力されたテキスト。過去のtickのものを含みます</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>struct PlayerName(String);
+
+fn edit_name(ctx: &amp;mut SystemContext) {
+    let text = ctx.resource::&lt;TextInput&gt;().unwrap();
+    let keys = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    let name = ctx.resource_mut::&lt;PlayerName&gt;().unwrap();
+    if let Some(text) = text.just_received() {
+        name.0.push_str(text);
+    }
+    if keys.just_pressed(Key::Backspace) {
+        name.0.pop();
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).insert_resource(PlayerName(String::new()));
+</span><span class="boring">app.add_systems(ScheduleStage::Update, edit_name);
+</span><span class="boring">app.world_mut().send_message(InputEvent::Text("abc".into()));
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(app.world().resource::&lt;PlayerName&gt;().unwrap().0, "abc");</span></code></pre>
+<p>貼り付けたテキストには、改行などの制御文字が含まれることがあります。</p>
+<h2 id="key"><a class="header" href="#key">Key</a></h2>
+<p>キーボード配列や修飾キーを反映した、論理的なキーです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>キー</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Char(char)</code></td><td>文字キー。スペースは<code>Key::Char(' ')</code></td></tr>
+<tr><td><code>Enter</code>、<code>Escape</code>、<code>Backspace</code></td><td>各キー</td></tr>
+<tr><td><code>Up</code>、<code>Down</code>、<code>Left</code>、<code>Right</code></td><td>矢印キー</td></tr>
+<tr><td><code>Code(KeyCode)</code></td><td>それ以外のキー。例: <code>Key::Code(KeyCode::Tab)</code>、<code>Key::Code(KeyCode::F1)</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Key::Char('a')</code>と<code>Key::Char('A')</code>は<strong>別のキー</strong>です。Caps LockやShiftに左右されないようにするには、両方を調べます。</p>
+<h2 id="keycode"><a class="header" href="#keycode">KeyCode</a></h2>
+<p>キーの物理的な位置を、USキーボードの名前で表します。</p>
+<p><strong>ターミナルからの入力では、文字キーの<code>KeyCode</code>は得られません</strong>。<code>KeyCode::KeyA</code>や<code>KeyCode::Space</code>を調べても常に<code>false</code>になるので、<code>Key::Char</code>を使ってください。ターミナル入力で得られる<code>KeyCode</code>は、次のものだけです。</p>
+<ul>
+<li><code>Escape</code>、<code>Enter</code>、<code>Backspace</code>、<code>Tab</code>、<code>Delete</code>、<code>Insert</code></li>
+<li><code>ArrowUp</code>、<code>ArrowDown</code>、<code>ArrowLeft</code>、<code>ArrowRight</code>、<code>Home</code>、<code>End</code>、<code>PageUp</code>、<code>PageDown</code></li>
+<li><code>F1</code>〜<code>F35</code></li>
+<li><code>CapsLock</code>、<code>ScrollLock</code>、<code>NumLock</code>、<code>PrintScreen</code>、<code>Pause</code>、<code>ContextMenu</code>、<code>Numpad5</code></li>
+</ul>
+<p>実際にどのキーが届くかは、ターミナルによって異なります。Shift+Tabも<code>Tab</code>として届きます。</p>
+<p>すべてのバリアントは次のとおりです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>分類</th><th>バリアント</th></tr>
+</thead>
+<tbody>
+<tr><td>文字</td><td><code>KeyA</code>〜<code>KeyZ</code>、<code>Digit0</code>〜<code>Digit9</code>、<code>Space</code></td></tr>
+<tr><td>記号</td><td><code>Backquote</code>、<code>Backslash</code>、<code>BracketLeft</code>、<code>BracketRight</code>、<code>Comma</code>、<code>Equal</code>、<code>Minus</code>、<code>Period</code>、<code>Quote</code>、<code>Semicolon</code>、<code>Slash</code>、<code>IntlBackslash</code>、<code>IntlRo</code>、<code>IntlYen</code></td></tr>
+<tr><td>修飾</td><td><code>ShiftLeft</code>、<code>ShiftRight</code>、<code>ControlLeft</code>、<code>ControlRight</code>、<code>AltLeft</code>、<code>AltRight</code>、<code>SuperLeft</code>、<code>SuperRight</code>、<code>CapsLock</code>、<code>Fn</code>、<code>FnLock</code>、<code>Meta</code>、<code>Hyper</code></td></tr>
+<tr><td>編集</td><td><code>Enter</code>、<code>Tab</code>、<code>Backspace</code>、<code>Delete</code>、<code>Insert</code>、<code>ContextMenu</code>、<code>Help</code></td></tr>
+<tr><td>移動</td><td><code>ArrowUp</code>、<code>ArrowDown</code>、<code>ArrowLeft</code>、<code>ArrowRight</code>、<code>Home</code>、<code>End</code>、<code>PageUp</code>、<code>PageDown</code></td></tr>
+<tr><td>日本語、韓国語</td><td><code>Convert</code>、<code>NonConvert</code>、<code>KanaMode</code>、<code>Hiragana</code>、<code>Katakana</code>、<code>Lang1</code>〜<code>Lang5</code></td></tr>
+<tr><td>テンキー</td><td><code>NumLock</code>、<code>Numpad0</code>〜<code>Numpad9</code>、<code>NumpadAdd</code>、<code>NumpadSubtract</code>、<code>NumpadMultiply</code>、<code>NumpadDivide</code>、<code>NumpadDecimal</code>、<code>NumpadComma</code>、<code>NumpadEnter</code>、<code>NumpadEqual</code>、<code>NumpadBackspace</code>、<code>NumpadClear</code>、<code>NumpadClearEntry</code>、<code>NumpadHash</code>、<code>NumpadStar</code>、<code>NumpadParenLeft</code>、<code>NumpadParenRight</code>、<code>NumpadMemoryAdd</code>、<code>NumpadMemoryClear</code>、<code>NumpadMemoryRecall</code>、<code>NumpadMemoryStore</code>、<code>NumpadMemorySubtract</code></td></tr>
+<tr><td>ファンクション</td><td><code>Escape</code>、<code>F1</code>〜<code>F35</code>、<code>PrintScreen</code>、<code>ScrollLock</code>、<code>Pause</code></td></tr>
+<tr><td>ブラウザ</td><td><code>BrowserBack</code>、<code>BrowserFavorites</code>、<code>BrowserForward</code>、<code>BrowserHome</code>、<code>BrowserRefresh</code>、<code>BrowserSearch</code>、<code>BrowserStop</code></td></tr>
+<tr><td>メディア</td><td><code>MediaPlayPause</code>、<code>MediaSelect</code>、<code>MediaStop</code>、<code>MediaTrackNext</code>、<code>MediaTrackPrevious</code>、<code>AudioVolumeDown</code>、<code>AudioVolumeMute</code>、<code>AudioVolumeUp</code></td></tr>
+<tr><td>システム</td><td><code>Eject</code>、<code>LaunchApp1</code>、<code>LaunchApp2</code>、<code>LaunchMail</code>、<code>Power</code>、<code>Sleep</code>、<code>WakeUp</code>、<code>Turbo</code>、<code>Abort</code>、<code>Resume</code>、<code>Suspend</code></td></tr>
+<tr><td>Sunキーボード</td><td><code>Again</code>、<code>Copy</code>、<code>Cut</code>、<code>Find</code>、<code>Open</code>、<code>Paste</code>、<code>Props</code>、<code>Select</code>、<code>Undo</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="inputevent"><a class="header" href="#inputevent">InputEvent</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>バリアント</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Keyboard(KeyboardEvent)</code></td><td>キーが押された、または離された</td></tr>
+<tr><td><code>Text(String)</code></td><td>テキストが入力された、または貼り付けられた</td></tr>
+<tr><td><code>Resize(Size)</code></td><td>ターミナルの大きさが変わった</td></tr>
+<tr><td><code>Quit</code></td><td>終了が要求された</td></tr>
+</tbody>
+</table>
+</div>
+<p>文字を入力すると、<code>Keyboard</code>と<code>Text</code>の両方が送られます。CtrlまたはAltを押している間は、<code>Text</code>は送られません。Ctrl+Cでは<code>Keyboard</code>と<code>Quit</code>が送られます。</p>
+<h3 id="keyboardevent"><a class="header" href="#keyboardevent">KeyboardEvent</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>Key</code></td><td>論理的なキー</td></tr>
+<tr><td><code>key_code</code></td><td><code>Option&lt;KeyCode&gt;</code></td><td>キーの位置。得られなければ<code>None</code></td></tr>
+<tr><td><code>modifiers</code></td><td><code>KeyboardModifiers</code></td><td>修飾キー</td></tr>
+<tr><td><code>state</code></td><td><code>ButtonState</code></td><td><code>Pressed</code>または<code>Released</code>。キーリピートは<code>Pressed</code>です</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="keyboardmodifiers"><a class="header" href="#keyboardmodifiers">KeyboardModifiers</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SHIFT</code>、<code>CONTROL</code>、<code>ALT</code>、<code>SUPER</code>、<code>HYPER</code>、<code>META</code></td><td>修飾キー</td></tr>
+<tr><td><code>CAPS_LOCK</code>、<code>NUM_LOCK</code></td><td>ロックの状態</td></tr>
+<tr><td><code>KEYPAD</code></td><td>テンキーからの入力</td></tr>
+<tr><td><code>contains(other) -&gt; bool</code></td><td><code>other</code>のフラグをすべて含むかどうか</td></tr>
+<tr><td><code>a | b</code>、<code>a |= b</code></td><td>フラグを組み合わせます</td></tr>
+<tr><td><code>bits()</code>、<code>from_bits_truncate(bits)</code></td><td>ビット値との変換</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>KeyboardInput</code>は修飾キーの状態を持ちません。Ctrl+Sのような組み合わせは、イベントから判定します。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>fn shortcuts(ctx: &amp;mut SystemContext) {
+    let Some(mut events) = ctx.message_reader::&lt;InputEvent&gt;() else {
+        return;
+    };
+    for event in events.read() {
+        if let InputEvent::Keyboard(keyboard) = event
+            &amp;&amp; keyboard.state == ButtonState::Pressed
+            &amp;&amp; keyboard.modifiers.contains(KeyboardModifiers::CONTROL)
+            &amp;&amp; keyboard.key == Key::Char('s')
+        {
+            // 保存の処理
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_plugins(InputPlugin).add_systems(ScheduleStage::Update, shortcuts);
+</span><span class="boring">app.update();</span></code></pre>
+<h2 id="inputsettings"><a class="header" href="#inputsettings">InputSettings</a></h2>
+<p>入力の設定を持つリソースです。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>mode: InputMode</code></td><td>入力モード</td></tr>
+<tr><td><code>capabilities: TerminalCapabilities</code></td><td>検出されたターミナルの機能</td></tr>
+<tr><td><code>set_mode(mode)</code></td><td>入力モードを変更します。次の<code>PreInput</code>で反映されます</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>InputMode</code></th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Raw</code>(既定)</td><td>キーをすぐに受け取ります。入力した文字は画面に表示されません</td></tr>
+<tr><td><code>Line</code></td><td>通常のターミナルのモードに戻します。行の読み取りは未実装のため、<strong>イベントは送られません</strong></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><code>TerminalCapabilities</code>のフィールド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key_code</code></td><td>拡張キーボード入力が有効かどうか</td></tr>
+<tr><td><code>key_release</code></td><td>キーを離したことが通知されるかどうか</td></tr>
+</tbody>
+</table>
+</div>
+<p>どちらの型も<code>KeyCodeSupport</code>で、<code>Supported</code>、<code>Unsupported</code>、<code>Unknown</code>のいずれかです。<code>Startup</code>で設定されます。ターミナルは要求に応答しないため、<code>Supported</code>でも実際には対応していないことがあります。</p>
+<h2 id="入力を自分で送る"><a class="header" href="#入力を自分で送る">入力を自分で送る</a></h2>
+<p><code>InputEvent</code>を送れば、ターミナル以外の入力元やテストからも操作できます。例は<a href="./app.html#テスト">テスト</a>を参照してください。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../reference/render.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../reference/terminal.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../reference/render.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../reference/terminal.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-c2a407aa.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>カメラとスプライト - Clione Documentation 日本語版</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-2459343d.css">
+        <link rel="stylesheet" href="../css/chrome-ae938929.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-68d5d129.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-6d772ee6.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Clione Documentation 日本語版</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="カメラとスプライト"><a class="header" href="#カメラとスプライト">カメラとスプライト</a></h1>
+<p><code>DefaultRenderPlugin</code>は、有効なカメラに映るすべてのスプライトを<a href="./frame.html#outputframe"><code>OutputFrame</code></a>に描画します。描画には次の2つが必要です。</p>
+<ul>
+<li><code>Camera</code>と<code>Transform</code>を持つエンティティ</li>
+<li>スプライトのコンポーネントと<code>Transform</code>を持つエンティティ</li>
+</ul>
+<pre><code class="language-rust noplayground">use clione::{DefaultRenderPlugin, clione_core::CorePlugins, clione_render::Camera, prelude::*};
+
+const VIEW: Size = Size::new(80, 24);
+
+fn setup(ctx: &amp;mut SystemContext) {
+    let camera = ctx.spawn();
+    let label = ctx.spawn();
+    let commands = ctx.commands();
+
+    commands.insert(
+        camera,
+        Camera {
+            target_rect: Rect::new(Vec2i::new(0, 0), VIEW),
+            ..Default::default()
+        },
+    );
+    commands.insert(camera, Transform::default());
+
+    let mut text = TextSprite::new("HELLO");
+    text.update_cells_cache();
+    commands.insert(label, text);
+    commands.insert(label, Transform::from_translation(Vec2::new(10.0, 5.0)));
+}
+
+let mut app = App::new();
+app.add_plugins(CorePlugins)
+    .add_plugins(DefaultRenderPlugin { output_frame_size: VIEW })
+    .add_systems(ScheduleStage::Startup, setup);
+app.update();
+
+let frame = &amp;app.world().resource::&lt;OutputFrame&gt;().unwrap().frame;
+assert_eq!(frame.get(Vec2i::new(10, 5)).unwrap().glyph, Some('H'));</code></pre>
+<p><code>DefaultPlugin</code>には<code>CorePlugins</code>と<code>DefaultRenderPlugin</code>が含まれています。</p>
+<h2 id="camera"><a class="header" href="#camera">Camera</a></h2>
+<p><code>clione::clione_render::Camera</code>は<code>prelude</code>に含まれません。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>既定値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>target_rect</code></td><td><code>Rect</code></td><td><strong>空</strong></td><td><code>OutputFrame</code>のどこに描くか。大きさは、映るワールドの範囲にもなります</td></tr>
+<tr><td><code>center</code></td><td><code>Vec2</code></td><td><code>(0, 0)</code></td><td>映る範囲の左上から、カメラの位置までの距離</td></tr>
+<tr><td><code>layer</code></td><td><code>HashSet&lt;Layer&gt;</code></td><td><code>{Layer(0)}</code></td><td>映すレイヤー</td></tr>
+<tr><td><code>order</code></td><td><code>i32</code></td><td><code>0</code></td><td>大きいカメラほど手前に描かれます</td></tr>
+<tr><td><code>is_active</code></td><td><code>bool</code></td><td><code>true</code></td><td><code>false</code>なら何も描きません</td></tr>
+</tbody>
+</table>
+</div>
+<p>既定の<code>target_rect</code>は大きさがゼロなので、<strong>設定しないと何も表示されません</strong>。</p>
+<p><code>center</code>を<code>target_rect</code>の半分の大きさにすると、カメラの位置が画面の中央になります。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::{clione_render::Camera, prelude::*};
+</span><span class="boring">const VIEW: Size = Size::new(80, 24);
+</span>let camera = Camera {
+    center: Vec2::new(40.0, 12.0),
+    target_rect: Rect::new(Vec2i::new(0, 0), VIEW),
+    ..Default::default()
+};</code></pre>
+<p>カメラの回転と拡大率は、映り方に影響しません。</p>
+<h3 id="複数のカメラ"><a class="header" href="#複数のカメラ">複数のカメラ</a></h3>
+<p>カメラごとに<code>target_rect</code>を分けると、画面を分割できます。同じ範囲に重ねると、スクロールするゲーム画面の上に固定のUIを表示できます。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::{clione_render::Camera, prelude::*};
+</span><span class="boring">const VIEW: Size = Size::new(80, 24);
+</span>const UI: Layer = Layer(1);
+
+let ui_camera = Camera {
+    target_rect: Rect::new(Vec2i::new(0, 0), VIEW),
+    layer: [UI].into(),
+    order: 1, // ゲーム画面のカメラ(order 0)より手前
+    ..Default::default()
+};</code></pre>
+<p>UIのスプライトには<code>layer: UI</code>を設定します。UI用のカメラを動かさなければ、UIの位置は固定されます。</p>
+<h2 id="スプライトの共通フィールド"><a class="header" href="#スプライトの共通フィールド">スプライトの共通フィールド</a></h2>
+<p><code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>には、次の公開フィールドがあります。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>priority</code></td><td><code>i32</code></td><td>同じカメラの中では、大きいほど手前に描かれます</td></tr>
+<tr><td><code>layer</code></td><td><code>Layer</code></td><td>このレイヤーを含むカメラにだけ映ります</td></tr>
+<tr><td><code>center</code></td><td><code>Vec2</code></td><td>スプライトの左上から、エンティティの位置までの距離</td></tr>
+<tr><td><code>active</code></td><td><code>bool</code></td><td><code>false</code>なら描かれません</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Sprite</code>と<code>TextSprite</code>の初期値は、<code>priority: 0</code>、<code>layer: Layer(0)</code>、<code>center: (0, 0)</code>、<code>active: true</code>です。</p>
+<p><code>center</code>が<code>(0, 0)</code>のとき、エンティティの位置はスプライトの<strong>左上</strong>になります。描画位置の小数部分は切り下げられます。</p>
+<h2 id="sprite"><a class="header" href="#sprite">Sprite</a></h2>
+<p><code>Assets</code>で共有する画像を描きます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>固有のフィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>image</code></td><td><code>Handle&lt;ImageSource&gt;</code></td><td>描く画像</td></tr>
+<tr><td><code>atlas_index</code></td><td><code>usize</code></td><td>アトラスの何番目の画像を描くか。1枚の画像では<code>0</code>にします</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new()</code></td><td>空の画像を持つスプライトを作ります</td></tr>
+<tr><td><code>from_image(handle)</code></td><td>画像を指定して作ります</td></tr>
+<tr><td><code>with_image(handle)</code>、<code>with_priority(priority)</code>、<code>with_center(center)</code></td><td>値を設定して返します</td></tr>
+<tr><td><code>cells() -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>選択中の画像のセル</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>atlas_index</code>が範囲外だと、何も描かれません。</p>
+<h2 id="textsprite"><a class="header" href="#textsprite">TextSprite</a></h2>
+<p>1行のテキストを描きます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>固有のフィールド</th><th>型</th><th>初期値</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>text</code></td><td><code>String</code></td><td>-</td><td>表示する文字列</td></tr>
+<tr><td><code>foreground_color</code></td><td><code>Color</code></td><td><code>Default</code></td><td>文字色</td></tr>
+<tr><td><code>background_color</code></td><td><code>Color</code></td><td><code>Default</code></td><td>背景色</td></tr>
+<tr><td><code>cells_cache</code></td><td><code>Option&lt;Vec&lt;Cell&gt;&gt;</code></td><td><code>None</code></td><td>実際に描かれるセル</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>TextSprite::new(text)</code>で作ります。作成した後と、<code>text</code>や色を変更した後には、必ず<code>update_cells_cache()</code>を呼んでください。<strong>呼ぶまで表示に反映されません</strong>。</p>
+<pre><code class="language-rust noplayground"><span class="boring">use clione::prelude::*;
+</span>struct Score(u32);
+struct ScoreLabel;
+
+fn update_score_label(ctx: &amp;mut SystemContext) {
+    let score = ctx.resource::&lt;Score&gt;().unwrap().0;
+    let mut labels = ctx.query_mut::&lt;(&amp;mut TextSprite, With&lt;ScoreLabel&gt;)&gt;();
+    for (_, (sprite, _)) in labels.iter_mut() {
+        let text = format!("SCORE {score}");
+        if sprite.text != text {
+            sprite.text = text;
+            sprite.update_cells_cache();
+        }
+    }
+}
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.insert_resource(Score(0)).add_systems(ScheduleStage::Update, update_score_label);
+</span><span class="boring">app.update();</span></code></pre>
+<p>改行には対応していません。複数行を表示するには、行ごとにエンティティを作るか、<code>CellsSprite</code>を使います。</p>
+<h2 id="cellssprite"><a class="header" href="#cellssprite">CellsSprite</a></h2>
+<p>セルを自分で持つスプライトです。内容が動的に変わる絵や、共有する必要のない絵に使います。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>固有のフィールド</th><th>型</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cells</code></td><td><code>Vec&lt;Cell&gt;</code></td><td>行ごとに並べたセル</td></tr>
+<tr><td><code>size</code></td><td><code>Size</code></td><td>大きさ</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>new</code>や<code>Default</code>はないため、全フィールドを指定して作ります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let image = Image::from_raw_text("HP\n##");
+let sprite = CellsSprite {
+    cells: image.cells,
+    size: image.size,
+    priority: 0,
+    center: Vec2::ZERO,
+    layer: Layer(0),
+    active: true,
+};</code></pre>
+<h2 id="image"><a class="header" href="#image">Image</a></h2>
+<p>1枚の画像です。公開フィールドは<code>size: Size</code>と、行ごとに並べた<code>cells: Vec&lt;Cell&gt;</code>です。</p>
+<p><code>Image::from_raw_text(text)</code>は、テキストの各行を画像の行に変換します。</p>
+<ul>
+<li>色は文字色、背景色とも<code>Color::Default</code>です。</li>
+<li>空白文字は<strong>不透明</strong>です。透明にするには、変換後にセルを置き換えます。</li>
+<li>短い行の右側は、透明なセルで埋められます。</li>
+</ul>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+
+let mut image = Image::from_raw_text(" ^ \n/|\\");
+assert_eq!(image.size, Size::new(3, 2));
+
+for cell in &amp;mut image.cells {
+    if cell.glyph == Some(' ') {
+        *cell = Cell::transparent();
+    } else {
+        cell.foreground = Color::rgb(0, 255, 255);
+        cell.background = Color::Transparent;
+    }
+}</code></pre>
+<p>ファイルから読み込む方法は<a href="./image_file.html">画像ファイル</a>を参照してください。</p>
+<h2 id="imageatlas"><a class="header" href="#imageatlas">ImageAtlas</a></h2>
+<p>同じ大きさの画像を複数まとめたものです。アニメーションに使います。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>項目</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>index</code>、<code>size</code>、<code>cells</code></td><td>現在の番号、1枚の大きさ、全画像のセル(公開フィールド)</td></tr>
+<tr><td><code>new(index, size, cells)</code></td><td>セルから作ります</td></tr>
+<tr><td><code>from_image(index, &amp;image)</code></td><td>1枚の画像から作ります</td></tr>
+<tr><td><code>from_images(index, &amp;images)</code></td><td>複数の画像から作ります。大きさが違うと<strong>パニック</strong>します</td></tr>
+<tr><td><code>add_image(&amp;image)</code></td><td>画像を末尾に追加します。大きさが違うと<strong>パニック</strong>します</td></tr>
+<tr><td><code>cells_at(index) -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>指定した番号の画像のセル</td></tr>
+<tr><td><code>current_cells() -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>現在の番号の画像のセル</td></tr>
+<tr><td><code>step_index()</code>、<code>back_index()</code></td><td>番号を次、前に動かします。端では反対側に戻ります</td></tr>
+<tr><td><code>iter()</code></td><td>各画像のセルのイテレータ</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Sprite</code>が描く画像は、アトラスの<code>index</code>ではなく**<code>Sprite::atlas_index</code>**で決まります。</p>
+<pre><code class="language-rust noplayground">use clione::prelude::*;
+use std::time::Duration;
+
+struct Animation {
+    frames: usize,
+    interval: Duration,
+    elapsed: Duration,
+}
+
+fn animate(ctx: &amp;mut SystemContext) {
+    let delta = ctx.resource::&lt;Time&gt;().unwrap().delta();
+    let mut query = ctx.query_mut::&lt;(&amp;mut Sprite, &amp;mut Animation)&gt;();
+    for (_, (sprite, animation)) in query.iter_mut() {
+        animation.elapsed += delta;
+        if animation.elapsed &gt;= animation.interval {
+            animation.elapsed = Duration::ZERO;
+            sprite.atlas_index = (sprite.atlas_index + 1) % animation.frames;
+        }
+    }
+}
+
+let atlas = ImageAtlas::from_images(
+    0,
+    &amp;[Image::from_raw_text("(o)"), Image::from_raw_text("(-)")],
+);
+let source = ImageSource::Atlas(atlas);
+<span class="boring">let mut app = App::new();
+</span><span class="boring">app.add_systems(ScheduleStage::Update, animate);
+</span><span class="boring">app.update();
+</span><span class="boring">assert_eq!(source.size(), Size::new(3, 1));</span></code></pre>
+<h2 id="imagesource"><a class="header" href="#imagesource">ImageSource</a></h2>
+<p><code>Sprite</code>が使うアセットの型で、<code>Single(Image)</code>または<code>Atlas(ImageAtlas)</code>です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>メソッド</th><th>説明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>size()</code></td><td>1枚の大きさ</td></tr>
+<tr><td><code>cells() -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>1枚の画像、またはアトラスの現在の画像のセル</td></tr>
+<tr><td><code>cells_at(index) -&gt; Option&lt;&amp;[Cell]&gt;</code></td><td>指定した番号の画像のセル。<code>Single</code>では<code>0</code>だけが有効です</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="描画順"><a class="header" href="#描画順">描画順</a></h2>
+<p>前後関係は、次の順で決まります。</p>
+<ol>
+<li><code>Camera::order</code>が大きい方が手前</li>
+<li>スプライトの<code>priority</code>が大きい方が手前</li>
+<li>どちらも同じなら、後から描いた方が手前。種類が違えば<code>Sprite</code>、<code>TextSprite</code>、<code>CellsSprite</code>の順、同じ種類ならエンティティのスロット番号順に描かれます</li>
+</ol>
+<p><code>Layer</code>の数値は前後関係に影響しません。</p>
+<p>文字、文字色、背景色は別々に合成されます。手前のセルの一部が透明なら、その部分だけ下の内容が見えます。</p>
+<h2 id="独自のスプライト"><a class="header" href="#独自のスプライト">独自のスプライト</a></h2>
+<p><code>RenderableSprite</code>を実装し、<code>render_sprite::&lt;T&gt;</code>を<code>RenderSpritesSet</code>に登録します。</p>
+<pre><code class="language-rust noplayground">use clione::{
+    DefaultRenderPlugin,
+    clione_render::{RenderableSprite, render_sprite},
+    prelude::*,
+};
+
+struct Gauge {
+    cells: Vec&lt;Cell&gt;,
+}
+
+impl RenderableSprite for Gauge {
+    fn cells(&amp;self) -&gt; Option&lt;&amp;[Cell]&gt; {
+        Some(&amp;self.cells)
+    }
+    fn size(&amp;self) -&gt; Size {
+        Size::new(self.cells.len() as u16, 1)
+    }
+    fn priority(&amp;self) -&gt; i32 {
+        10
+    }
+    fn center(&amp;self) -&gt; Vec2 {
+        Vec2::ZERO
+    }
+    fn layer(&amp;self) -&gt; Layer {
+        Layer(0)
+    }
+    fn active(&amp;self) -&gt; bool {
+        true
+    }
+}
+
+let mut app = App::new();
+app.add_plugins(DefaultRenderPlugin {
+    output_frame_size: Size::new(80, 24),
+});
+app.add_systems_in_set(
+    ScheduleStage::RenderPrepare,
+    RenderSpritesSet,
+    render_sprite::&lt;Gauge&gt;,
+)
+.unwrap();
+<span class="boring">app.update();</span></code></pre>
+<p><code>cells</code>が<code>None</code>を返すと何も描かれません。<code>clear_output_frame</code>は<code>OutputFrame</code>を消去するシステムで、<code>DefaultRenderPlugin</code>が登録します。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../reference/frame.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../reference/input.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../reference/frame.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../reference/input.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-c2a407aa.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
